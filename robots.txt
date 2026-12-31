@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yallanet3allem.github.io/sitemap.xml
