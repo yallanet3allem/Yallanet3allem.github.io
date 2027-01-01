@@ -1,4 +1,4 @@
-// نسخة الموقع 20270102-strongest1
+// نسخة الموقع 20270102-perf1
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
@@ -105,15 +105,9 @@ export async function renderAdmin(ctx = {}) {
     try { return await fn(); } catch (e) { errors.push(`${label}: ${e.message || e}`); return fallback; }
   };
 
-  let trials = [], deletions = [];
-  try {
-    const q = await apiCall('/admin/queues', 'POST', {});
-    trials = q.trials || []; deletions = q.deletions || [];
-  } catch (e) { errors.push('طلبات الحصص التجريبية وحذف الحساب: ' + (e.message || e)); }
-  let clientErrors = [];
-  try { const ce = await apiCall('/admin/client-errors', 'POST', { action: 'list' }); clientErrors = ce.errors || []; }
-  catch (e) { errors.push('سجل أخطاء الموقع: ' + (e.message || e)); }
-  const [users, announcements, communityPosts, fsPackages, coupons, content, siteSettings] = await Promise.all([
+  const queuesP=apiCall('/admin/queues','POST',{}).then(q=>({trials:q.trials||[],deletions:q.deletions||[]})).catch(e=>{errors.push('طلبات الحصص التجريبية وحذف الحساب: '+(e.message||e));return{trials:[],deletions:[]}});
+  const clientErrorsP=apiCall('/admin/client-errors','POST',{action:'list'}).then(ce=>ce.errors||[]).catch(e=>{errors.push('سجل أخطاء الموقع: '+(e.message||e));return[]});
+  const collectionsP=Promise.all([
     grab('المستخدمون', () => loadCollection('users')),
     grab('منشورات المجتمع', () => loadCollection('announcements')),
     grab('منشورات إضافية', () => loadCollection('communityPosts')),
@@ -122,29 +116,22 @@ export async function renderAdmin(ctx = {}) {
     grab('المحتوى', () => loadCollection('round3Items')),
     grab('إعدادات الموقع', async () => { const d = await getDoc(doc(db, 'siteSettings', 'main')); return d.exists() ? d.data() : {}; }, {}),
   ]);
-
-  // الباقات: قائمة الإدارة الكاملة من الخادم أولاً (كل الباقات بالسعر ورابط
-  // EasyKash، مفعّلة وموقوفة). القائمة العامة تخفي السعر/الرابط والموقوفة،
-  // فلا تُستخدم للتعديل إلا كبديل اضطراري مع تنبيه واضح.
+  const adminPackagesP=apiCall('/admin/packages','POST',{}).then(data=>({ok:true,data})).catch(e=>({ok:false,error:e}));
+  const healthP=workerGet('/health').then(data=>({ok:true,data})).catch(()=>({ok:false,data:null}));
+  const [{trials,deletions},clientErrors,[users,announcements,communityPosts,fsPackages,coupons,content,siteSettings],adminPackagesResult,healthResult]=await Promise.all([queuesP,clientErrorsP,collectionsP,adminPackagesP,healthP]);
   let packages = [], workerReachable = false, workerPackagesError = '', packagesComplete = false;
-  try {
-    const data = await apiCall('/admin/packages', 'POST', {});
-    packages = (data.packages || []).map((p) => ({ ...p, _source: 'admin' }));
-    packagesComplete = true; workerReachable = true;
-  } catch (e) {
-    workerPackagesError = e.message || String(e);
-    let workerPackages = [];
-    try {
-      const data = await workerGet('/public/packages');
-      workerPackages = Array.isArray(data) ? data : (data.packages || data.items || data.data || []);
-      workerReachable = true;
-    } catch { /* البديل التالي Firestore */ }
-    const packageMap = new Map();
-    for (const p of workerPackages) if (p && (p.id || p.title)) packageMap.set(String(p.id || p.title), { ...p, _source: 'public' });
-    for (const p of fsPackages) packageMap.set(String(p.id), { ...(packageMap.get(String(p.id)) || {}), ...p, _source: packageMap.has(String(p.id)) ? 'public+firestore' : 'firestore' });
-    packages = [...packageMap.values()];
+  if(adminPackagesResult.ok){
+    packages=(adminPackagesResult.data.packages||[]).map(p=>({...p,_source:'admin'}));
+    packagesComplete=true;workerReachable=true;
+  }else{
+    const e=adminPackagesResult.error;workerPackagesError=e.message||String(e);
+    let workerPackages=[];
+    try{const data=await workerGet('/public/packages');workerPackages=Array.isArray(data)?data:(data.packages||data.items||data.data||[]);workerReachable=true}catch{}
+    const packageMap=new Map();
+    for(const p of workerPackages)if(p&&(p.id||p.title))packageMap.set(String(p.id||p.title),{...p,_source:'public'});
+    for(const p of fsPackages)packageMap.set(String(p.id),{...(packageMap.get(String(p.id))||{}),...p,_source:packageMap.has(String(p.id))?'public+firestore':'firestore'});
+    packages=[...packageMap.values()];
   }
-
   const posts = [
     ...announcements.map((p) => ({ ...p, _collection: 'announcements' })),
     ...communityPosts.map((p) => ({ ...p, _collection: 'communityPosts' })),
@@ -160,10 +147,7 @@ export async function renderAdmin(ctx = {}) {
   const unknownRoles = users.filter((u) => !ROLE_LABELS[u.role]).length;
 
   // حالة الذكاء الاصطناعي وواتساب: لا ندّعي تفعيلاً إلا إذا أكّده الخادم
-  let serverStatus = null;
-  for (const path of ['/public/status', '/health']) {
-    try { serverStatus = await workerGet(path); workerReachable = true; break; } catch { /* نجرب التالي */ }
-  }
+  let serverStatus=healthResult.ok?healthResult.data:null;if(healthResult.ok)workerReachable=true;
   const flag = (...keys) => {
     if (!serverStatus || typeof serverStatus !== 'object') return null;
     for (const k of keys) {
@@ -850,7 +834,7 @@ ${launchItems.map(([ok, title, detail, target]) => `<p>${ok ? '✅' : '⬜'} <b>
     if (blob.size > 900000) blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.6));
     const form = new FormData();
     form.append('file', blob, 'package.jpg'); form.append('purpose', 'package');
-    const token = await user.getIdToken(true);
+    const token = await user.getIdToken();
     const r = await fetch(String(WORKER).replace(/\/$/, '') + '/files/upload',
       { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
     const d = await r.json().catch(() => ({}));
@@ -997,7 +981,7 @@ ${launchItems.map(([ok, title, detail, target]) => `<p>${ok ? '✅' : '⬜'} <b>
       if (preview) preview.src = URL.createObjectURL(blob);
       const form = new FormData();
       form.append('file', blob, 'admin-photo.jpg'); form.append('purpose', 'profile');
-      const token = await user.getIdToken(true);
+      const token = await user.getIdToken();
       const r = await fetch(String(WORKER).replace(/\/$/, '') + '/files/upload',
         { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
       const d = await r.json().catch(() => ({}));

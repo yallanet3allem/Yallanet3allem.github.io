@@ -1,6 +1,6 @@
 // صفحة ولي الأمر — تصميم 1 البيج الرملي الذهبي بحذافيره، صلاحيات ولي الأمر فقط
 import{collection,query,where,limit,getDocs}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-strongest1';
+import{qrSvg}from'./qr.js?v=20270102-perf1';
 
 const CSS=`
 .pdash{max-width:760px;margin:0 auto;padding:14px 14px 110px;background:linear-gradient(#fff7ed,#ffedd5);min-height:100vh}
@@ -77,13 +77,16 @@ export async function renderParent(ctx){
 
   // الأبناء المرتبطون: من الملف أو طلبات الربط المعتمدة
   let children=Array.isArray(profile?.children)?profile.children:[];
-  const links=await safe(getDocs(query(collection(db,'parentLinkRequests'),where('parentId','==',user.uid),limit(30))),null);
+  const linksP=safe(getDocs(query(collection(db,'parentLinkRequests'),where('parentId','==',user.uid),limit(30))),null);
+  const notifsP=safe(getDocs(query(collection(db,'notifications'),where('userId','==',user.uid),limit(50))),null);
+  const referralP=(!profile?.referralCode&&api)?safe(api('/auth/ensure-referral',{}),null):Promise.resolve(null);
+  const links=await linksP;
   const linkRows=links?links.docs.map(d=>({id:d.id,...d.data()})):[];
   const approved=linkRows.filter(l=>['approved','active','linked'].includes(l.status));
   if(!children.length&&approved.length)children=approved.map(l=>({name:l.studentName||'ابني',code:l.studentCode,grade:l.grade||''}));
   const pendingLinks=linkRows.filter(l=>l.status==='pending').length;
 
-  const notifs=await safe(getDocs(query(collection(db,'notifications'),where('userId','==',user.uid),limit(50))),null);
+  const notifs=await notifsP;
   const notifRows=notifs?notifs.docs.map(d=>d.data()):[];
   const unread=notifRows.filter(n=>!n.read).length;
 
@@ -93,7 +96,7 @@ export async function renderParent(ctx){
   const lessonsMonth=profile?.lessonsThisMonth??(children.reduce((s,c)=>s+Number(c.lessonsThisMonth||0),0)||null);
   const subjects=Array.isArray(profile?.subjectScores)?profile.subjectScores:(Array.isArray(children[0]?.subjectScores)?children[0].subjectScores:[]);
   const badges=Array.isArray(profile?.badges)?profile.badges:[];
-  let referralCode=profile?.referralCode||'';if(!referralCode&&api){try{const d=await api('/auth/ensure-referral',{});referralCode=d.referralCode||''}catch{}}
+  let referralCode=profile?.referralCode||'';if(!referralCode){const d=await referralP;referralCode=d?.referralCode||''}
   const invite=location.origin+location.pathname+'#/register?ref='+encodeURIComponent(referralCode);
   const wallet=profile?.walletBalance??profile?.lessonCredit;
   const due=profile?.nextPaymentDue||'';
@@ -235,7 +238,7 @@ export async function renderParent(ctx){
       const form=new FormData();
       form.append('file',blob,'profile.jpg');form.append('fileName','profile.jpg');
       form.append('contentType','image/jpeg');form.append('purpose','profile');
-      const token=await user.getIdToken(true);
+      const token=await user.getIdToken();
       const r=await fetch(WORKER+'/files/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
       const d=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(d.error||('HTTP '+r.status));

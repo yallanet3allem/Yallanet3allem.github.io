@@ -3,7 +3,7 @@
 import {
   collection, doc, getDoc, getDocs, query, where, limit
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { qrSvg } from './qr.js?v=20270102-strongest1';
+import { qrSvg } from './qr.js?v=20270102-perf1';
 
 const ROLE_AR = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -95,29 +95,29 @@ function guard(ctx, allowed, title) {
 }
 
 /* ---------- Firestore ---------- */
+const colCache=new Map();
 async function fetchCol(ctx, name, { field = '', value = '', max = 100 } = {}) {
+  const key=[ctx.user?.uid||'guest',name,field,String(value),max].join('|');const hit=colCache.get(key);
+  if(hit&&Date.now()-hit.at<(hit.data.error?5000:20000))return hit.data;
+  let data;
   try {
     const ref = field
       ? query(collection(ctx.db, name), where(field, '==', value), limit(max))
       : query(collection(ctx.db, name), limit(max));
     const snap = await getDocs(ref);
-    return { items: snap.docs.map(d => ({ id: d.id, ...d.data() })), error: '' };
-  } catch (e) { return { items: [], error: e?.message || 'تعذر الاتصال بقاعدة البيانات' }; }
+    data={ items: snap.docs.map(d => ({ id: d.id, ...d.data() })), error: '' };
+  } catch (e) { data={ items: [], error: e?.message || 'تعذر الاتصال بقاعدة البيانات' }; }
+  colCache.set(key,{at:Date.now(),data});return data;
 }
 async function fetchMerged(ctx, names, max = 100) {
-  const out = []; const seen = new Set(); let error = '';
-  for (const name of names) {
-    const r = await fetchCol(ctx, name, { max });
-    if (r.error && !error) error = r.error;
-    for (const it of r.items) {
-      const key = (it.title || it.name || it.id) + '|' + (it.url || it.link || '');
-      if (!seen.has(key)) { seen.add(key); out.push({ ...it, _col: name }); }
-    }
-  }
-  return { items: out, error };
+  const results=await Promise.all(names.map(name=>fetchCol(ctx,name,{max})));
+  const out=[];const seen=new Set();let error='';
+  results.forEach((r,i)=>{if(r.error&&!error)error=r.error;for(const it of r.items){const key=(it.title||it.name||it.id)+'|'+(it.url||it.link||'');if(!seen.has(key)){seen.add(key);out.push({...it,_col:names[i]})}}});
+  return {items:out,error};
 }
 async function add(ctx, name, data) {
   const res = await workerCall(ctx, '/data/create', { collection: name, data });
+  for(const k of [...colCache.keys()])if(k.includes('|'+name+'|'))colCache.delete(k);
   return { id: res.id };
 }
 async function ensureReferral(ctx) {
@@ -315,6 +315,12 @@ export async function renderServices(ctx) {
       <label>إلى<input type="time" id="dnd-to" value="${esc(dnd.to)}"></label></div>
       <p class="svc-msg" id="kids-msg"></p></section>`);
 
+  const libPromise=fetchMerged(ctx,['libraryItems','library','resources','storeItems']);
+  const commissionsPromise=(role==='agent'||role==='admin')?fetchCol(ctx,'commissions',{field:'agentId',value:uid}):Promise.resolve({items:[],error:''});
+  const calPromise=fetchMerged(ctx,['examCalendar','examEvents']);
+  const lessonsPromise=fetchCol(ctx,'lessons',{max:100});
+  const ratingsPromise=(role==='teacher'||role==='admin')?fetchCol(ctx,'teacherRatings',{max:200}):Promise.resolve({items:[],error:''});
+  const walletPromise=fetchCol(ctx,'walletTransactions',{field:'uid',value:uid});
   /* بحث + بحث صوتي + تنقل داخلي */
   const filterCards = q => $$ (ctx, '.svc-card').forEach(c => c.style.display = c.dataset.name.includes(q) ? '' : 'none');
   on(ctx, '#svc-search', 'input', e => filterCards(e.target.value.trim()));
@@ -371,7 +377,7 @@ export async function renderServices(ctx) {
   });
 
   /* المكتبة */
-  const lib = await fetchMerged(ctx, ['libraryItems', 'library', 'resources', 'storeItems']);
+  const lib = await libPromise;
   const favs = new Set(lsGet('yalla_lib_favs', []));
   const renderLib = q => {
     const list = lib.items.filter(i => !q || ((i.title || '') + (i.subject || '')).includes(q));
@@ -425,7 +431,7 @@ export async function renderServices(ctx) {
 
   /* عمولات الوكيل */
   if (role === 'agent' || role === 'admin') {
-    const r = await fetchCol(ctx, 'commissions', { field: 'agentId', value: uid });
+    const r = await commissionsPromise;
     const total = r.items.reduce((s, c) => s + num(c.amount), 0);
     const paid = r.items.filter(c => c.status === 'paid').reduce((s, c) => s + num(c.amount), 0);
     $(ctx, '#agent-out').innerHTML = `
@@ -445,7 +451,7 @@ export async function renderServices(ctx) {
   }
 
   /* تقويم الامتحانات + دروس مجانية */
-  const cal = await fetchMerged(ctx, ['examCalendar', 'examEvents']);
+  const cal = await calPromise;
   const upcoming = cal.items.filter(i => !i.date || new Date(dateOnly(i.date) || i.date) >= new Date(new Date().toDateString()))
     .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   $(ctx, '#cal-list').innerHTML = upcoming.length
@@ -460,7 +466,7 @@ export async function renderServices(ctx) {
     } catch (e) { msg(ctx, 'cal-msg', errText(e), false); }
   });
 
-  const lessons = await fetchCol(ctx, 'lessons', { max: 100 });
+  const lessons = await lessonsPromise;
   const free = lessons.items.filter(l => l.type === 'free' || l.free === true || l.isFree === true);
   $(ctx, '#free-list').innerHTML = free.length
     ? `<div class="svc-grid">${free.map(l => `<div class="card"><b>${esc(l.title || 'حصة مجانية')}</b>
@@ -472,7 +478,7 @@ export async function renderServices(ctx) {
   /* جودة المعلم */
   let ratings = { items: [], error: '' };
   if (role === 'teacher' || role === 'admin') {
-    const all = await fetchCol(ctx, 'teacherRatings', { max: 200 });
+    const all = await ratingsPromise;
     ratings = { error: all.error, items: role === 'admin' ? all.items
       : all.items.filter(r => r.teacherId === uid || (ctx.profile?.name && r.teacherName === ctx.profile.name)) };
   }
@@ -492,7 +498,7 @@ export async function renderServices(ctx) {
   });
 
   /* المحفظة */
-  const wallet = await fetchCol(ctx, 'walletTransactions', { field: 'uid', value: uid });
+  const wallet = await walletPromise;
   $(ctx, '#wallet-list').innerHTML = wallet.items.length
     ? `<table class="svc-table"><tr><th>البيان</th><th>المبلغ</th><th>التاريخ</th></tr>
        ${wallet.items.map(t => `<tr><td>${esc(t.label || t.description || 'حركة')}</td><td>${esc(t.amount)}</td><td>${esc(fmtDate(t.createdAt))}</td></tr>`).join('')}</table>`
@@ -1224,7 +1230,7 @@ export async function renderHomework(ctx) {
   if (!guard(ctx, ['student', 'teacher', 'parent'], 'الواجبات')) return;
   const esc = escOf(ctx), role = roleOf(ctx), uid = uidOf(ctx);
   const isTeacher = role === 'teacher' || role === 'admin';
-  const assignments = await fetchCol(ctx, 'homeworkAssignments', { max: 100 });
+  const assignmentsP = fetchCol(ctx, 'homeworkAssignments', { max: 100 });
   let submissions;
   if (isTeacher) {
     submissions = role === 'admin'
@@ -1240,6 +1246,7 @@ export async function renderHomework(ctx) {
     submissions = await fetchCol(ctx, 'homeworkSubmissions', { field: 'studentId', value: uid, max: 100 });
   }
 
+  const assignments=await assignmentsP;
   page(ctx, 'الواجبات 📚', isTeacher
     ? 'انشر واجباً لطلابك، وراجع تسليماتهم وصححها بالدرجة والملاحظة.'
     : role === 'parent' ? 'تابع واجبات ابنك وتسليماته ودرجاته.'
@@ -1577,7 +1584,7 @@ export async function renderProfile(ctx) {
     const fileId = p.pendingPhotoFileId || p.photoFileId;
     if (!fileId || p.pendingPhotoUrl) return;
     try {
-      const token = await ctx.user.getIdToken(true);
+      const token = await ctx.user.getIdToken();
       const r = await fetch((ctx.WORKER || '') + '/files/download', { method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ fileId }) });
@@ -1595,7 +1602,7 @@ export async function renderProfile(ctx) {
       const form = new FormData();
       form.append('file', blob, 'profile.jpg'); form.append('fileName', 'profile.jpg');
       form.append('contentType', 'image/jpeg'); form.append('purpose', 'profile');
-      const token = await ctx.user.getIdToken(true);
+      const token = await ctx.user.getIdToken();
       const r = await fetch((ctx.WORKER || '') + '/files/upload', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));

@@ -1,4 +1,4 @@
-// نسخة الموقع 20270102-strongest1
+// نسخة الموقع 20270102-perf1
 // مجتمع يلا نتعلم — تصميم «مجتمع 4» (برتقالي فاتح × كريمي، أيقونات 3D)
 // يُستدعى من app.js:  import { renderCommunity } from './community.js';
 //                     await renderCommunity({ app, header, footer, user, profile, db, auth, WORKER, esc, api });
@@ -632,7 +632,7 @@ export async function renderCommunity(ctx = {}) {
     loadError = ''; feedNote = '';
     // 1) المنشورات المعتمدة من communityPosts
     try {
-      posts = [...await fetchCol('communityPosts', [where('status', '==', 'published')]), ...await fetchCol('communityPosts', [where('status', '==', 'approved')])];
+      const [publishedPosts,approvedPosts]=await Promise.all([fetchCol('communityPosts',[where('status','==','published')]),fetchCol('communityPosts',[where('status','==','approved')])]);posts=[...publishedPosts,...approvedPosts];
       if (!posts.length) { // منشورات قديمة بلا حقل status تُعامل كمعتمدة، والباقي يُخفى
         const all = await fetchCol('communityPosts');
         posts = all.filter(p => p.status === 'approved'); // norm يحوّل published إلى approved
@@ -651,45 +651,24 @@ export async function renderCommunity(ctx = {}) {
         if (!feedNote) loadError = 'تعذّر الاتصال بقاعدة البيانات حالياً. تأكد من اتصالك وحاول تاني.';
       }
     }
-    // 3) محتواي + المحفوظة + المتابَعون + المعلّقة للإدارة (كل واحدة لوحدها، فشلها لا يوقف الباقي)
-    if (user) {
-      try { mine = await fetchCol('communityPosts', [where('authorId', '==', user.uid)]); } catch { mine = []; }
-      try { savedExtra = await fetchCol('communityPosts', [where('savedBy', 'array-contains', user.uid)]); } catch { savedExtra = []; }
-      try {
-        const s = await getDocs(query(collection(db, 'socialFollows'), where('followerId', '==', user.uid), limit(200)));
-        following = new Set(s.docs.map(d => d.data().followingId).filter(Boolean));
-      } catch { following = new Set(); }
-    }
-    // الناس: بروفايلات عامة + مؤلفو المنشورات (يشمل الإدارة والمعلمين والطلاب)
-    try {
-      const s = await getDocs(query(collection(db, 'publicProfiles'), limit(100)));
-      people = s.docs.map(d => { const x = d.data(); return { id: d.id, name: x.name || 'عضو يلا نتعلم', role: x.role || '', subject: x.subject || '', photo: x.photoURL || x.photoUrl || '' }; });
-    } catch { people = []; }
-    const seenP = new Set(people.map(x => x.id));
-    [...posts, ...mine].forEach(p => {
-      if (p.authorId && !seenP.has(p.authorId)) { seenP.add(p.authorId);
-        people.push({ id: p.authorId, name: p.authorName, role: p.authorRole, subject: '', photo: p.authorPhoto }); }
-    });
-    people.sort((a, b) => (b.role === 'admin') - (a.role === 'admin') || (b.role === 'teacher') - (a.role === 'teacher'));
-    if (user) {
-      try {
-        const [f1, f2] = await Promise.all([
-          getDocs(query(collection(db, 'socialFollows'), where('followerId', '==', user.uid), limit(200))),
-          getDocs(query(collection(db, 'socialFollows'), where('followingId', '==', user.uid), limit(200)))]);
-        followingList = f1.docs.map(d => { const x = d.data(); return { id: x.followingId, name: x.followingName || 'عضو', role: x.followingRole || '', photo: x.followingPhoto || '' }; }).filter(x => x.id);
-        followers = f2.docs.map(d => { const x = d.data(); return { id: x.followerId, name: x.followerName || 'عضو', role: x.followerRole || '', photo: x.followerPhoto || '' }; }).filter(x => x.id);
-        following = new Set(followingList.map(x => x.id));
-      } catch { /* قوائم المتابعة اختيارية عند تعذر القراءة */ }
-      // أعداد متابِعين كل شخص ظاهر
-      await Promise.all(people.slice(0, 60).map(async x => {
-        try { const s = await getDocs(query(collection(db, 'socialFollows'), where('followingId', '==', x.id), limit(500)));
-          followCounts[x.id] = s.size; } catch { followCounts[x.id] = '—'; }
-      }));
-    }
-    if (isAdmin) {
-      try { pending = await fetchCol('communityPosts', [where('status', '==', 'pending')]); }
-      catch { pending = []; toast('⚠️ تعذّر تحميل المنشورات المعلّقة للإدارة'); }
-    }
+    // 3) كل البيانات المستقلة بالتوازي حتى لا تنتظر الصفحة طلباً بعد طلب
+    const mineP=user?fetchCol('communityPosts',[where('authorId','==',user.uid)]).catch(()=>[]):Promise.resolve([]);
+    const savedP=user?fetchCol('communityPosts',[where('savedBy','array-contains',user.uid)]).catch(()=>[]):Promise.resolve([]);
+    const peopleP=getDocs(query(collection(db,'publicProfiles'),limit(100))).then(s=>s.docs.map(d=>{const x=d.data();return{id:d.id,name:x.name||'عضو يلا نتعلم',role:x.role||'',subject:x.subject||'',photo:x.photoURL||x.photoUrl||'',followersCount:x.followersCount}})).catch(()=>[]);
+    const followListsP=user?Promise.all([
+      getDocs(query(collection(db,'socialFollows'),where('followerId','==',user.uid),limit(200))),
+      getDocs(query(collection(db,'socialFollows'),where('followingId','==',user.uid),limit(200)))]).catch(()=>null):Promise.resolve(null);
+    const followCountsP=user?getDocs(query(collection(db,'socialFollows'),limit(500))).then(s=>{const counts={};s.docs.forEach(d=>{const id=d.data().followingId;if(id)counts[id]=(counts[id]||0)+1});return counts}).catch(()=>null):Promise.resolve(null);
+    const pendingP=isAdmin?fetchCol('communityPosts',[where('status','==','pending')]).catch(()=>{toast('⚠️ تعذّر تحميل المنشورات المعلّقة للإدارة');return[]}):Promise.resolve([]);
+    const notifP=user?getDocs(query(collection(db,'notifications'),where('userId','==',user.uid),where('read','==',false),limit(50))).catch(()=>null):Promise.resolve(null);
+    [mine,savedExtra,people]=await Promise.all([mineP,savedP,peopleP]);
+    const seenP=new Set(people.map(x=>x.id));
+    [...posts,...mine].forEach(p=>{if(p.authorId&&!seenP.has(p.authorId)){seenP.add(p.authorId);people.push({id:p.authorId,name:p.authorName,role:p.authorRole,subject:'',photo:p.authorPhoto})}});
+    people.sort((a,b)=>(b.role==='admin')-(a.role==='admin')||(b.role==='teacher')-(a.role==='teacher'));
+    const [followLists,bulkCounts,pendingRows,notifSnap]=await Promise.all([followListsP,followCountsP,pendingP,notifP]);
+    if(followLists){const[f1,f2]=followLists;followingList=f1.docs.map(d=>{const x=d.data();return{id:x.followingId,name:x.followingName||'عضو',role:x.followingRole||'',photo:x.followingPhoto||''}}).filter(x=>x.id);followers=f2.docs.map(d=>{const x=d.data();return{id:x.followerId,name:x.followerName||'عضو',role:x.followerRole||'',photo:x.followerPhoto||''}}).filter(x=>x.id);following=new Set(followingList.map(x=>x.id))}
+    people.forEach(x=>{followCounts[x.id]=Number.isFinite(Number(x.followersCount))&&x.followersCount!=null?Number(x.followersCount):(bulkCounts?(bulkCounts[x.id]||0):'—')});
+    if(isAdmin)pending=pendingRows;
     const interactions = posts.reduce((n,p)=>n+p.likes.length+Object.keys(p.reactions).length+(+p.commentsCount||0),0);
     const setStat=(id,v)=>{const el=$(id); if(el) el.textContent=v;};
     setStat('#c5statMembers', people.length || '—'); setStat('#c5statPosts', posts.length); setStat('#c5statReact', interactions);
@@ -697,14 +676,7 @@ export async function renderCommunity(ctx = {}) {
     if (mem) mem.textContent = people.length
       ? `👥 ${people.length} عضو في المجتمع • ${posts.length} منشور معتمد`
       : '👥 مجتمع آمن بإشراف إدارة الأكاديمية';
-    if (user) {
-      try {
-        const ns = await getDocs(query(collection(db, 'notifications'),
-          where('userId', '==', user.uid), where('read', '==', false), limit(50)));
-        const bell = $('#c5bell');
-        if (bell && ns.size) { bell.hidden = false; bell.textContent = ns.size; }
-      } catch {}
-    }
+    if(user&&notifSnap){const bell=$('#c5bell');if(bell&&notifSnap.size){bell.hidden=false;bell.textContent=notifSnap.size}}
     const st = $('#c5stories');
     if (st) st.innerHTML = (user ? `<button class="comm5-story" data-act="ask"><span class="ring">${avatar(myName, myPhoto)}<span class="plus">+</span></span>قصتك</button>` : '')
       + people.slice(0, 12).map(x => `<button class="comm5-story" data-act="followperson" data-uid="${esc(x.id)}" data-name="${esc(x.name)}" data-role="${esc(x.role||'')}"><span class="ring">${avatar(x.name, x.photo)}</span>${esc(x.name)}</button>`).join('');

@@ -43,3 +43,9 @@
 ## ملفات للذكاء الاصطناعي
 - [النص الكامل](https://yallanet3allem.github.io/llms-full.txt): وصف موسّع للأكاديمية وخدماتها
 - [خريطة الموقع](https://yallanet3allem.github.io/sitemap.xml)
+
+## السياسات
+- سياسة الخصوصية: https://yallanet3allem.github.io/privacy/
+- سياسة تسجيل الدخول والأمان: https://yallanet3allem.github.io/login-policy/
+- الشروط والأحكام: https://yallanet3allem.github.io/terms/
+- حذف الحساب والبيانات: https://yallanet3allem.github.io/#/delete-account
