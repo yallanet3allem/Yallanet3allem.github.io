@@ -5,26 +5,99 @@
   "description": "أكاديمية للتعليم عن بعد لجميع المواد والمناهج ودول الخليج",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./#/dashboard",
+  "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "minimal-ui",
   "orientation": "portrait",
   "background_color": "#fff8f0",
   "theme_color": "#f97316",
-  "categories": ["education"],
+  "categories": [
+    "education"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "screenshots": [
-    { "src": "screenshots/home.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "الصفحة الرئيسية لأكاديمية يلا نتعلم" },
-    { "src": "screenshots/student.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "لوحة الطالب في أكاديمية يلا نتعلم" }
+    {
+      "src": "screenshots/home.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "الصفحة الرئيسية لأكاديمية يلا نتعلم"
+    },
+    {
+      "src": "screenshots/student.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "لوحة الطالب في أكاديمية يلا نتعلم"
+    }
   ],
   "shortcuts": [
-    { "name": "حسابي", "short_name": "حسابي", "url": "./#/dashboard", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "المجتمع", "short_name": "المجتمع", "url": "./#/community", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "الباقات", "short_name": "الباقات", "url": "./#/pricing", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "حصة تجريبية", "short_name": "تجريبية", "url": "./#/trial", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "حسابي",
+      "short_name": "حسابي",
+      "url": "./#/dashboard",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "المجتمع",
+      "short_name": "المجتمع",
+      "url": "./#/community",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "الباقات",
+      "short_name": "الباقات",
+      "url": "./#/pricing",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "حصة تجريبية",
+      "short_name": "تجريبية",
+      "url": "./#/trial",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "display_override": [
+    "minimal-ui",
+    "browser"
   ]
 }
