@@ -17,7 +17,7 @@ const STYLE = `<style>
 .svc-table{width:100%;border-collapse:collapse}.svc-table td,.svc-table th{padding:9px;border-bottom:1px solid #ffedd5;text-align:right;vertical-align:top}
 .svc-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
 .svc-day{background:#fff;border:1px solid #ffedd5;border-radius:18px;padding:12px;min-height:110px}
-.svc-day.today{border:3px solid #b8860b}.svc-item{background:#fff7ed;border-radius:12px;padding:8px;margin:8px 0}
+.svc-day.today{border:3px solid #f97316}.svc-item{background:#fff7ed;border-radius:12px;padding:8px;margin:8px 0}
 .svc-flash{cursor:pointer;min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:800}
 .svc-q{margin:14px 0}.svc-q label{display:block;background:#fff7ed;border-radius:14px;padding:10px 14px;margin:8px 0;cursor:pointer}
 .svc-q input{width:auto;margin:0 6px}.svc-thumb{max-width:220px;max-height:220px;border-radius:18px;display:block;margin:8px 0}
@@ -122,7 +122,7 @@ const errText = e => 'تعذر الحفظ: ' + (e?.message || e) + ' — تأك�
 /* ---------- استدعاء الـ Worker ---------- */
 async function workerCall(ctx, path, body) {
   let res;
-  if (typeof ctx.api === 'function') res = await ctx.api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (typeof ctx.api === 'function') res = await ctx.api(path, body);
   else if (ctx.api && typeof ctx.api.post === 'function') res = await ctx.api.post(path, body);
   else res = await fetch((ctx.WORKER || '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (res && typeof res.json === 'function') {
@@ -756,7 +756,7 @@ export async function renderTools(ctx) {
     ['favs', '📚', 'مكتبتي والمفضلة', '#f5f3ff']
   ];
   page(ctx, 'أدوات المعلم 🛠️', '١٢ أداة عملية داخل الأكاديمية — افتح أي أداة واعمل بها مباشرة.', `
-    <section class="banner" style="background:#3d2110"><h2>السبورة الذكية للشرح المباشر</h2>
+    <section class="banner" style="background:#172554"><h2>السبورة الذكية للشرح المباشر</h2>
       <p>سبورة رسم تفاعلية من مركز الخدمات، ورابط حصتك المباشرة من جدولك.</p>
       <a class="btn ghost" href="#/services">▶ افتح السبورة للشرح الآن</a></section>
     <input id="tool-search" placeholder="ابحث عن أداة...">
@@ -1547,15 +1547,33 @@ export async function renderProfile(ctx) {
        <p class="muted">رفع بطاقة الهوية مطلوب من المعلمين والوكلاء فقط للتحقق من هويتهم، ولا يُطلب من ${ROLE_AR[role] || 'حسابك'}.</p></section>`}`);
 
   const saveUser = data => setDoc(doc(ctx.db, 'users', uid), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+  // معاينة الصورة المعلّقة/المعتمدة المحفوظة كملف على الخادم تبقى بعد تحديث الصفحة
+  (async () => {
+    const fileId = p.pendingPhotoFileId || p.photoFileId;
+    if (!fileId || p.pendingPhotoUrl) return;
+    try {
+      const token = await ctx.user.getIdToken();
+      const r = await fetch((ctx.WORKER || '') + '/files/download', { method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileId }) });
+      if (r.ok) { const img = $(ctx, '#pf-photo-preview'); if (img) { img.src = URL.createObjectURL(await r.blob()); img.hidden = false; } }
+    } catch { /* المعاينة اختيارية */ }
+  })();
 
   /* صورة البروفايل: معاينة ثم حفظ بانتظار الاعتماد دون مساس بالمعتمدة */
   on(ctx, '#pf-photo', 'change', async e => {
     const file = e.target.files[0]; if (!file) return;
     try {
-      const dataUrl = await imageToDataUrl(file, 700, 0.75);
-      if (tooBig(dataUrl)) { msg(ctx, 'pf-photo-msg', 'الصورة كبيرة جداً حتى بعد الضغط — جرّب صورة أصغر.', false); return; }
+      const dataUrl = await imageToDataUrl(file, 640, 0.82);
       const img = $(ctx, '#pf-photo-preview'); img.src = dataUrl; img.hidden = false;
-      await saveUser({ pendingPhotoUrl: dataUrl, photoStatus: 'pending' });
+      const blob = await (await fetch(dataUrl)).blob();
+      const form = new FormData();
+      form.append('file', blob, 'profile.jpg'); form.append('fileName', 'profile.jpg');
+      form.append('contentType', 'image/jpeg'); form.append('purpose', 'profile');
+      const token = await ctx.user.getIdToken();
+      const r = await fetch((ctx.WORKER || '') + '/files/upload', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
       msg(ctx, 'pf-photo-msg', 'أُرسلت صورتك للإدارة بانتظار الاعتماد ✓ صورتك الحالية تبقى ظاهرة حتى الموافقة.');
     } catch (err) { msg(ctx, 'pf-photo-msg', errText(err), false); }
   });
@@ -1580,12 +1598,13 @@ export async function renderProfile(ctx) {
         ? { subject: val(ctx, 'pf-subject'), experience: num(val(ctx, 'pf-experience')), curricula: val(ctx, 'pf-curricula') }
         : { grade: val(ctx, 'pf-grade') })
     };
-    if (bio && bio !== (p.bio || '')) { data.pendingBio = bio; data.bioStatus = 'pending'; }
+    const bioChanged = bio && bio !== (p.bio || '') && bio !== (p.pendingBio || '');
     if (video && video !== (p.videoUrl || '')) { data.pendingVideoUrl = video; data.videoStatus = 'pending'; }
     try {
       await saveUser(data);
+      if (bioChanged) await workerCall(ctx, '/profile/bio', { bio });
       msg(ctx, 'pf-msg', 'حُفظت بياناتك ✓' +
-        (data.pendingBio || data.pendingVideoUrl ? ' النبذة/الفيديو الجديد بانتظار موافقة الإدارة قبل الظهور للطلاب.' : ''));
+        (bioChanged || data.pendingVideoUrl ? ' النبذة/الفيديو الجديد بانتظار موافقة الإدارة قبل الظهور للطلاب.' : ''));
     } catch (err) { msg(ctx, 'pf-msg', errText(err), false); }
   });
 
