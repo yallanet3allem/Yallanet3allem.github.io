@@ -393,7 +393,7 @@ body{height:auto!important;min-height:100%;max-height:none!important;overflow-x:
 .sec,.yn-footer,img{content-visibility:visible!important;contain:none!important}
 .bottomnav,.pbottom,.comm5-bottom{pointer-events:auto;touch-action:manipulation}
 
-/* 20270102-scrollfix2: فك قفل التمرير واللمس نهائياً على الهاتف */
+/* 20270102-navfix1: فك قفل التمرير واللمس نهائياً على الهاتف */
 html,body{height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:clip!important;position:static!important;pointer-events:auto!important;touch-action:auto!important;overscroll-behavior:auto!important}
 #app,main,.wrap,.uni,header.top,.bottomnav,.pbottom,.comm5-bottom{pointer-events:auto!important;touch-action:auto!important}
 #app,main,.wrap{height:auto!important;max-height:none!important;overflow:visible!important}

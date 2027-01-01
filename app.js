@@ -1,13 +1,14 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-scrollfix2';
-const VERSION='20270102-scrollfix2';
+import{qrSvg}from'./qr.js?v=20270102-navfix1';
+const VERSION='20270102-navfix1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
 const $=s=>document.querySelector(s),app=$('#app');
 let user=null,profile=null,roleSel='student',siteSet=null;
+const roles={student:['طالب','أتعلم وأطوّر مهاراتي','assets/student.jpg'],teacher:['معلم','أعلّم وألهم الطلاب','assets/teacher.jpg'],parent:['ولي أمر','أتابع تقدم أبنائي','assets/parent.jpg'],agent:['وكيل تعليمي','أساعد الطلاب على التعلم','assets/agent.jpg']};
 const feat=k=>siteSet?.features?.[k]!==false;
 async function loadSettings(){try{const c=JSON.parse(sessionStorage.getItem('yn-site-settings')||'null');if(c&&Date.now()-c.at<300000)siteSet=c.data}catch{}
 const apply=()=>{if(siteSet?.bannerText&&!document.querySelector('.sitebanner')){const b=document.createElement('div');b.className='sitebanner';b.style.cssText='background:#8a5a12;color:#fff;text-align:center;padding:10px;font-weight:700';b.textContent=siteSet.bannerText;document.body.prepend(b)}try{window.ynInitAnalytics&&window.ynInitAnalytics(siteSet||{})}catch(e){}if(!feat('installPopup'))document.querySelector('#installPopup')?.remove()};
@@ -495,7 +496,7 @@ if(!force&&sig===lastRouteSig)return;lastRouteSig=sig;navSeq++;scrollMemory.set(
 document.body.classList.add('yn-navigating');const hashChanged=window.__ynLastScrolledHash!==h;window.__ynLastScrolledHash=h;if(hashChanged)requestAnimationFrame(()=>{const y=restoreScroll?(scrollMemory.get(h)||0):0;restoreScroll=false;scrollTo({top:y,behavior:'instant'})});setTimeout(()=>document.body.classList.remove('yn-navigating'),180);
 if(user&&profile&&profile.role!=='admin'&&profile.status&&profile.status!=='active'&&!p.startsWith('#/profile')&&!p.startsWith('#/delete-account')&&!p.startsWith('#/terms')&&!p.startsWith('#/privacy')&&!p.startsWith('#/login-policy'))return accountStatusScreen();
 if(p==='#/'||p==='#')return user?dashboard():landing();
-if(p.startsWith('#/login'))return login();if(p.startsWith('#/register'))return register();
+if(p.startsWith('#/login-policy'))return loginPolicy();if(p.startsWith('#/login'))return login();if(p.startsWith('#/register'))return register();
 if(p.startsWith('#/complete-profile'))return completeProfile();
 if(p.startsWith('#/agent-marketing'))return roleGuard(['agent'],'أدوات التسويق للوكيل')&&agentMarketing();
 if(p.startsWith('#/my-students'))return myStudents();
