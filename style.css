@@ -252,7 +252,7 @@ body{background:linear-gradient(#fffaf3,#fff3e2);color:#431407}
 .uni-img{position:relative}.uni-img img{width:100%;border-radius:24px;object-fit:cover;aspect-ratio:1}
 .uni-chip{position:absolute;background:#fff;border-radius:14px;padding:7px 10px;font-weight:800;font-size:12px;box-shadow:0 8px 20px #0002}.uni-chip.c1{top:12px;inset-inline-start:8px}.uni-chip.c2{bottom:12px;inset-inline-end:8px}
 .uni-feats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;text-align:center}
-.uni-feats div{background:#fff;border:1px solid #ffedd5;border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.uni-feats img{width:150px;max-width:100%;height:112px;object-fit:contain;object-position:center;border-radius:16px;display:block;margin:0 auto 8px}.uni-feats b{display:block;font-size:14px}.uni-feats small{color:#9a3412}
+.uni-feats div{background:#fff;border:1px solid #ffedd5;border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.uni-feats img{width:132px;max-width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;object-position:center;border-radius:16px;display:block;margin:0 auto 8px}.uni-feats b{display:block;font-size:14px}.uni-feats small{color:#9a3412}
 .uni-row{justify-content:space-between;align-items:center}.uni-row a{color:#ea580c;font-weight:800}
 .uni-subs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .uni-subs a{background:#fff;border:1px solid #ffedd5;border-radius:20px;padding:14px 6px;text-align:center;box-shadow:0 8px 20px #f9731614}
@@ -313,7 +313,7 @@ body{background:linear-gradient(#fffaf3,#fff3e2);color:#431407}
 .yn-fbottom p{margin:3px}
 @media(max-width:480px){.yn-fbrand b{font-size:34px}.yn-fbrand img{width:76px;height:60px}.yn-fcols a{font-size:14px}.yn-fgulf i{width:42px;height:42px}}
 
-/* شريط سفلي تصميم 2: كريمي عائم والنشط دائرة برتقالية كبيرة 20270101-featureicons1 */
+/* شريط سفلي تصميم 2: كريمي عائم والنشط دائرة برتقالية كبيرة 20270101-featureicons2 */
 .bottomnav,.pbottom,.comm5-bottom{position:fixed!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;inset-inline:12px!important;left:12px!important;right:12px!important;max-width:640px;margin-inline:auto;background:linear-gradient(#fffdf8,#fff6ea)!important;border:1px solid #ffe3c2!important;border-radius:34px;box-shadow:0 16px 36px #ea580c2b,inset 0 1px 0 #fff;display:flex!important;justify-content:space-around;align-items:flex-end;padding:8px 6px!important;z-index:60;backdrop-filter:blur(10px)}
 .bottomnav a,.pbottom a,.comm5-bottom a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;color:#172554!important;font-size:12.5px;font-weight:800;padding:4px 2px;border-radius:999px;text-decoration:none;text-align:center;line-height:1.25;min-width:0}
 .bottomnav a svg{width:25px;height:25px;margin:0;color:#f97316}
@@ -326,7 +326,7 @@ body{background:linear-gradient(#fffaf3,#fff3e2);color:#431407}
 .wrap,.uni{padding-bottom:128px}
 @media(max-width:420px){.bottomnav a,.pbottom a,.comm5-bottom a{font-size:11px}.bottomnav a.on,.pbottom a.on,.comm5-bottom a.on{width:68px;height:68px;flex-basis:68px;margin-top:-32px;font-size:11px}.uni-nav .uni-center{width:62px;height:62px;flex-basis:62px}}
 
-/* شريط الرئيسية: يوتيوب برتقالي في المنتصف بدون ظل، والظل للعنصر المختار فقط 20270101-featureicons1 */
+/* شريط الرئيسية: يوتيوب برتقالي في المنتصف بدون ظل، والظل للعنصر المختار فقط 20270101-featureicons2 */
 .uni-nav .uni-center{background:none!important;color:#172554!important;width:auto;height:auto;flex:1 1 0;border-radius:999px;margin-top:0;justify-content:flex-end;font-size:12.5px;box-shadow:none!important;filter:none!important}
 .uni-nav .uni-center .yt-ic{width:40px;height:28px;display:block;box-shadow:none!important;filter:none!important}
 .uni-nav .uni-center small{font-size:11px;line-height:1.25;font-weight:800;color:#172554}
