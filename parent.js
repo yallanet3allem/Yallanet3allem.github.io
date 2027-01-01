@@ -233,11 +233,11 @@ export async function renderParent(ctx){
       const form=new FormData();
       form.append('file',blob,'profile.jpg');form.append('fileName','profile.jpg');
       form.append('contentType','image/jpeg');form.append('purpose','profile');
-      const token=await user.getIdToken();
+      const token=await user.getIdToken(true);
       const r=await fetch(WORKER+'/files/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
       const d=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
       alert('أُرسلت صورتك للإدارة، وستظهر بعد الموافقة ✓');
-    }catch(e){console.error(e);alert('تعذر رفع الصورة الآن — تأكد من الإنترنت وجرّب صورة أخرى')}
+    }catch(e){console.error(e);alert('تعذر رفع الصورة الآن ['+(e&&e.message||e)+'] — صوّر الرسالة دي وابعتها للإدارة')}
   };
 }
