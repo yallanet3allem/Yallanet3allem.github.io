@@ -1,3 +1,4 @@
+// 20270102-geo1
 // 20270102-seo1
 // أكاديمية يلا نتعلم — إلغاء Service Worker والكاش نهائياً: الموقع يفتح مباشرة بدون شاشة شعار
 self.addEventListener('install',e=>{self.skipWaiting()});
