@@ -45,3 +45,24 @@ body{margin:0;font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,
   #yn-footer{font-size:12.5px;gap:6px 10px;line-height:1.7}
   #yn-wa-float{padding:11px 13px;font-size:14px}
 }
+
+/* v3: no dark contact bar, no floating WhatsApp pill.
+   Contact lives in the header icon + quick slots row. */
+:root{--yn-footer:0px;--yn-slots:86px}
+#yn-footer,#yn-wa-float{display:none!important}
+#root{height:calc(100dvh - var(--yn-header) - var(--yn-slots))!important;margin-top:calc(var(--yn-header) + var(--yn-slots))}
+body.yn-no-slots #root{height:calc(100dvh - var(--yn-header))!important;margin-top:var(--yn-header)}
+#yn-wa-head{margin-inline-start:auto;width:42px;height:42px;border-radius:50%;background:#e7f6ec;border:1px solid #bfe6cc;display:flex;align-items:center;justify-content:center;font-size:20px;text-decoration:none;flex:0 0 auto}
+#yn-slots{position:fixed;top:var(--yn-header);inset-inline:0;height:var(--yn-slots);z-index:99989;background:rgba(255,251,244,.97);border-bottom:1px solid #ead9bd;display:flex;gap:6px;align-items:center;justify-content:flex-start;padding:8px 12px;overflow-x:auto;direction:rtl;scrollbar-width:none}
+#yn-slots::-webkit-scrollbar{display:none}
+body.yn-no-slots #yn-slots{display:none}
+#yn-slots a{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--yn-navy);font-weight:800;font-size:12.5px;min-width:64px}
+#yn-slots .yn-ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:#f3e7cf;border:2px solid transparent}
+#yn-slots a.yn-active .yn-ic{background:#f7d774;border-color:#e8b93e}
+#yn-slots a.yn-wa .yn-ic{background:#25d366;color:#fff}
+#yn-toast{bottom:96px}
+#yn-notfound{inset:calc(var(--yn-header) + var(--yn-slots)) 0 0 0}
+/* Community: whole page scrolls as one piece */
+body.yn-community{overflow-y:auto!important;height:auto!important}
+body.yn-community #root{height:auto!important;min-height:calc(100dvh - var(--yn-header) - var(--yn-slots))}
+body.yn-community #root div{overflow-y:visible!important}

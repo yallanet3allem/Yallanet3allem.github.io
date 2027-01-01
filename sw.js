@@ -1,7 +1,7 @@
 // أكاديمية يلا نتعلم — service worker
 // Assets are real files now (no .b64 decoding). This worker only cleans old
 // caches and keeps HTML fresh; it never rewrites asset responses.
-const CACHE = 'yalla-site-v3';
+const CACHE = 'yalla-site-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
@@ -13,7 +13,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
-  const isHTML = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/';
+  const isHTML = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.startsWith('/yn-');
   if (isHTML) {
     // Network-first so route fixes and new bundles are picked up immediately.
     event.respondWith(fetch(event.request).catch(() => caches.match('/index.html')));

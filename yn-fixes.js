@@ -17,7 +17,14 @@ function buildChrome(){
  var toast=el("div",{id:"yn-toast",role:"status","aria-live":"polite"});
  var nf=el("section",{id:"yn-notfound","aria-label":"صفحة غير موجودة"});
  nf.innerHTML='<div class="yn-box"><h1>الصفحة غير موجودة</h1><p>يبدو أن الرابط الذي فتحته غير صحيح أو أن الصفحة نُقلت. يمكنك العودة إلى الرئيسية، أو تسجيل الدخول، أو التواصل مع إدارة الأكاديمية على واتساب وسنساعدك فوراً.</p><div class="yn-actions"><a class="yn-gold" href="/">الصفحة الرئيسية</a><a href="/login">تسجيل الدخول</a><a href="'+WA+'" target="_blank" rel="noopener">واتساب الأكاديمية</a></div></div>';
- document.body.appendChild(header);document.body.appendChild(footer);document.body.appendChild(wa);document.body.appendChild(toast);document.body.appendChild(nf);
+ var waHead=el("a",{id:"yn-wa-head",href:WA,target:"_blank",rel:"noopener","aria-label":"تواصل واتساب"},"💬");
+ header.appendChild(waHead);
+ var slots=el("nav",{id:"yn-slots","aria-label":"خانات الوصول السريعة"});
+ var SLOT=[["/home","🏠","الرئيسية"],["/learning","📖","تعليمي"],["/community","👥","المجتمع"],["/payment","👛","الدفع"],["/profile","👤","حسابي"]];
+ slots.innerHTML=SLOT.map(function(x){return '<a href="'+x[0]+'" data-path="'+x[0]+'"><span class="yn-ic">'+x[1]+'</span>'+x[2]+'</a>'}).join("")+
+ '<a class="yn-wa" href="'+WA+'" target="_blank" rel="noopener"><span class="yn-ic">💬</span>واتساب</a>'+
+ '<a href="tel:+201020423446"><span class="yn-ic">📞</span>اتصال</a>';
+ document.body.appendChild(header);document.body.appendChild(slots);document.body.appendChild(toast);document.body.appendChild(nf);
  var btn=document.getElementById("yn-menu-btn"),nav=document.getElementById("yn-nav");
  btn.addEventListener("click",function(){var open=nav.classList.toggle("yn-open");btn.setAttribute("aria-expanded",open?"true":"false");btn.setAttribute("aria-label",open?"إغلاق القائمة":"فتح القائمة")});
  nav.addEventListener("click",function(){nav.classList.remove("yn-open");btn.setAttribute("aria-expanded","false")});
@@ -87,8 +94,17 @@ function dismissSplash(){
 }
 setTimeout(dismissSplash,1600);
 setTimeout(dismissSplash,3500);
+var KNOWN=["/","/home","/learning","/community","/payment","/profile","/login","/register","/pricing","/services","/complete-profile","/chat","/notifications","/exams","/competitions","/attendance","/packages","/admin","/admin-dashboard","/lessons","/schedule","/assignments","/results","/subscriptions","/support","/settings","/announcements","/leaderboard","/users","/trust"];
+function routeState(){
+ var path=location.pathname.replace(/\/+$/,"")||"/";
+ document.body.classList.toggle("yn-no-slots",path==="/"||path==="/login"||path==="/register");
+ document.body.classList.toggle("yn-community",path==="/community");
+ document.querySelectorAll("#yn-slots a[data-path]").forEach(function(a){a.classList.toggle("yn-active",a.getAttribute("data-path")===path)});
+ var nf=document.getElementById("yn-notfound");
+ if(nf&&KNOWN.indexOf(path)===-1&&path.indexOf("/chat/")!==0&&path.indexOf("/section/")!==0){nf.classList.add("yn-show")}
+}
 var lastPath=location.pathname;
-function init(){buildChrome();tag();setInterval(tag,1500);
+function init(){buildChrome();routeState();tag();setInterval(function(){tag();routeState()},900);
  setInterval(function(){if(location.pathname!==lastPath){lastPath=location.pathname;
    var nav=document.getElementById("yn-nav"),btn=document.getElementById("yn-menu-btn");
    if(nav)nav.classList.remove("yn-open");
