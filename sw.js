@@ -1,13 +1,12 @@
 // أكاديمية يلا نتعلم — Service Worker — نسخة موحدة مع الموقع كله
-const VERSION = '20270101-phase2';
+const VERSION = '20270101-phase3';
 const C = 'yalla-' + VERSION;
+// مرحلة 3: التخزين المسبق للحرج فقط؛ الوحدات الثقيلة (إدارة/مجتمع/خدمات/ولي أمر) تُخزّن عند أول استخدام
 const ASSETS = [
   './', 'index.html', 'manifest.json',
   'style.css?v=' + VERSION, 'app.js?v=' + VERSION, 'qr.js?v=' + VERSION,
-  'community.js?v=' + VERSION, 'admin.js?v=' + VERSION,
-  'services.js?v=' + VERSION, 'parent.js?v=' + VERSION,
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
-  'assets/logo.png'
+  'yn-phase3.js?v=' + VERSION,
+  'icons/icon-192.png', 'assets/logo.png'
 ];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -21,7 +20,7 @@ self.addEventListener('activate', e => e.waitUntil(
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return; // لا نخزّن ردود الـ API أبداً
+  if (url.origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)); }

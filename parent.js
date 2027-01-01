@@ -1,6 +1,6 @@
 // صفحة ولي الأمر — تصميم 1 البيج الرملي الذهبي بحذافيره، صلاحيات ولي الأمر فقط
 import{collection,query,where,limit,getDocs}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270101-phase2';
+import{qrSvg}from'./qr.js?v=20270101-phase3';
 
 const CSS=`
 .pdash{max-width:760px;margin:0 auto;padding:14px 14px 110px;background:linear-gradient(#fffaf0,#fdf3df);min-height:100vh}
@@ -102,14 +102,14 @@ export async function renderParent(ctx){
 
   app.innerHTML=`<style>${CSS}</style><main class="pdash">
   <div class="phead">
-    <a class="plogo" href="#/dashboard"><img src="assets/logo.png" alt=""><span><b>أكاديمية يلا نتعلم</b><small>YALLA NETAALAM ACADEMY</small></span></a>
+    <a class="plogo" href="#/dashboard"><img src="assets/logo.png" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async" width="256" height="335"><span><b>أكاديمية يلا نتعلم</b><small>YALLA NETAALAM ACADEMY</small></span></a>
     <span style="flex:1"></span>
     <a class="picon" href="#/notifications" title="الإشعارات">🔔${unread?'<i class="dot"></i>':''}</a>
     <a class="picon" href="#/profile" title="حسابي">•••</a>
   </div>
 
   <section class="pgreet">
-    <div class="pphoto"><img id="parentPhoto" src="${esc(photo)}" alt="صورة ولي الأمر">
+    <div class="pphoto"><img id="parentPhoto" src="${esc(photo)}" alt="صورة ولي الأمر" loading="lazy" decoding="async">
       <label class="plus" title="غيّر صورتك — تظهر بعد موافقة الإدارة">＋<input type="file" accept="image/*" hidden onchange="changeParentPhoto(this)"></label>
       <span class="verified">✓</span></div>
     <div><h1>أهلاً ${esc(name)} 👋</h1><p>مرحباً بعودتك، نتمنى لك يوماً سعيداً</p>
@@ -120,7 +120,7 @@ export async function renderParent(ctx){
   <section class="pbanner">
     <div class="pt"><h2>تابع تقدم أبنائك</h2><p>اطّلع على تقاريرهم ودرجاتهم وملاحظات المعلمين لحظة بلحظة</p>
     <a class="pbtn" href="#/parent-report">عرض التقارير ‹</a></div>
-    <img src="assets/parent-banner.jpg" alt="">
+    <img src="assets/parent-banner.jpg" alt="أكاديمية يلا نتعلم للتعليم عن بعد" loading="lazy" decoding="async" width="403" height="256">
   </section>
 
   <nav class="pnav">
@@ -173,7 +173,7 @@ export async function renderParent(ctx){
 
   <section class="pcard" id="children" style="margin-top:14px">
     <b style="font-size:20px;color:#4a2c0a">👨‍👩‍👧 أبنائي المرتبطون</b>
-    ${children.length?children.map(c=>`<div class="pchild"><img src="${esc(c.photoUrl||'assets/student.jpg')}" alt=""><div style="flex:1"><b>${esc(c.name||'ابني')}</b><div style="color:#8a6a35">${esc(c.grade||'')}${c.code?' • كود '+esc(c.code):''}</div></div><a class="pbtn" style="background:#fdf0d3" href="#/parent-report">التقرير</a></div>`).join('')
+    ${children.length?children.map(c=>`<div class="pchild"><img src="${esc(c.photoUrl||'assets/student.jpg')}" alt="طالب أكاديمية يلا نتعلم" loading="lazy" decoding="async"><div style="flex:1"><b>${esc(c.name||'ابني')}</b><div style="color:#8a6a35">${esc(c.grade||'')}${c.code?' • كود '+esc(c.code):''}</div></div><a class="pbtn" style="background:#fdf0d3" href="#/parent-report">التقرير</a></div>`).join('')
       :'<p style="color:#8a6a35">لا أبناء مرتبطون بعد. اربط ابنك بكوده الشخصي لتظهر تقاريره وجدوله هنا.</p>'}
     ${pendingLinks?`<p style="color:#a97c2f">⏳ ${pendingLinks} طلب ربط بانتظار تأكيد الإدارة</p>`:''}
     <input class="pinput" id="childCode" placeholder="كود الطالب الشخصي">
@@ -220,7 +220,7 @@ export async function renderParent(ctx){
   };
   window.changeParentPhoto=async input=>{
     const f=input.files[0];if(!f)return;
-    if(!/^image\//.test(f.type)){alert('اختر ملف صورة من فضلك');return}
+    if(!/^image\//.test(f.type)){ynToast('اختر ملف صورة من فضلك');return}
     try{
       const bmp=await createImageBitmap(f).catch(()=>null);
       let src=bmp,w=bmp?.width,h=bmp?.height;
@@ -239,7 +239,7 @@ export async function renderParent(ctx){
       const r=await fetch(WORKER+'/files/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
       const d=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
-      alert('أُرسلت صورتك للإدارة، وستظهر بعد الموافقة ✓');
-    }catch(e){console.error(e);alert('تعذر رفع الصورة الآن ['+(e&&e.message||e)+'] — صوّر الرسالة دي وابعتها للإدارة')}
+      ynToast('أُرسلت صورتك للإدارة، وستظهر بعد الموافقة ✓');
+    }catch(e){console.error(e);ynToast('تعذر رفع الصورة الآن ['+(e&&e.message||e)+'] — صوّر الرسالة دي وابعتها للإدارة')}
   };
 }

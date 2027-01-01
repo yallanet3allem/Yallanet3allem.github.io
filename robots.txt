@@ -1,3 +1,15 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin-dashboard
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /wallet
+Disallow: /notifications
+Disallow: /teacher-tools
+Disallow: /attendance
+Disallow: /chat
+Disallow: /learning
+Disallow: /section
+Disallow: /home
 Sitemap: https://yallanet3allem.github.io/sitemap.xml

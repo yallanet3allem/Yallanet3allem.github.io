@@ -1,4 +1,4 @@
-// نسخة الموقع 20270101-phase2
+// نسخة الموقع 20270101-phase3
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
@@ -110,6 +110,9 @@ export async function renderAdmin(ctx = {}) {
     const q = await apiCall('/admin/queues', 'POST', {});
     trials = q.trials || []; deletions = q.deletions || [];
   } catch (e) { errors.push('طلبات الحصص التجريبية وحذف الحساب: ' + (e.message || e)); }
+  let clientErrors = [];
+  try { const ce = await apiCall('/admin/client-errors', 'POST', { action: 'list' }); clientErrors = ce.errors || []; }
+  catch (e) { errors.push('سجل أخطاء الموقع: ' + (e.message || e)); }
   const [users, announcements, communityPosts, fsPackages, coupons, content, siteSettings] = await Promise.all([
     grab('المستخدمون', () => loadCollection('users')),
     grab('منشورات المجتمع', () => loadCollection('announcements')),
@@ -171,7 +174,7 @@ export async function renderAdmin(ctx = {}) {
 
   const userCard = (u) => `<div class="card adm-user" data-search="${esc(`${u.name || ''} ${u.email || ''} ${u.phone || ''} ${ROLE_LABELS[u.role] || u.role || ''}`.toLowerCase())}">
     <div class="row">
-      ${safeUrl(u.photoURL || u.avatarUrl || u.photoUrl) ? `<img class="avatar" src="${esc(safeUrl(u.photoURL || u.avatarUrl || u.photoUrl))}" alt="">` : '<span style="font-size:34px">👤</span>'}
+      ${safeUrl(u.photoURL || u.avatarUrl || u.photoUrl) ? `<img class="avatar" src="${esc(safeUrl(u.photoURL || u.avatarUrl || u.photoUrl))}" alt="صورة في أكاديمية يلا نتعلم" loading="lazy" decoding="async">` : '<span style="font-size:34px">👤</span>'}
       <div style="flex:1;min-width:180px"><b>${esc(u.name || 'بدون اسم')}</b>
         <span class="badge">${esc(ROLE_LABELS[u.role] || u.role || 'غير محدد')}</span>
         <span class="badge">${esc(STATUS_LABELS[u.status] || u.status || 'غير محددة')}</span>
@@ -199,7 +202,7 @@ export async function renderAdmin(ctx = {}) {
     <b>${esc(p.title || p.authorName || 'منشور')}</b>
     <span class="badge">${esc(p.authorName || p.authorId || '')}</span>
     <p>${esc(p.body || p.text || '')}</p>
-    ${safeUrl(p.imageUrl || p.imageURL) ? `<img src="${esc(safeUrl(p.imageUrl || p.imageURL))}" style="max-width:260px;border-radius:16px" alt="">` : ''}
+    ${safeUrl(p.imageUrl || p.imageURL) ? `<img src="${esc(safeUrl(p.imageUrl || p.imageURL))}" style="max-width:260px;border-radius:16px" alt="صورة في أكاديمية يلا نتعلم" loading="lazy" decoding="async">` : ''}
     <div class="muted" style="font-size:12px">${esc(when(p.createdAt))}</div>
     <div class="row mt">
       <button class="btn sm emerald" data-action="approve-post" data-id="${esc(p.id)}" data-col="${esc(p._collection)}">✅ نشر</button>
@@ -210,7 +213,7 @@ export async function renderAdmin(ctx = {}) {
   const photoApproval = (u) => {
     const img = safeUrl(pendingPhotoUrl(u) || u.photoURL || u.avatarUrl || u.photoUrl);
     return `<div class="card" style="text-align:center">
-      ${img || u.pendingPhotoFileId ? `<img ${img ? `src="${esc(img)}"` : ''} data-pending-photo="${esc(u.pendingPhotoFileId || '')}" style="width:130px;height:130px;object-fit:cover;border-radius:20px" alt="الصورة بانتظار الاعتماد">` : '<div style="font-size:44px">🖼️</div>'}
+      ${img || u.pendingPhotoFileId ? `<img ${img ? `src="${esc(img)}"` : ''} data-pending-photo="${esc(u.pendingPhotoFileId || '')}" style="width:130px;height:130px;object-fit:cover;border-radius:20px" alt="الصورة بانتظار الاعتماد" loading="lazy" decoding="async">` : '<div style="font-size:44px">🖼️</div>'}
       <div><b>${esc(u.name || 'بدون اسم')}</b> <span class="badge">${esc(ROLE_LABELS[u.role] || u.role || '')}</span></div>
       <p class="muted" style="font-size:13px">الصورة لا تظهر للطلاب قبل الاعتماد. بطاقة الهوية للإدارة فقط ولا تُعرض أو تُنشر هنا.</p>
       <div class="row" style="justify-content:center">
@@ -228,7 +231,7 @@ export async function renderAdmin(ctx = {}) {
     </div></div>`;
 
   const packageCard = (p) => `<div class="card">
-    ${safeUrl(p.imageUrl) ? `<img src="${esc(safeUrl(p.imageUrl))}" style="width:100%;max-height:180px;object-fit:cover;border-radius:16px" alt="">` : ''}
+    ${safeUrl(p.imageUrl) ? `<img src="${esc(safeUrl(p.imageUrl))}" style="width:100%;max-height:180px;object-fit:cover;border-radius:16px" alt="صورة في أكاديمية يلا نتعلم" loading="lazy" decoding="async">` : ''}
     <h3 style="margin:8px 0">${esc(p.title || 'باقة بدون عنوان')} ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}</h3>
     <p><b style="font-size:22px">${esc(p.price ?? '—')} ${esc(p.currency || '')}</b>
     ${(p.compareAt ?? p.compareAtPrice) ? `<s class="muted">${esc(p.compareAt ?? p.compareAtPrice)}</s>` : ''}</p>
@@ -254,7 +257,7 @@ export async function renderAdmin(ctx = {}) {
     </div></div>`;
 
   const contentCard = (it) => `<div class="card adm-content" data-type="${esc(it.type || it.category || '')}">
-    ${safeUrl(it.imageUrl) ? `<img src="${esc(safeUrl(it.imageUrl))}" style="width:100%;max-height:160px;object-fit:cover;border-radius:16px" alt="">` : ''}
+    ${safeUrl(it.imageUrl) ? `<img src="${esc(safeUrl(it.imageUrl))}" style="width:100%;max-height:160px;object-fit:cover;border-radius:16px" alt="صورة في أكاديمية يلا نتعلم" loading="lazy" decoding="async">` : ''}
     <h3 style="margin:8px 0">${esc(it.title || 'بدون عنوان')}</h3>
     <span class="badge">${esc(CONTENT_TYPES[it.type] || CONTENT_TYPES[it.category] || it.type || 'محتوى')}</span>
     <span class="badge">${it.active === false ? '⛔ مخفي' : '✅ ظاهر'}</span>
@@ -292,7 +295,7 @@ export async function renderAdmin(ctx = {}) {
       ${[['📊 الأرقام', 'adm-numbers'], ['👥 المستخدمون', 'adm-users'], ['✅ الاعتمادات', 'adm-approvals'],
          ['🎁 الباقات', 'adm-packages'], ['🏷️ الكوبونات', 'adm-coupons'], ['📚 المحتوى', 'adm-content'],
          ['🎓 الحصص التجريبية', 'adm-trials'], ['🗑️ حذف الحساب', 'adm-deletions'],
-         ['📣 نشر منشور', 'adm-publish'], ['⚙️ إعدادات الموقع والأيقونات', 'adm-settings'], ['💾 النسخة الاحتياطية', 'adm-backup'], ['🤖 الخدمات', 'adm-services']]
+         ['📣 نشر منشور', 'adm-publish'], ['⚙️ إعدادات الموقع والأيقونات', 'adm-settings'], ['💾 النسخة الاحتياطية', 'adm-backup'], ['🤖 الخدمات', 'adm-services'], ['🧯 أخطاء الموقع', 'adm-client-errors']]
         .map(([t, id]) => `<a class="chip" href="javascript:void(0)" data-action="scroll" data-target="${id}">${t}</a>`).join('')}
       <button class="btn sm ghost" data-action="refresh">🔄 تحديث البيانات</button>
     </nav>
@@ -300,7 +303,7 @@ export async function renderAdmin(ctx = {}) {
     
     <section class="adm-sec" id="adm-identity"><div class="card" style="text-align:center;background:linear-gradient(135deg,#fff8ec,#f7ead2);border:2px solid #d9b36c">
       <div style="position:relative;width:130px;margin:0 auto">
-        <img id="adm-photo" src="${esc(safeUrl(profile?.photoURL || profile?.avatarUrl || siteSettings.adminPhotoUrl) || 'assets/logo.png')}" style="width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #b8860b;background:#fff" alt="شعار أكاديمية يلا نتعلم">
+        <img id="adm-photo" src="${esc(safeUrl(profile?.photoURL || profile?.avatarUrl || siteSettings.adminPhotoUrl) || 'assets/logo.png')}" style="width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #b8860b;background:#fff" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async">
         <label for="adm-photo-file" title="تغيير صورة الإدارة" style="position:absolute;bottom:2px;inset-inline-end:2px;width:40px;height:40px;border-radius:50%;background:#b8860b;color:#fff;font-size:26px;line-height:38px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)">＋</label>
         <input id="adm-photo-file" type="file" accept="image/*" style="display:none">
       </div>
@@ -344,6 +347,9 @@ export async function renderAdmin(ctx = {}) {
           <label class="full">شريط إعلان أعلى الموقع (فارغ = لا يظهر)<input id="set-banner" value="${esc(siteSettings.bannerText || '')}" placeholder="مثال: التسجيل مفتوح للفصل الجديد"></label>
           <label>رقم واتساب الأكاديمية<input id="set-whatsapp" value="${esc(siteSettings.whatsapp || '201020423446')}"></label>
           <label>اسم الأكاديمية<input id="set-name" value="${esc(siteSettings.academyName || 'أكاديمية يلا نتعلم')}"></label>
+          <label>معرّف Google Analytics 4 (GA4) — فارغ = معطّل<input id="set-ga4" dir="ltr" autocomplete="off" placeholder="G-XXXXXXXXXX" value="${esc(siteSettings.ga4Id || '')}"></label>
+          <label>معرّف Meta Pixel — فارغ = معطّل<input id="set-pixel" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="أرقام فقط" value="${esc(siteSettings.metaPixelId || '')}"></label>
+          <p class="muted" style="font-size:13px">التحليلات لا تُحمّل للزوار إلا إذا أدخلت معرّفاً صحيحاً ووافق الزائر من شريط الموافقة. الأحداث: زيارة صفحة، تسجيل، طلب حصة تجريبية، ضغط واتساب — دون بيانات شخصية.</p>
         </div>
         <button class="btn" type="submit">💾 حفظ إعدادات الموقع</button>
       </form>
@@ -509,6 +515,14 @@ export async function renderAdmin(ctx = {}) {
       </div>`).join('') : empty('لا طلبات حذف حساب بعد.')}</div>
     </section>
 
+    <section class="adm-sec" id="adm-client-errors"><h2>🧯 أخطاء الموقع والخادم (${num(clientErrors.length)})</h2>
+      <p class="muted">أخطاء تقنية مختصرة من متصفحات الزوار ومن الخادم، مكررة الرسائل مجمعة بعدّاد، ودون بريد أو هاتف أو رموز دخول. راجعها بعد كل نشر ثم امسحها.</p>
+      <div class="row"><button class="btn sm red" data-action="clear-client-errors" ${clientErrors.length ? '' : 'disabled'}>مسح كل الأخطاء</button></div>
+      ${clientErrors.length ? clientErrors.map((e) => `<div class="card" style="margin:10px 0"><b>${esc(e.kind || 'error')}</b> <span class="badge">تكرر ${num(e.count || 1)} مرة</span>
+        <div dir="ltr" style="text-align:left;word-break:break-word">${esc(e.message || '')}</div>
+        <div class="muted" style="font-size:13px">${esc(e.source || '')}${e.line ? ':' + num(e.line) : ''} • ${esc(e.route || '')} • ${esc(e.version || '')} • آخر مرة: ${esc(when(e.lastSeenAt || e.createdAt))}</div></div>`).join('') : empty('لا أخطاء مسجلة حالياً — ممتاز 🎉')}
+    </section>
+
     <section class="adm-sec" id="adm-backup"><h2>💾 النسخة الاحتياطية</h2>
       <div class="card">
         <p>تنزيل نسخة JSON كاملة من مجموعات: المستخدمون، منشورات المجتمع، الباقات، الكوبونات، المحتوى، والبروفايلات العامة.</p>
@@ -560,7 +574,7 @@ export async function renderAdmin(ctx = {}) {
     await renderAdmin(ctx);
     window.scrollTo(0, y);
   };
-  const fail = (e) => { lastMessage = '❌ تعذّر التنفيذ: ' + (e.message || e); alert(lastMessage); };
+  const fail = (e) => { lastMessage = '❌ تعذّر التنفيذ: ' + (e.message || e); ynToast(lastMessage); };
 
   async function updateUser(uid, patch, roleForWorker) {
     await apiCall('/admin/data', 'POST', {
@@ -576,6 +590,7 @@ export async function renderAdmin(ctx = {}) {
 
   const actions = {
     scroll: (el) => document.getElementById(el.dataset.target)?.scrollIntoView({ behavior: 'smooth' }),
+    'clear-client-errors': async () => { if (!confirm('مسح كل أخطاء الموقع المسجلة؟')) return; await apiCall('/admin/client-errors', 'POST', { action: 'clear' }); await refresh('🧯 مُسحت أخطاء الموقع المسجلة.'); },
     refresh: () => refresh('🔄 حُدّثت البيانات.'),
     'save-user': async (el) => {
       const uid = el.dataset.id;
@@ -756,7 +771,7 @@ export async function renderAdmin(ctx = {}) {
       lastMessage = failedNames.length
         ? `⬇️ نُزّلت النسخة الاحتياطية — تنبيه: تعذّر تضمين ${failedNames.join('، ')}.`
         : '⬇️ نُزّلت النسخة الاحتياطية كاملة. احفظها في مكان آمن.';
-      alert(lastMessage);
+      ynToast(lastMessage);
     },
   };
 
@@ -855,7 +870,10 @@ export async function renderAdmin(ctx = {}) {
         const features = {};
         for (const k of ['community','teachers','pricing','freeLessons','games','store','assistant','trial','installPopup'])
           features[k] = $('#set-' + k).checked;
-        await apiCall('/admin/data', 'POST', { action: 'site-settings', features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'), academyName: val('#set-name') });
+        const ga4Id = val('#set-ga4').trim(), metaPixelId = val('#set-pixel').trim();
+        if (ga4Id && !/^G-[A-Z0-9]{6,20}$/i.test(ga4Id)) throw new Error('صيغة معرّف GA4 غير صحيحة — يجب أن تبدأ بـ G- ثم أحرف وأرقام، أو اتركها فارغة للتعطيل');
+        if (metaPixelId && !/^\d{10,20}$/.test(metaPixelId)) throw new Error('صيغة معرّف Meta Pixel غير صحيحة — أرقام فقط (10 إلى 20 رقماً)، أو اتركها فارغة للتعطيل');
+        await apiCall('/admin/data', 'POST', { action: 'site-settings', features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'), academyName: val('#set-name'), ga4Id, metaPixelId });
         await refresh('✅ حُفظت إعدادات الموقع والأيقونات والمزايا.');
       } else if (kind === 'add-user') {
         const name = val('#nu-name'), email = val('#nu-email'), pass = val('#nu-pass'), role = val('#nu-role');

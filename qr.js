@@ -1,6 +1,6 @@
 // qr.js — مولّد QR حقيقي داخل المتصفح (Byte mode, ECC مستوى M, إصدارات 1–10)
 // بلا أي API خارجي. يُرجع SVG جاهزاً للعرض والمسح.
-// نسخة الموقع: 20270101-phase2
+// نسخة الموقع: 20270101-phase3
 const EXP = new Array(512), LOG = new Array(256);
 { let x = 1; for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; } for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; }
 const gmul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;

@@ -1,4 +1,4 @@
-// نسخة الموقع 20270101-phase2
+// نسخة الموقع 20270101-phase3
 // مجتمع يلا نتعلم — تصميم «مجتمع 5» (زمردي × بيج)
 // يُستدعى من app.js:  import { renderCommunity } from './community.js';
 //                     await renderCommunity({ app, header, footer, user, profile, db, auth, WORKER, esc, api });
@@ -218,7 +218,7 @@ export async function renderCommunity(ctx = {}) {
   };
   const safePhoto = u => /^https:\/\//i.test(u || '') ? esc(u) : '';
   const avatar = (name, photo) => safePhoto(photo)
-    ? `<span class="comm5-ava"><img src="${safePhoto(photo)}" alt=""></span>`
+    ? `<span class="comm5-ava"><img src="${safePhoto(photo)}" alt="صورة في أكاديمية يلا نتعلم" loading="lazy" decoding="async"></span>`
     : `<span class="comm5-ava">${esc((name || '؟').trim().charAt(0) || '؟')}</span>`;
 
   function toast(msg) {
@@ -239,7 +239,7 @@ export async function renderCommunity(ctx = {}) {
   <div class="comm5" id="comm5">
     <div class="comm5-hero"><div class="in">
       <div class="comm5-top">
-        <div class="comm5-brand"><img src="assets/logo.png" alt="يلا نتعلم"><div><small>نتعلم .. نرتقي .. نلهم</small><b>أكاديمية يلا نتعلم</b></div></div>
+        <div class="comm5-brand"><img src="assets/logo.png" alt="يلا نتعلم" loading="eager" decoding="async" width="256" height="335"><div><small>نتعلم .. نرتقي .. نلهم</small><b>أكاديمية يلا نتعلم</b></div></div>
         <div style="display:flex;gap:10px">
           <a class="comm5-icbtn" href="#/notifications" title="الإشعارات" aria-label="الإشعارات">🔔<span class="dot" id="c5bell" hidden></span></a>
           <button class="comm5-icbtn" data-act="searchtoggle" title="بحث" aria-label="بحث">🔍</button>
@@ -257,7 +257,7 @@ export async function renderCommunity(ctx = {}) {
           </div>
           <div class="comm5-searchbar" id="c5searchbar"><input id="c5search" type="search" placeholder="🔎 ابحث في المنشورات والأسئلة والأعضاء..."></div>
         </div>
-        <img class="sun" src="assets/community-sunset.jpg" alt="غروب مجتمع يلا نتعلم">
+        <img class="sun" src="assets/community-sunset.jpg" alt="غروب مجتمع يلا نتعلم" loading="lazy" decoding="async" width="720" height="575">
       </div>
     </div></div>
     <section class="comm5-stories"><h3>قصص المجتمع <span style="float:left;color:#ea580c;font-size:15px">عرض الكل ‹</span></h3><div class="row" id="c5stories"></div></section>
@@ -424,7 +424,7 @@ export async function renderCommunity(ctx = {}) {
       </div>
       ${p.title ? `<div class="comm5-title">${esc(p.title)}</div>` : ''}
       <p class="comm5-body">${esc(p.body)}</p>
-      ${p.imageData && (p.imageStatus === 'approved' || isAdmin || isMine) ? `<img class="comm5-photo" src="${esc(p.imageData)}" alt="صورة المنشور">${p.imageStatus !== 'approved' ? '<span class="comm5-badge pend">📷 الصورة بانتظار اعتماد الإدارة</span>' : ''}` : ''}
+      ${p.imageData && (p.imageStatus === 'approved' || isAdmin || isMine) ? `<img class="comm5-photo" src="${esc(p.imageData)}" alt="صورة المنشور" loading="lazy" decoding="async">${p.imageStatus !== 'approved' ? '<span class="comm5-badge pend">📷 الصورة بانتظار اعتماد الإدارة</span>' : ''}` : ''}
       ${p.videoUrl && (p.status === 'approved' || isAdmin || isMine) ? videoHtml(p) : ''}
       ${p.pollOptions?.length ? pollHtml(p) : ''}
       <div class="comm5-actions">
@@ -658,7 +658,7 @@ export async function renderCommunity(ctx = {}) {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       photoData = c.toDataURL('image/jpeg', 0.72);
       if (photoData.length > 450000) photoData = c.toDataURL('image/jpeg', 0.5);
-      $('#c5photoprev').innerHTML = `<img class="comm5-photo" src="${photoData}" alt="معاينة الصورة">
+      $('#c5photoprev').innerHTML = `<img class="comm5-photo" src="${photoData}" alt="معاينة الصورة" loading="lazy" decoding="async">
         <button type="button" class="comm5-act" id="c5photodel">🗑️ إزالة الصورة</button>
         <span class="comm5-note">${isAdmin ? '' : 'هتظهر للجميع بعد اعتماد الإدارة للمنشور والصورة.'}</span>`;
       $('#c5photodel').onclick = () => { photoData = ''; $('#c5photoprev').innerHTML = ''; $('#c5photo').value = ''; };

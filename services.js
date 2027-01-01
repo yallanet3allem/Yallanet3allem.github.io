@@ -3,7 +3,7 @@
 import {
   collection, doc, getDoc, getDocs, query, where, limit
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { qrSvg } from './qr.js?v=20270101-phase2';
+import { qrSvg } from './qr.js?v=20270101-phase3';
 
 const ROLE_AR = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1074,7 +1074,7 @@ export async function renderTools(ctx) {
   const renderQr = () => {
     const link = val(ctx, 'qr-link') || referralLink(ctx);
     $(ctx, '#qr-out').innerHTML = `<div class="card" style="text-align:center;max-width:420px;margin:auto">
-      <img src="assets/logo.png" style="height:64px"><h3>أكاديمية يلا نتعلم</h3>
+      <img src="assets/logo.png" style="height:64px" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async" width="256" height="335"><h3>أكاديمية يلا نتعلم</h3>
       <p>${esc(val(ctx, 'qr-text'))}</p>
       ${qrSvg(link, 260)}
       <p><b>${esc(ctx.profile?.name || '')}</b></p><p class="muted">${esc(link)}</p></div>`;
@@ -1251,7 +1251,7 @@ export async function renderHomework(ctx) {
       <label>إجابتك نصاً<textarea id="hw-text" rows="5" placeholder="اكتب حلك هنا..."></textarea></label>
       <div class="svc-grid">
         <div><label>📷 صورة الحل من دفترك<input type="file" id="hw-photo" accept="image/*"></label>
-        <img class="svc-thumb" id="hw-photo-preview" hidden alt="معاينة صورة الواجب"></div>
+        <img class="svc-thumb" id="hw-photo-preview" hidden alt="معاينة صورة الواجب" loading="lazy" decoding="async"></div>
         <div><b>🎙️ تسجيل صوتي</b>
           <div class="row"><button class="btn ghost sm" id="hw-rec">● ابدأ التسجيل</button>
           <button class="btn ghost sm" id="hw-stop" disabled>■ إيقاف</button></div>
@@ -1277,7 +1277,7 @@ export async function renderHomework(ctx) {
       <b>${esc(s.title || 'واجب')}</b> <span class="badge">${statusAr(s.status)}</span>
       <p class="muted">${esc(s.subject || '')} • ${esc(s.studentName || '')} • ${esc(fmtDate(s.createdAt))}</p>
       ${s.text ? `<p style="white-space:pre-line">${esc(s.text)}</p>` : ''}
-      ${s.photoUrl ? `<img class="svc-thumb" src="${esc(s.photoUrl)}" alt="صورة حل الواجب">` : ''}
+      ${s.photoUrl ? `<img class="svc-thumb" src="${esc(s.photoUrl)}" alt="صورة حل الواجب" loading="lazy" decoding="async">` : ''}
       ${s.audioUrl ? `<audio controls src="${esc(s.audioUrl)}" style="width:100%"></audio>` : ''}
       ${s.status === 'graded' ? `<p><b>الدرجة: ${esc(s.grade ?? '—')}</b></p><p>💬 ملاحظة المعلم: ${esc(s.feedback || '')}</p>` : ''}
       ${isTeacher && s.status !== 'graded' ? `<div class="svc-grid">
@@ -1510,15 +1510,15 @@ export async function renderProfile(ctx) {
     <section class="card svc-sec"><h2>📷 صورة البروفايل</h2>
       <div class="row">
         <div><b>الصورة المعتمدة الحالية</b>
-          ${p.photoUrl ? `<img class="svc-thumb" src="${esc(p.photoUrl)}" alt="صورة البروفايل">` : '<p class="muted">لا صورة معتمدة بعد.</p>'}</div>
+          ${p.photoUrl ? `<img class="svc-thumb" src="${esc(p.photoUrl)}" alt="صورة البروفايل" loading="lazy" decoding="async">` : '<p class="muted">لا صورة معتمدة بعد.</p>'}</div>
         <div><b>الصورة الجديدة بانتظار الاعتماد</b>
-          <img class="svc-thumb" id="pf-photo-preview" ${p.pendingPhotoUrl ? `src="${esc(p.pendingPhotoUrl)}"` : 'hidden'} alt="معاينة الصورة الجديدة">
+          <img class="svc-thumb" id="pf-photo-preview" ${p.pendingPhotoUrl ? `src="${esc(p.pendingPhotoUrl)}"` : 'hidden'} alt="معاينة الصورة الجديدة" loading="lazy" decoding="async">
           ${pendingNote(p.photoStatus, 'صورتك الجديدة')}</div>
       </div>
       <label>اختر صورة جديدة<input type="file" id="pf-photo" accept="image/*"></label>
       <p class="muted">تُضغط صورتك تلقائياً وتُرسل للإدارة، ولا تظهر للطلاب إلا بعد موافقتها — صورتك المعتمدة الحالية تبقى كما هي حتى ذلك الحين.</p>
       ${isTeacherLike ? `<label>صور إضافية لمعرضك (تُعتمد من الإدارة أيضاً)<input type="file" id="pf-extra" accept="image/*" multiple></label>
-      <div class="row" id="pf-extra-preview">${(p.pendingExtraPhotos || []).map(u => `<img class="svc-thumb" src="${esc(u)}" alt="صورة إضافية">`).join('')}</div>
+      <div class="row" id="pf-extra-preview">${(p.pendingExtraPhotos || []).map(u => `<img class="svc-thumb" src="${esc(u)}" alt="صورة إضافية" loading="lazy" decoding="async">`).join('')}</div>
       ${pendingNote(p.extraPhotosStatus, 'صورك الإضافية')}` : ''}
       <p class="svc-msg" id="pf-photo-msg"></p></section>
 
@@ -1547,9 +1547,9 @@ export async function renderProfile(ctx) {
       <p class="svc-err"><b>خصوصية تامة:</b> وجه وظهر بطاقتك يُحفظان في ملفك الخاص وتراهما الإدارة فقط للتحقق من هويتك، ولا يُنشران أبداً ولا يراهما الطلاب أو أولياء الأمور.</p>
       <div class="svc-grid">
         <div><label>وجه البطاقة<input type="file" id="pf-id-front" accept="image/*"></label>
-          <img class="svc-thumb" id="pf-id-front-preview" ${p.idFrontPrivate ? `src="${esc(p.idFrontPrivate)}"` : 'hidden'} alt="وجه البطاقة"></div>
+          <img class="svc-thumb" id="pf-id-front-preview" ${p.idFrontPrivate ? `src="${esc(p.idFrontPrivate)}"` : 'hidden'} alt="وجه البطاقة" loading="lazy" decoding="async"></div>
         <div><label>ظهر البطاقة<input type="file" id="pf-id-back" accept="image/*"></label>
-          <img class="svc-thumb" id="pf-id-back-preview" ${p.idBackPrivate ? `src="${esc(p.idBackPrivate)}"` : 'hidden'} alt="ظهر البطاقة"></div>
+          <img class="svc-thumb" id="pf-id-back-preview" ${p.idBackPrivate ? `src="${esc(p.idBackPrivate)}"` : 'hidden'} alt="ظهر البطاقة" loading="lazy" decoding="async"></div>
       </div>
       ${pendingNote(p.idStatus, 'بطاقة هويتك')}
       <p class="svc-msg" id="pf-id-msg"></p></section>`
@@ -1593,7 +1593,7 @@ export async function renderProfile(ctx) {
       const urls = [];
       for (const f of files) urls.push(await imageToDataUrl(f, 800, 0.7));
       if (urls.some(tooBig)) { msg(ctx, 'pf-photo-msg', 'إحدى الصور كبيرة جداً — اختر صوراً أصغر.', false); return; }
-      $(ctx, '#pf-extra-preview').innerHTML = urls.map(u => `<img class="svc-thumb" src="${u}" alt="صورة إضافية">`).join('');
+      $(ctx, '#pf-extra-preview').innerHTML = urls.map(u => `<img class="svc-thumb" src="${u}" alt="صورة إضافية" loading="lazy" decoding="async">`).join('');
       await saveUser({ pendingExtraPhotos: urls, extraPhotosStatus: 'pending' });
       msg(ctx, 'pf-photo-msg', 'أُرسلت صورك الإضافية للإدارة بانتظار الاعتماد ✓');
     } catch (err) { msg(ctx, 'pf-photo-msg', errText(err), false); }
