@@ -1,4 +1,4 @@
-// نسخة الموقع 20270101-phase3
+// نسخة الموقع 20270101-dev1
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
@@ -11,7 +11,7 @@ import {
 const ROLE_LABELS = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
 const STATUS_LABELS = { active: 'نشط', pending: 'بانتظار الاعتماد', approved: 'معتمد', rejected: 'مرفوض', suspended: 'موقوف', disabled: 'معطّل' };
 const CONTENT_TYPES = {
-  freeLesson: 'درس مجاني', game: 'لعبة تعليمية', store: 'متجر الملازم', library: 'المكتبة',
+  freeLesson: 'درس مجاني', game: 'لعبة تعليمية', store: 'متجر الملازم', library: 'المكتبة', testimonial: 'رأي ولي أمر',
 };
 const CURRENCIES = ['SAR', 'QAR', 'AED', 'KWD', 'OMR', 'BHD', 'EGP', 'USD'];
 
@@ -295,7 +295,7 @@ export async function renderAdmin(ctx = {}) {
       ${[['📊 الأرقام', 'adm-numbers'], ['👥 المستخدمون', 'adm-users'], ['✅ الاعتمادات', 'adm-approvals'],
          ['🎁 الباقات', 'adm-packages'], ['🏷️ الكوبونات', 'adm-coupons'], ['📚 المحتوى', 'adm-content'],
          ['🎓 الحصص التجريبية', 'adm-trials'], ['🗑️ حذف الحساب', 'adm-deletions'],
-         ['📣 نشر منشور', 'adm-publish'], ['⚙️ إعدادات الموقع والأيقونات', 'adm-settings'], ['💾 النسخة الاحتياطية', 'adm-backup'], ['🤖 الخدمات', 'adm-services'], ['🧯 أخطاء الموقع', 'adm-client-errors']]
+         ['📣 نشر منشور', 'adm-publish'], ['⚙️ إعدادات الموقع والأيقونات', 'adm-settings'], ['💾 النسخة الاحتياطية', 'adm-backup'], ['🤖 الخدمات', 'adm-services'], ['🧯 أخطاء الموقع', 'adm-client-errors'], ['🚀 تجهيز الانطلاق', 'adm-launch']]
         .map(([t, id]) => `<a class="chip" href="javascript:void(0)" data-action="scroll" data-target="${id}">${t}</a>`).join('')}
       <button class="btn sm ghost" data-action="refresh">🔄 تحديث البيانات</button>
     </nav>
@@ -348,7 +348,10 @@ export async function renderAdmin(ctx = {}) {
           <label>رقم واتساب الأكاديمية<input id="set-whatsapp" value="${esc(siteSettings.whatsapp || '201020423446')}"></label>
           <label>اسم الأكاديمية<input id="set-name" value="${esc(siteSettings.academyName || 'أكاديمية يلا نتعلم')}"></label>
           <label>معرّف Google Analytics 4 (GA4) — فارغ = معطّل<input id="set-ga4" dir="ltr" autocomplete="off" placeholder="G-XXXXXXXXXX" value="${esc(siteSettings.ga4Id || '')}"></label>
-          <label>معرّف Meta Pixel — فارغ = معطّل<input id="set-pixel" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="أرقام فقط" value="${esc(siteSettings.metaPixelId || '')}"></label>
+          <label>معرّف Meta Pixel — فارغ = معطّل<input id="set-pixel" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="أرقام فقط" value="${esc(siteSettings.metaPixelId || '')}"></label><label>مزود المساعد الذكي (الاسم فقط — المفتاح على الخادم لا هنا)<input id="set-ai-provider" placeholder="مثال: OpenAI / Gemini" value="${esc(siteSettings.providers?.ai||'')}"></label>
+<label>مزود واتساب التلقائي (الاسم فقط)<input id="set-wa-provider" placeholder="اسم المزود عند التعاقد" value="${esc(siteSettings.providers?.whatsapp||'')}"></label>
+<label>مزود الفيديو المباشر (الاسم فقط)<input id="set-video-provider" placeholder="مثال: Zoom / Daily" value="${esc(siteSettings.providers?.video||'')}"></label>
+<label>مفتاح VAPID العام لإشعارات الدفع (عام، ليس سراً)<input id="set-vapid" dir="ltr" autocomplete="off" placeholder="يُترك فارغاً حتى توليده" value="${esc(siteSettings.vapidPublicKey||'')}"></label>
           <p class="muted" style="font-size:13px">التحليلات لا تُحمّل للزوار إلا إذا أدخلت معرّفاً صحيحاً ووافق الزائر من شريط الموافقة. الأحداث: زيارة صفحة، تسجيل، طلب حصة تجريبية، ضغط واتساب — دون بيانات شخصية.</p>
         </div>
         <button class="btn" type="submit">💾 حفظ إعدادات الموقع</button>
@@ -470,7 +473,7 @@ export async function renderAdmin(ctx = {}) {
           <label>العملة<select id="cnt-currency">${CURRENCIES.map((c) => `<option>${c}</option>`).join('')}</select></label>
           <label class="full">رابط المحتوى (فيديو / لعبة / ملف)<input id="cnt-url" type="url" placeholder="https://..."></label>
           <label class="full">رابط الصورة<input id="cnt-imageUrl" type="url" placeholder="https://..."></label>
-          <label>اسم المعلم (للدرس المجاني)<input id="cnt-teacherName"></label>
+          <label>اسم المعلم / صاحب الرأي<input id="cnt-teacherName"></label><label>الدولة (للرأي)<select id="cnt-country"><option value="">كل الدول</option><option>السعودية</option><option>قطر</option><option>الإمارات</option><option>الكويت</option><option>عُمان</option><option>البحرين</option></select></label>
           <label>موعد الدرس (نصاً)<input id="cnt-scheduleText" placeholder="مثال: كل سبت 7 مساءً بتوقيت الرياض"></label>
           <label>تاريخ ووقت الدرس<input id="cnt-startsAt" type="datetime-local"></label>
           <label>المنطقة الزمنية<select id="cnt-timezone"><option value="">—</option><option value="Asia/Riyadh">السعودية</option><option value="Asia/Qatar">قطر</option><option value="Asia/Dubai">الإمارات</option><option value="Asia/Kuwait">الكويت</option><option value="Asia/Muscat">عُمان</option><option value="Asia/Bahrain">البحرين</option><option value="Africa/Cairo">مصر</option></select></label>
@@ -515,7 +518,13 @@ export async function renderAdmin(ctx = {}) {
       </div>`).join('') : empty('لا طلبات حذف حساب بعد.')}</div>
     </section>
 
-    <section class="adm-sec" id="adm-client-errors"><h2>🧯 أخطاء الموقع والخادم (${num(clientErrors.length)})</h2>
+    <section class="adm-sec" id="adm-launch"><h2>🚀 تجهيز الانطلاق ومركز الاختبار</h2><div class="grid">
+<div class="card"><h3>محتوى الانطلاق</h3><p class="muted">أضف من قسم المحتوى: دروساً مجانية وآراء أولياء أمور حقيقية (نوع «رأي ولي أمر»)، واعتمد المعلمين بصورهم وفيديوهاتهم من قسم المستخدمين، وانشر الباقات بأسعارك وروابط EasyKash من قسم الباقات.</p></div>
+<div class="card"><h3>صفحات دول الخليج</h3><p>${[['sa','السعودية'],['qa','قطر'],['ae','الإمارات'],['kw','الكويت'],['om','عُمان'],['bh','البحرين']].map(x=>`<a href="#/country/${x[0]}">${x[1]}</a>`).join(' • ')}</p><p class="muted">روابط الحملات: أضف ?utm_source=facebook&utm_campaign=sa-launch بعد رابط الدولة لقياس التسجيلات.</p></div>
+<div class="card"><h3>🧪 مركز اختبار الصفات</h3><p class="muted">قائمة اختبار شاملة طالب/معلم/ولي أمر/وكيل/إدارة قبل الإعلان.</p><a class="btn" href="#/test-center">فتح مركز الاختبار</a></div>
+<div class="card"><h3>🔔 الإشعارات والتقارير</h3><p><a href="#/push">إعداد إشعارات الجهاز</a> • <a href="#/parent-reports">تقارير ولي الأمر</a></p><p class="muted">مزودو الذكاء الاصطناعي وواتساب والفيديو ومفتاح VAPID العام تُضبط من إعدادات الموقع؛ المفاتيح السرية على الخادم فقط.</p></div>
+</div></section>
+<section class="adm-sec" id="adm-client-errors"><h2>🧯 أخطاء الموقع والخادم (${num(clientErrors.length)})</h2>
       <p class="muted">أخطاء تقنية مختصرة من متصفحات الزوار ومن الخادم، مكررة الرسائل مجمعة بعدّاد، ودون بريد أو هاتف أو رموز دخول. راجعها بعد كل نشر ثم امسحها.</p>
       <div class="row"><button class="btn sm red" data-action="clear-client-errors" ${clientErrors.length ? '' : 'disabled'}>مسح كل الأخطاء</button></div>
       ${clientErrors.length ? clientErrors.map((e) => `<div class="card" style="margin:10px 0"><b>${esc(e.kind || 'error')}</b> <span class="badge">تكرر ${num(e.count || 1)} مرة</span>
@@ -848,7 +857,7 @@ export async function renderAdmin(ctx = {}) {
           url: val('#cnt-url'), link: val('#cnt-url'),
           imageUrl: val('#cnt-imageUrl'),
           description: val('#cnt-description'),
-          teacherName: val('#cnt-teacherName'),
+          teacherName: val('#cnt-teacherName'), country: val('#cnt-country'),
           scheduleText: val('#cnt-scheduleText'),
           startsAt: val('#cnt-startsAt') ? new Date(val('#cnt-startsAt')).toISOString() : null,
           timezone: val('#cnt-timezone'),
@@ -873,7 +882,7 @@ export async function renderAdmin(ctx = {}) {
         const ga4Id = val('#set-ga4').trim(), metaPixelId = val('#set-pixel').trim();
         if (ga4Id && !/^G-[A-Z0-9]{6,20}$/i.test(ga4Id)) throw new Error('صيغة معرّف GA4 غير صحيحة — يجب أن تبدأ بـ G- ثم أحرف وأرقام، أو اتركها فارغة للتعطيل');
         if (metaPixelId && !/^\d{10,20}$/.test(metaPixelId)) throw new Error('صيغة معرّف Meta Pixel غير صحيحة — أرقام فقط (10 إلى 20 رقماً)، أو اتركها فارغة للتعطيل');
-        await apiCall('/admin/data', 'POST', { action: 'site-settings', features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'), academyName: val('#set-name'), ga4Id, metaPixelId });
+        await apiCall('/admin/data', 'POST', { action: 'site-settings', features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'), academyName: val('#set-name'), ga4Id, metaPixelId, providers:{ai:val('#set-ai-provider'),whatsapp:val('#set-wa-provider'),video:val('#set-video-provider')}, vapidPublicKey:val('#set-vapid') });
         await refresh('✅ حُفظت إعدادات الموقع والأيقونات والمزايا.');
       } else if (kind === 'add-user') {
         const name = val('#nu-name'), email = val('#nu-email'), pass = val('#nu-pass'), role = val('#nu-role');
