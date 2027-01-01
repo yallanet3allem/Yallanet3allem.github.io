@@ -1,5 +1,5 @@
 // نسخة الموقع 20270101-dev1
-// مجتمع يلا نتعلم — تصميم «مجتمع 5» (زمردي × بيج)
+// مجتمع يلا نتعلم — تصميم «مجتمع 4» (برتقالي فاتح × كريمي، أيقونات 3D)
 // يُستدعى من app.js:  import { renderCommunity } from './community.js';
 //                     await renderCommunity({ app, header, footer, user, profile, db, auth, WORKER, esc, api });
 import {
@@ -177,6 +177,67 @@ const CSS = `
 .comm5-bottom .ask{background:linear-gradient(135deg,#ff8a3d,#ff5e1a);box-shadow:0 10px 24px #ff6a0055}
 @media(max-width:640px){.comm5-sunset{flex-direction:column-reverse;text-align:center}.comm5-sunset img.sun{width:100%;height:190px}.comm5-sunset .row{justify-content:center}}
 
+/* ===== تصميم مجتمع 4 المعتمد (برتقالي فاتح × كريمي، أيقونات 3D) ===== */
+.comm5{background:linear-gradient(180deg,#fff3e2,#fffaf2 340px,#fff7ec);padding-bottom:110px;color:#1e2a4a}
+.comm5-hero{background:transparent;border-radius:0;padding:16px 16px 4px;text-align:right}
+.comm5-hero .in{max-width:1100px;margin:auto}
+.comm5-brand b{color:#16265c;font-size:27px}.comm5-brand b i{font-style:normal;color:#f97316}
+.comm5-brand small{color:#475069;font-size:13px;font-weight:700}
+.comm5-brand img{background:#fff;border-radius:16px;box-shadow:0 8px 20px #f9731622}
+.comm5-icbtn{background:#fff;border:1px solid #ffe3c7;color:#16265c;box-shadow:0 8px 20px #c2410c14;backdrop-filter:none}
+.comm5-icbtn .dot{background:#ef4444}
+.comm5-hero4{margin-top:16px;background:linear-gradient(115deg,#ffd9ae,#ff9a3d 48%,#ff7a1a);border-radius:34px;padding:24px 22px 20px;color:#16265c;box-shadow:0 20px 44px #ea580c2e;position:relative;overflow:hidden}
+.comm5-hero4 .grid{display:flex;gap:18px;align-items:center}
+.comm5-hero4 .txt{flex:1;min-width:0}
+.comm5-hero4 h1{font-size:clamp(34px,6.5vw,54px);margin:0;line-height:1.25;font-weight:900;color:#fff;text-shadow:0 3px 0 #ea580c33}
+.comm5-hero4 h1 span{display:block;color:#16265c;text-shadow:none}
+.comm5-hero4 .tag{font-weight:900;font-size:17px;margin:8px 0 14px}
+.comm5-hero4 .join{background:#fff;color:#16265c;border:0;border-radius:999px;padding:12px 26px;font-weight:900;font:inherit;cursor:pointer;box-shadow:0 10px 22px #9a341233}
+.comm5-hero4 img.kids{width:44%;max-width:440px;aspect-ratio:440/410;object-fit:cover;border-radius:28px;flex:none;box-shadow:0 16px 34px #9a341240}
+.comm5-hero4 .deco{position:absolute;font-size:34px;filter:drop-shadow(0 6px 8px #9a341244)}
+.comm5-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.comm5-stat{background:#fff8ee;border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 24px #9a34121f}
+.comm5-stat .ic{font-size:32px;filter:drop-shadow(0 5px 6px #0002)}
+.comm5-stat b{font-size:24px;display:block;line-height:1.1;color:#16265c}
+.comm5-stat small{color:#6b5a4a;font-weight:800}
+.comm5-searchbar{max-width:1100px;margin:14px auto 0}
+.comm5-searchbar input{border:2px solid #fed7aa;background:#fff}
+.comm5-wrap{max-width:1100px}
+.comm5-subjects{gap:12px;padding:14px 2px 8px}
+.comm5-subjbtn{width:96px;color:#16265c;font-size:15px}
+.comm5-subjbtn .tile{height:92px;border-radius:26px;background:#fff;border:2px solid #ffedd5;box-shadow:0 12px 26px #c2410c14;display:flex;align-items:center;justify-content:center;margin-bottom:8px;transition:.15s}
+.comm5-subjbtn .tile img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 6px 8px #0002)}
+.comm5-subjbtn.on{color:#ea580c}
+.comm5-subjbtn.on .tile{background:linear-gradient(145deg,#ff9a3d,#ff6a00);border-color:#ff6a00;box-shadow:0 14px 30px #ea580c40}
+.comm5-card{background:#fff;border:1px solid #ffe9d2;border-radius:30px;box-shadow:0 14px 34px #c2410c12}
+.comm5-composer{background:#fffaf2;border:1px solid #ffe9d2;backdrop-filter:none}
+.comm5-crow input{background:#fff1de;border:1.5px solid #ffe3c7;border-radius:999px}
+.comm5-crow .spark{font-size:26px;color:#f59e0b}
+.comm5-cactions{border-top:0;gap:12px}
+.comm5-cactions .act3{flex:1;background:#fff;border:1.5px solid #ffe9d2;border-radius:22px;padding:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;box-shadow:0 10px 22px #c2410c10}
+.comm5-cactions .act3 img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 5px 6px #0002)}
+.comm5-cactions .pub{background:linear-gradient(90deg,#ff9a3d,#ff6a00);padding:14px 36px;font-size:17px}
+.comm5-tab{border-color:#fed7aa;color:#9a3412;background:#fff}.comm5-tab.on{background:#ff6a00;border-color:#ff6a00;color:#fff}
+.comm5-name{color:#16265c}.comm5-verified{color:#0284c7}
+.comm5-follow{border-color:#fdba74!important;color:#ea580c!important;background:#fff7ed!important}
+.comm5-follow.on{background:#ff6a00!important;color:#fff!important}
+.comm5-actions{border-top:1px solid #ffedd5}
+.comm5-act{background:#fffaf2;border-color:#ffe9d2;color:#33415e}
+.comm5-act.on{background:#ffedd5;border-color:#ff6a00;color:#9a3412}
+.comm5-photo{border-radius:24px;border-color:#ffe9d2}
+.comm5-poll button{border-color:#fed7aa;background:#fffaf2}.comm5-poll button i{background:#fdba7480}
+.comm5-suggest h3{color:#16265c}
+.comm5-suggest .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.comm5-suggest .card{background:#fff;border:1px solid #ffe9d2;border-radius:26px;flex-direction:column;text-align:center;padding:20px 14px}
+.comm5-suggest .card .comm5-ava{width:76px;height:76px;font-size:30px;margin:auto}
+.comm5-suggest .card .comm5-act{border:2px solid #fdba74;color:#ea580c;background:#fff;padding:9px 30px}
+.comm5-suggest .card .comm5-act.on{background:#ff6a00;color:#fff;border-color:#ff6a00}
+.comm5-bottom{background:#fffffff2;backdrop-filter:blur(10px);border-top:1px solid #ffe9d2;padding:10px 6px calc(10px + env(safe-area-inset-bottom))}
+.comm5-bottom a{color:#475069;min-width:64px;padding:8px 6px;border-radius:999px}
+.comm5-bottom a.on{background:linear-gradient(90deg,#ff9a3d,#ff6a00);color:#fff;box-shadow:0 12px 26px #ea580c40}
+.comm5-toast{background:#16265c}
+@media(max-width:640px){.comm5-hero4 .grid{flex-direction:column-reverse;text-align:center}.comm5-hero4 img.kids{width:100%}.comm5-stats{grid-template-columns:repeat(3,1fr);gap:8px}.comm5-stat{flex-direction:column;text-align:center;gap:2px;padding:10px 6px}.comm5-stat b{font-size:19px}.comm5-subjbtn{width:84px}.comm5-subjbtn .tile{height:80px}}
+
 `;
 
 export async function renderCommunity(ctx = {}) {
@@ -239,26 +300,31 @@ export async function renderCommunity(ctx = {}) {
   <div class="comm5" id="comm5">
     <div class="comm5-hero"><div class="in">
       <div class="comm5-top">
-        <div class="comm5-brand"><img src="assets/logo.png" alt="يلا نتعلم" loading="eager" decoding="async" width="256" height="335"><div><small>نتعلم .. نرتقي .. نلهم</small><b>أكاديمية يلا نتعلم</b></div></div>
+        <div class="comm5-brand"><img src="assets/logo.png" alt="يلا نتعلم" loading="eager" decoding="async" width="256" height="335"><div><b><i>يلا</i> نتعلم</b><small>أكاديمية يلا نتعلم</small></div></div>
         <div style="display:flex;gap:10px">
           <a class="comm5-icbtn" href="#/notifications" title="الإشعارات" aria-label="الإشعارات">🔔<span class="dot" id="c5bell" hidden></span></a>
           <button class="comm5-icbtn" data-act="searchtoggle" title="بحث" aria-label="بحث">🔍</button>
         </div>
       </div>
-      <div class="comm5-sunset">
-        <div class="txt">
-          <span class="pill">👥 مجتمع</span>
-          <h1>✨ مجتمع يلا نتعلم</h1>
-          <p>مساحة للتعلم، المشاركة، والدعم.. معاً نصل لأهدافنا</p>
-          <p class="members" id="c5members">🟢 مجتمع آمن بإشراف إدارة الأكاديمية</p>
-          <div class="row">
-            <button class="followed" data-act="tab" data-v="people">✓ الناس والمتابعة</button>
-            <a class="bell" href="#/notifications" style="text-decoration:none">🔔 الإشعارات</a>
+      <div class="comm5-hero4">
+        <span class="deco" style="top:14px;inset-inline-start:18px">💬</span>
+        <span class="deco" style="bottom:118px;inset-inline-start:26px">💡</span>
+        <div class="grid">
+          <div class="txt">
+            <h1>مجتمعنا <span>يلا نتعلم</span></h1>
+            <p class="tag">نتشارك • نسأل • نتطور معاً</p>
+            <button class="join" data-act="tab" data-v="people">انضم للمجتمع ←</button>
+            <p class="members" id="c5members" style="margin:12px 0 0;font-weight:900">🟢 مجتمع آمن بإشراف إدارة الأكاديمية</p>
           </div>
-          <div class="comm5-searchbar" id="c5searchbar"><input id="c5search" type="search" placeholder="🔎 ابحث في المنشورات والأسئلة والأعضاء..."></div>
+          <img class="kids" src="assets/community-hero4.jpg" alt="طلاب مجتمع يلا نتعلم" loading="lazy" decoding="async" width="440" height="410">
         </div>
-        <img class="sun" src="assets/community-sunset.jpg" alt="غروب مجتمع يلا نتعلم" loading="lazy" decoding="async" width="720" height="575">
+        <div class="comm5-stats">
+          <div class="comm5-stat"><span class="ic">👥</span><div><b id="c5statMembers">—</b><small>عضو في المجتمع</small></div></div>
+          <div class="comm5-stat"><span class="ic">💬</span><div><b id="c5statPosts">—</b><small>منشور معتمد</small></div></div>
+          <div class="comm5-stat"><span class="ic">🏆</span><div><b id="c5statReact">—</b><small>تفاعل وتعليق</small></div></div>
+        </div>
       </div>
+      <div class="comm5-searchbar" id="c5searchbar"><input id="c5search" type="search" placeholder="🔎 ابحث في المنشورات والأسئلة والأعضاء..."></div>
     </div></div>
     <section class="comm5-stories"><h3>قصص المجتمع <span style="float:left;color:#ea580c;font-size:15px">عرض الكل ‹</span></h3><div class="row" id="c5stories"></div></section>
     <main class="comm5-wrap">
@@ -282,7 +348,7 @@ export async function renderCommunity(ctx = {}) {
       <a href="#/"><span class="bi">🏠</span>الرئيسية</a>
       <a href="#/community" class="on"><span class="bi">👥</span>المجتمع</a>
       <a href="#/free-lessons"><span class="bi">▶️</span>الدروس</a>
-      <a href="#/notifications"><span class="bi">🔔</span>الإشعارات</a>
+      <a href="#/homework"><span class="bi">📋</span>الواجبات</a>
       <a href="#/dashboard"><span class="bi">👤</span>حسابي</a>
     </nav>
   </div>`;
@@ -292,14 +358,14 @@ export async function renderCommunity(ctx = {}) {
 
   // ---------- أجزاء الواجهة ----------
   const SUBJ_CIRCLES = [
-    ['الكل', '⊞', '#059669', '#fff'], ['الرياضيات', 'Σ', '#ede9fe', '#7c3aed'],
-    ['الفيزياء', '⚛️', '#dbeafe', '#2563eb'], ['الكيمياء', '🧪', '#d1fae5', '#059669'],
-    ['الأحياء', '🧬', '#ffedd5', '#ea580c'], ['اللغة العربية', '📖', '#fef3c7', '#d97706'],
-    ['اللغة الإنجليزية', 'Aa', '#ffe4e6', '#e11d48']];
+    ['الكل', 'assets/subj-all.png'], ['الرياضيات', 'assets/subj-math.png'],
+    ['اللغة العربية', 'assets/subj-arabic.png'], ['العلوم', 'assets/subj-science.png'],
+    ['الفيزياء', 'assets/subj-physics.png'], ['الكيمياء', 'assets/subj-chemistry.png'],
+    ['الأحياء', 'assets/subj-biology.png'], ['اللغة الإنجليزية', 'assets/subj-english.png']];
   function renderChips() {
-    $('#c5chips').innerHTML = SUBJ_CIRCLES.map(([v, ic, bg, fg]) =>
+    $('#c5chips').innerHTML = SUBJ_CIRCLES.map(([v, ic]) =>
       `<button class="comm5-subjbtn ${subject === v ? 'on' : ''}" data-act="chip" data-v="${esc(v)}">
-        <span class="circ" style="background:${bg};color:${fg}">${ic}</span>${esc(v)}</button>`).join('');
+        <span class="tile"><img src="${ic}" alt="${esc(v)}" loading="lazy" decoding="async" width="62" height="62"></span>${esc(v === 'اللغة الإنجليزية' ? 'إنجليزي' : v)}</button>`).join('');
     const cats = [['all', '✦ الكل'], ['questions', '❓ أسئلة'], ['posts', '📄 منشورات'],
       ['files', '📎 ملفات'], ['challenges', '🏆 تحديات'], ['announcements', '📣 إعلانات']];
     $('#c5cats').innerHTML = cats.map(([v, l]) =>
@@ -324,8 +390,9 @@ export async function renderCommunity(ctx = {}) {
     $('#c5composer').innerHTML = `<form class="comm5-card comm5-composer" id="c5form">
       <div class="comm5-crow">
         ${avatar(myName, myPhoto)}
-        <input id="c5title" maxlength="140" placeholder="انشر منشور أو صورة ...">
-        <label class="imgbtn" title="أضف صورة" aria-label="أضف صورة">🖼️
+        <input id="c5title" maxlength="140" placeholder="شاركنا حاجة اتعلمتها النهاردة...">
+        <span class="spark" aria-hidden="true">✨</span>
+        <label class="imgbtn" title="أضف صورة" aria-label="أضف صورة" hidden>🖼️
           <input id="c5photo" type="file" accept="image/*" hidden></label>
       </div>
       <div id="c5expand" hidden>
@@ -357,9 +424,9 @@ export async function renderCommunity(ctx = {}) {
         <p id="c5msg" style="margin:6px 0 0"></p>
       </div>
       <div class="comm5-cactions">
-        <button type="button" data-act="addphoto">🖼️ <span style="color:#059669">صورة</span></button>
-        <button type="button" data-act="addpoll">📊 <span style="color:#7c3aed">استطلاع</span></button>
-        <button type="button" data-act="addvideo">🎥 <span style="color:#dc2626">فيديو</span></button>
+        <button type="button" class="act3" data-act="addphoto"><img src="assets/act-photo.png" alt="" width="40" height="40">صورة</button>
+        <button type="button" class="act3" data-act="addpoll"><img src="assets/act-poll.png" alt="" width="40" height="40">استطلاع</button>
+        <button type="button" class="act3" data-act="addvideo"><img src="assets/act-video.png" alt="" width="40" height="40">فيديو</button>
         <button class="pub" id="c5publish" type="submit">نشر</button>
       </div>
     </form>`;
@@ -623,6 +690,9 @@ export async function renderCommunity(ctx = {}) {
       try { pending = await fetchCol('communityPosts', [where('status', '==', 'pending')]); }
       catch { pending = []; toast('⚠️ تعذّر تحميل المنشورات المعلّقة للإدارة'); }
     }
+    const interactions = posts.reduce((n,p)=>n+p.likes.length+Object.keys(p.reactions).length+(+p.commentsCount||0),0);
+    const setStat=(id,v)=>{const el=$(id); if(el) el.textContent=v;};
+    setStat('#c5statMembers', people.length || '—'); setStat('#c5statPosts', posts.length); setStat('#c5statReact', interactions);
     const mem = $('#c5members');
     if (mem) mem.textContent = people.length
       ? `👥 ${people.length} عضو في المجتمع • ${posts.length} منشور معتمد`
@@ -639,10 +709,10 @@ export async function renderCommunity(ctx = {}) {
     if (st) st.innerHTML = (user ? `<button class="comm5-story" data-act="ask"><span class="ring">${avatar(myName, myPhoto)}<span class="plus">+</span></span>قصتك</button>` : '')
       + people.slice(0, 12).map(x => `<button class="comm5-story" data-act="followperson" data-uid="${esc(x.id)}" data-name="${esc(x.name)}" data-role="${esc(x.role||'')}"><span class="ring">${avatar(x.name, x.photo)}</span>${esc(x.name)}</button>`).join('');
     const sg = $('#c5suggest');
-    const sugg = people.filter(x => !user || (x.id !== user.uid && !following.has(x.id))).slice(0, 6);
-    if (sg) sg.innerHTML = sugg.length ? `<h3>👥 أشخاص قد يعجبونك <span style="float:left;color:#ea580c;font-size:15px">عرض الكل ‹</span></h3><div class="grid">`
+    const sugg = [...people].sort((a,b)=>(b.role==='admin')-(a.role==='admin')||(b.role==='teacher')-(a.role==='teacher')).filter(x => !user || x.id !== user.uid).slice(0, 6);
+    if (sg) sg.innerHTML = sugg.length ? `<h3>إدارة وأساتذة مميزون <button data-act="tab" data-v="people" style="float:left;background:none;border:0;color:#ea580c;font:inherit;font-size:15px;font-weight:900;cursor:pointer">عرض الكل ‹</button></h3><div class="grid">`
       + sugg.map(x => `<div class="card">${avatar(x.name, x.photo)}<div style="flex:1;min-width:0"><div class="comm5-name">${esc(x.name)}</div><div class="comm5-meta">${esc(ROLE_AR[x.role] || x.role || 'عضو')}${x.subject ? ' • ' + esc(x.subject) : ''}</div>`
-        + (user ? `<button class="comm5-act" data-act="followperson" data-uid="${esc(x.id)}" data-name="${esc(x.name)}" data-role="${esc(x.role||'')}" style="margin-top:8px">＋ متابعة</button>` : '<a class="comm5-btn ghost" href="#/login">سجّل دخولك</a>')
+        + (user ? `<button class="comm5-act ${following.has(x.id) ? 'on' : ''}" data-act="followperson" data-uid="${esc(x.id)}" data-name="${esc(x.name)}" data-role="${esc(x.role||'')}" style="margin-top:8px">${following.has(x.id) ? '✓ بتتابعه' : 'متابعة'}</button>` : '<a class="comm5-btn ghost" href="#/login">سجّل دخولك</a>')
         + `</div></div>`).join('') + '</div>' : '';
     renderFeed();
   }
