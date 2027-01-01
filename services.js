@@ -17,7 +17,7 @@ const STYLE = `<style>
 .svc-table{width:100%;border-collapse:collapse}.svc-table td,.svc-table th{padding:9px;border-bottom:1px solid #ffedd5;text-align:right;vertical-align:top}
 .svc-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
 .svc-day{background:#fff;border:1px solid #ffedd5;border-radius:18px;padding:12px;min-height:110px}
-.svc-day.today{border:3px solid #f97316}.svc-item{background:#fff7ed;border-radius:12px;padding:8px;margin:8px 0}
+.svc-day.today{border:3px solid #b8860b}.svc-item{background:#fff7ed;border-radius:12px;padding:8px;margin:8px 0}
 .svc-flash{cursor:pointer;min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:800}
 .svc-q{margin:14px 0}.svc-q label{display:block;background:#fff7ed;border-radius:14px;padding:10px 14px;margin:8px 0;cursor:pointer}
 .svc-q input{width:auto;margin:0 6px}.svc-thumb{max-width:220px;max-height:220px;border-radius:18px;display:block;margin:8px 0}
@@ -756,7 +756,7 @@ export async function renderTools(ctx) {
     ['favs', '📚', 'مكتبتي والمفضلة', '#f5f3ff']
   ];
   page(ctx, 'أدوات المعلم 🛠️', '١٢ أداة عملية داخل الأكاديمية — افتح أي أداة واعمل بها مباشرة.', `
-    <section class="banner" style="background:#172554"><h2>السبورة الذكية للشرح المباشر</h2>
+    <section class="banner" style="background:#3d2110"><h2>السبورة الذكية للشرح المباشر</h2>
       <p>سبورة رسم تفاعلية من مركز الخدمات، ورابط حصتك المباشرة من جدولك.</p>
       <a class="btn ghost" href="#/services">▶ افتح السبورة للشرح الآن</a></section>
     <input id="tool-search" placeholder="ابحث عن أداة...">
