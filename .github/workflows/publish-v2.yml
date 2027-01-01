@@ -23,7 +23,7 @@ jobs:
       - name: Extract and publish v2 safely
         shell: bash
         env:
-          ZIP_NAME: yalla-v2.zip
+          ZIP_NAME: ملف yalla-v2.zip
           ZIP_SHA256: daa6930bb0299500d6048d3c08bf8e95a1b7c60090d217c6943f241363234c14
         run: |
           set -euo pipefail
@@ -64,7 +64,7 @@ jobs:
               for required in ("index.html", "404.html", "sw.js", ".nojekyll"):
                   if required not in names:
                       raise SystemExit(f"ملف أساسي مفقود من ZIP: {required}")
-          print(f"ZIP سليم: {len(names)} ملفاً للنشر")
+              print(f"ZIP سليم: {len(names)} ملفاً للنشر")
           PY
 
           unzip -q "$ZIP_NAME" -d "$STAGE"
