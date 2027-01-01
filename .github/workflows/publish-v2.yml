@@ -1,0 +1,128 @@
+name: Publish Yalla Netaalam v2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-yalla-v2
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Extract and publish v2 safely
+        shell: bash
+        env:
+          ZIP_NAME: yalla-v2.zip
+          ZIP_SHA256: daa6930bb0299500d6048d3c08bf8e95a1b7c60090d217c6943f241363234c14
+        run: |
+          set -euo pipefail
+
+          if [ ! -f "$ZIP_NAME" ]; then
+            echo "::error::لم يتم العثور على $ZIP_NAME في جذر المستودع. ارفعه أولاً ثم شغّل هذا الـworkflow."
+            exit 1
+          fi
+
+          echo "$ZIP_SHA256  $ZIP_NAME" | sha256sum --check --strict
+
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+
+          # Reject unsafe archive entries before extraction.
+          python3 - "$ZIP_NAME" <<'PY'
+          import posixpath
+          import stat
+          import sys
+          import zipfile
+
+          zip_name = sys.argv[1]
+          with zipfile.ZipFile(zip_name) as archive:
+              names = [info.filename for info in archive.infolist() if not info.is_dir()]
+              if len(names) < 100:
+                  raise SystemExit(f"عدد ملفات ZIP غير متوقع: {len(names)}")
+              for info in archive.infolist():
+                  name = info.filename
+                  mode = info.external_attr >> 16
+                  if name.startswith(("/", "\\")) or ".." in posixpath.normpath(name).split("/"):
+                      raise SystemExit(f"مسار غير آمن داخل ZIP: {name}")
+                  if stat.S_ISLNK(mode):
+                      raise SystemExit(f"رابط رمزي غير مسموح داخل ZIP: {name}")
+                  if name.startswith(("docs/", ".github/")) or name.endswith(".b64"):
+                      raise SystemExit(f"ملف غير مخصص للنشر داخل ZIP: {name}")
+                  if name in {"index-78.html", "indexfinal.html"}:
+                      raise SystemExit(f"ملف قديم داخل ZIP: {name}")
+              for required in ("index.html", "404.html", "sw.js", ".nojekyll"):
+                  if required not in names:
+                      raise SystemExit(f"ملف أساسي مفقود من ZIP: {required}")
+          print(f"ZIP سليم: {len(names)} ملفاً للنشر")
+          PY
+
+          unzip -q "$ZIP_NAME" -d "$STAGE"
+
+          # Only top-level paths present in v2 are managed/replaced.
+          # Anything else in the repository (for example CNAME, README.md,
+          # .github) is preserved and reported, never deleted automatically.
+          echo "المسارات التي ستُستبدل من v2:"
+          find "$STAGE" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort
+
+          echo "ملفات/مجلدات حالية خارج نطاق v2 وستُحفظ كما هي:"
+          comm -23 \
+            <(find . -mindepth 1 -maxdepth 1 ! -name '.git' -printf '%f\n' | sort) \
+            <(find "$STAGE" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort) || true
+
+          while IFS= read -r -d '' entry; do
+            name="$(basename "$entry")"
+            if [ -d "$entry" ]; then
+              mkdir -p "./$name"
+              rsync -a --delete "$entry/" "./$name/"
+            else
+              cp -a "$entry" "./$name"
+            fi
+          done < <(find "$STAGE" -mindepth 1 -maxdepth 1 -print0)
+
+          # Explicit obsolete files from the old published build.
+          rm -f -- index-78.html indexfinal.html favicon.ico.b64 og-image.png.b64
+          find . \
+            \( -path './.git' -o -path './.github' \) -prune -o \
+            -type f -name '*.b64' -exec rm -f -- {} +
+
+          # The uploaded archive itself must not remain on the public site.
+          rm -f -- "$ZIP_NAME"
+
+          # Verify every v2 file arrived byte-for-byte and obsolete files are gone.
+          while IFS= read -r -d '' staged_file; do
+            relative="${staged_file#$STAGE/}"
+            cmp --silent "$staged_file" "./$relative"
+          done < <(find "$STAGE" -type f -print0)
+
+          test ! -e index-78.html
+          test ! -e indexfinal.html
+          test ! -e "$ZIP_NAME"
+          if find . \( -path './.git' -o -path './.github' \) -prune -o -type f -name '*.b64' -print | grep -q .; then
+            echo "::error::ما زالت توجد ملفات .b64 بعد التنظيف"
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "لا توجد تغييرات؛ النسخة المنشورة مطابقة بالفعل."
+            exit 0
+          fi
+
+          echo "ملخص التغييرات:"
+          git diff --cached --stat
+          git commit -m "Publish Yalla Netaalam v2 design and fixes"
+          git push origin HEAD:main
