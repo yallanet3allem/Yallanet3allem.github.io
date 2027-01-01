@@ -330,7 +330,7 @@ app.innerHTML=header()+`<main class="wrap" style="max-width:760px"><h1>احجز 
 <p id="tr-msg" class="muted"></p><div id="tr-wa"></div></div></main>`+footer();
 const syncTz=()=>{const sel=$('#tr-country');const tz=sel.selectedOptions[0]?.dataset.tz;if(tz)$('#tr-tz').value=tz};$('#tr-country').addEventListener('change',syncTz);syncTz()}
 window.submitTrial=async()=>{const v=id=>$(id).value.trim();const msg=$('#tr-msg');const data={parentName:v('#tr-parent'),studentName:v('#tr-student'),phone:v('#tr-phone'),country:v('#tr-country'),timezone:v('#tr-tz'),subject:v('#tr-subject'),grade:v('#tr-grade'),teacherId:v('#tr-teacher'),preferredText:v('#tr-when-text'),note:v('#tr-note'),consent:$('#tr-consent').checked,website:v('#tr-website'),source:'website-trial'};
-const when=v('#tr-when');if(when){const d=new Date(when);if(!isNaN(d))data.preferredAt=d.toISOString()}
+const when=v('#tr-when');if(when){const m=when.match(/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);if(m){const guess=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);const parts=new Intl.DateTimeFormat('en-US',{timeZone:data.timezone,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(guess));const o={};parts.forEach(x=>o[x.type]=x.value);const asUtc=Date.UTC(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute,+o.second);data.preferredAt=new Date(guess-(asUtc-guess)).toISOString()}}
 if(data.parentName.length<2||data.studentName.length<2)return msg.textContent='اكتب اسم ولي الأمر واسم الطالب.';
 if(!/^\+?[0-9\s-]{8,18}$/.test(data.phone))return msg.textContent='اكتب رقم واتساب صحيحاً مع كود الدولة.';
 if(!data.subject||!data.grade)return msg.textContent='اكتب المادة والصف أو المرحلة.';
