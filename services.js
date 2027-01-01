@@ -1552,7 +1552,7 @@ export async function renderProfile(ctx) {
     const fileId = p.pendingPhotoFileId || p.photoFileId;
     if (!fileId || p.pendingPhotoUrl) return;
     try {
-      const token = await ctx.user.getIdToken();
+      const token = await ctx.user.getIdToken(true);
       const r = await fetch((ctx.WORKER || '') + '/files/download', { method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ fileId }) });
@@ -1570,7 +1570,7 @@ export async function renderProfile(ctx) {
       const form = new FormData();
       form.append('file', blob, 'profile.jpg'); form.append('fileName', 'profile.jpg');
       form.append('contentType', 'image/jpeg'); form.append('purpose', 'profile');
-      const token = await ctx.user.getIdToken();
+      const token = await ctx.user.getIdToken(true);
       const r = await fetch((ctx.WORKER || '') + '/files/upload', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
