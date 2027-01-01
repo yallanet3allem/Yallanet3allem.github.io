@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "أكاديمية يلا نتعلم",
+  "name": "تطبيق أكاديمية يلا نتعلم",
   "short_name": "يلا نتعلم",
   "description": "أكاديمية للتعليم عن بعد لجميع المواد والمناهج ودول الخليج",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
-  "display": "minimal-ui",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fff8f0",
   "theme_color": "#f97316",
@@ -97,6 +97,7 @@
     }
   ],
   "display_override": [
+    "standalone",
     "minimal-ui",
     "browser"
   ]
