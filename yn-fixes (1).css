@@ -1,0 +1,72 @@
+:root{--yn-header:64px;--yn-footer:46px;--yn-navy:#16265c;--yn-gold:#b45f06;--yn-cream:#fffbf4}
+*{box-sizing:border-box}
+html,body{height:100%;max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+#root{margin-top:var(--yn-header);height:calc(100dvh - var(--yn-header) - var(--yn-footer))!important;width:100%;max-width:100%}
+#yn-header{position:fixed;inset:0 0 auto 0;height:var(--yn-header);z-index:99990;background:rgba(255,251,244,.97);border-bottom:1px solid #ead9bd;box-shadow:0 2px 14px rgba(22,38,92,.08);display:flex;align-items:center;gap:18px;padding:6px clamp(12px,3vw,36px);direction:rtl}
+#yn-header .yn-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--yn-navy);font-weight:900;font-size:18px;white-space:nowrap}
+#yn-header .yn-brand img{width:46px;height:46px;object-fit:contain}
+#yn-nav{display:flex;align-items:center;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+#yn-nav a{color:var(--yn-navy);text-decoration:none;font-weight:800;font-size:15px;padding:9px 11px;border-radius:999px}
+#yn-nav a:hover,#yn-nav a:focus-visible{background:#f7e8c9;outline:2px solid var(--yn-gold);outline-offset:1px}
+#yn-nav a.yn-cta{background:var(--yn-gold);color:#fff}
+#yn-menu-btn{display:none;margin-inline-start:auto;border:1px solid #d9c49a;background:#fff;color:var(--yn-navy);border-radius:12px;width:44px;height:44px;font-size:24px;cursor:pointer}
+#yn-footer{position:fixed;inset:auto 0 0 0;height:var(--yn-footer);z-index:99990;background:var(--yn-navy);color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:4px 12px;font-size:14px;direction:rtl;text-align:center}
+#yn-footer a{color:#ffd98a;font-weight:900;text-decoration:none;white-space:nowrap}
+#yn-wa-float{position:fixed;left:14px;bottom:calc(var(--yn-footer) + 12px);z-index:99991;display:flex;align-items:center;gap:8px;background:#128c4a;color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:11px 15px;box-shadow:0 8px 24px rgba(0,0,0,.22);font-size:15px}
+#yn-wa-float:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+#yn-toast{position:fixed;z-index:100000;inset-inline:16px;bottom:calc(var(--yn-footer) + 74px);margin:auto;max-width:560px;background:#10204d;color:#fff;border:2px solid #ffd98a;border-radius:16px;padding:14px 18px;font-weight:800;line-height:1.8;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.28);display:none}
+#yn-toast.yn-show{display:block}
+#yn-notfound{position:fixed;inset:var(--yn-header) 0 var(--yn-footer) 0;z-index:99995;background:var(--yn-cream);display:none;align-items:center;justify-content:center;padding:24px;text-align:center;direction:rtl}
+#yn-notfound.yn-show{display:flex}
+#yn-notfound .yn-box{max-width:620px;background:#fff;border:1px solid #ead9bd;border-radius:28px;padding:34px 26px;box-shadow:0 16px 44px rgba(22,38,92,.12)}
+#yn-notfound h1{color:var(--yn-navy);margin:0 0 12px;font-size:clamp(28px,5vw,42px)}
+#yn-notfound p{color:#46506b;line-height:2;font-size:17px}
+#yn-notfound .yn-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+#yn-notfound a{background:var(--yn-navy);color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:12px 20px}
+#yn-notfound a.yn-gold{background:var(--yn-gold)}
+/* Desktop: widen the app content column (was capped at 720px) */
+@media (min-width:900px){
+  .r-1kihuf0,.yn-wide{max-width:1180px!important;width:100%!important;margin-inline:auto!important}
+  #root{font-size:16px}
+}
+/* Service cards: never clip text, keep arrow inside the card */
+.yn-service-card{overflow:hidden!important;box-sizing:border-box!important;padding-inline:18px!important;min-width:0!important}
+.yn-service-card *{min-width:0!important;max-height:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;-webkit-line-clamp:unset!important;line-clamp:unset!important}
+.yn-service-card img{max-width:100%!important}
+@media (max-width:820px){
+  :root{--yn-header:60px;--yn-footer:74px}
+  #yn-menu-btn{display:block}
+  #yn-nav{display:none;position:absolute;top:calc(var(--yn-header) + 6px);inset-inline:10px;background:#fff;border:1px solid #ead9bd;border-radius:18px;box-shadow:0 18px 44px rgba(22,38,92,.18);padding:10px;flex-direction:column;align-items:stretch}
+  #yn-nav.yn-open{display:flex}
+  #yn-nav a{text-align:center;padding:12px}
+  #yn-header .yn-brand{font-size:16px}
+  #yn-header .yn-brand img{width:42px;height:42px}
+  #yn-footer{font-size:12.5px;gap:6px 10px;line-height:1.7}
+  #yn-wa-float{padding:11px 13px;font-size:14px}
+}
+
+/* v3: no dark contact bar, no floating WhatsApp pill.
+   Contact lives in the header icon + quick slots row. */
+:root{--yn-footer:0px;--yn-slots:86px}
+#yn-footer,#yn-wa-float{display:none!important}
+#root{height:calc(100dvh - var(--yn-header) - var(--yn-slots))!important;margin-top:calc(var(--yn-header) + var(--yn-slots))}
+body.yn-no-slots #root{height:calc(100dvh - var(--yn-header))!important;margin-top:var(--yn-header)}
+#yn-wa-head{margin-inline-start:auto;width:42px;height:42px;border-radius:50%;background:#e7f6ec;border:1px solid #bfe6cc;display:flex;align-items:center;justify-content:center;font-size:20px;text-decoration:none;flex:0 0 auto}
+#yn-slots{position:fixed;top:var(--yn-header);inset-inline:0;height:var(--yn-slots);z-index:99989;background:rgba(255,251,244,.97);border-bottom:1px solid #ead9bd;display:flex;gap:6px;align-items:center;justify-content:flex-start;padding:8px 12px;overflow-x:auto;direction:rtl;scrollbar-width:none}
+#yn-slots::-webkit-scrollbar{display:none}
+body.yn-no-slots #yn-slots{display:none}
+#yn-slots a{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--yn-navy);font-weight:800;font-size:12.5px;min-width:64px}
+#yn-slots .yn-ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:#f3e7cf;border:2px solid transparent}
+#yn-slots a.yn-active .yn-ic{background:#f7d774;border-color:#e8b93e}
+#yn-slots a.yn-wa .yn-ic{background:#25d366;color:#fff}
+#yn-toast{bottom:96px}
+#yn-notfound{inset:calc(var(--yn-header) + var(--yn-slots)) 0 0 0}
+/* Community: whole page scrolls as one piece */
+body.yn-community{overflow-y:auto!important;height:auto!important}
+body.yn-community #root{height:auto!important;min-height:calc(100dvh - var(--yn-header) - var(--yn-slots))}
+body.yn-community #root div{overflow-y:visible!important}
+
+/* v3.1: homepage floating WhatsApp + Arabic not-found must win */
+.wa-float{display:none!important}
+body.yn-unknown #yn-notfound{display:flex!important;z-index:99996}
