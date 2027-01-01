@@ -1,4 +1,4 @@
-// نسخة الموقع 20270101-unified1
+// نسخة الموقع 20270102-strongest1
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
@@ -123,18 +123,27 @@ export async function renderAdmin(ctx = {}) {
     grab('إعدادات الموقع', async () => { const d = await getDoc(doc(db, 'siteSettings', 'main')); return d.exists() ? d.data() : {}; }, {}),
   ]);
 
-  // الباقات: محاولة نقاط الـ Worker العامة أولاً ثم دمج نسخة Firestore فوقها
-  let workerPackages = [], workerReachable = false, workerPackagesError = '';
+  // الباقات: قائمة الإدارة الكاملة من الخادم أولاً (كل الباقات بالسعر ورابط
+  // EasyKash، مفعّلة وموقوفة). القائمة العامة تخفي السعر/الرابط والموقوفة،
+  // فلا تُستخدم للتعديل إلا كبديل اضطراري مع تنبيه واضح.
+  let packages = [], workerReachable = false, workerPackagesError = '', packagesComplete = false;
   try {
-    const data = await workerGet('/public/packages');
-    workerPackages = Array.isArray(data) ? data : (data.packages || data.items || data.data || []);
-    workerReachable = true;
-  } catch (e) { workerPackagesError = e.message || String(e); }
-
-  const packageMap = new Map();
-  for (const p of workerPackages) if (p && (p.id || p.title)) packageMap.set(String(p.id || p.title), { ...p, _source: 'worker' });
-  for (const p of fsPackages) packageMap.set(String(p.id), { ...(packageMap.get(String(p.id)) || {}), ...p, _source: packageMap.has(String(p.id)) ? 'worker+firestore' : 'firestore' });
-  const packages = [...packageMap.values()];
+    const data = await apiCall('/admin/packages', 'POST', {});
+    packages = (data.packages || []).map((p) => ({ ...p, _source: 'admin' }));
+    packagesComplete = true; workerReachable = true;
+  } catch (e) {
+    workerPackagesError = e.message || String(e);
+    let workerPackages = [];
+    try {
+      const data = await workerGet('/public/packages');
+      workerPackages = Array.isArray(data) ? data : (data.packages || data.items || data.data || []);
+      workerReachable = true;
+    } catch { /* البديل التالي Firestore */ }
+    const packageMap = new Map();
+    for (const p of workerPackages) if (p && (p.id || p.title)) packageMap.set(String(p.id || p.title), { ...p, _source: 'public' });
+    for (const p of fsPackages) packageMap.set(String(p.id), { ...(packageMap.get(String(p.id)) || {}), ...p, _source: packageMap.has(String(p.id)) ? 'public+firestore' : 'firestore' });
+    packages = [...packageMap.values()];
+  }
 
   const posts = [
     ...announcements.map((p) => ({ ...p, _collection: 'announcements' })),
@@ -166,6 +175,37 @@ export async function renderAdmin(ctx = {}) {
   };
   const aiOn = flag('ai', 'aiEnabled', 'ai.enabled', 'features.ai', 'assistant', 'assistantEnabled');
   const waOn = flag('whatsapp', 'whatsappEnabled', 'whatsapp.enabled', 'features.whatsapp', 'whatsappAuto');
+
+  // جاهزية الانطلاق من البيانات الحقيقية فقط، دون أي أرقام مخترعة
+  let googleDomainOk = null, googleDomains = [];
+  try {
+    const apiKey = ctx.auth?.app?.options?.apiKey;
+    if (apiKey) {
+      const r = await fetch('https://identitytoolkit.googleapis.com/v1/projects?key=' + encodeURIComponent(apiKey));
+      const d = await r.json().catch(() => ({}));
+      googleDomains = Array.isArray(d.authorizedDomains) ? d.authorizedDomains : [];
+      googleDomainOk = googleDomains.includes(location.hostname);
+    }
+  } catch { googleDomainOk = null; }
+  const activePackages = packages.filter((p) => p.active !== false);
+  const paidPackages = activePackages.filter((p) => p.easykashUrl);
+  const approvedTeachers = users.filter((u) => u.role === 'teacher' && u.status === 'active');
+  const contentCount = (type) => content.filter((c) => (c.type || c.category || c.kind) === type && c.active !== false).length;
+  const launchItems = [
+    [activePackages.length > 0, 'باقات منشورة بأسعارك', activePackages.length ? `${num(activePackages.length)} باقة مفعّلة` : 'لا باقات مفعّلة بعد — أنشئها من قسم الباقات', 'adm-packages'],
+    [paidPackages.length > 0, 'رابط EasyKash للدفع', paidPackages.length ? `مضاف في ${num(paidPackages.length)} باقة مفعّلة` : 'فارغ — أضفه بنفسك داخل كل باقة وقت تجهيزه', 'adm-packages'],
+    [approvedTeachers.length > 0, 'معلمون معتمدون منشورون', approvedTeachers.length ? `${num(approvedTeachers.length)} معلم معتمد` : 'لا معلمين معتمدين بعد — اعتمد من قسم الاعتمادات', 'adm-approvals'],
+    [contentCount('freeLesson') > 0, 'دروس مجانية منشورة', contentCount('freeLesson') ? `${num(contentCount('freeLesson'))} درس مجاني` : 'أضف درساً مجانياً حقيقياً من قسم المحتوى', 'adm-content'],
+    [contentCount('testimonial') > 0, 'آراء أولياء أمور حقيقية', contentCount('testimonial') ? `${num(contentCount('testimonial'))} رأي منشور` : 'أضف رأياً حقيقياً فقط من قسم المحتوى', 'adm-content'],
+    [googleDomainOk === true, 'المتابعة بحساب جوجل', googleDomainOk === true ? 'نطاق الموقع معتمد في Firebase' : googleDomainOk === false ? `نطاق ${location.hostname} غير مضاف في Firebase Authentication ← Settings ← Authorized domains` : 'تعذّر التحقق من نطاقات Firebase الآن', 'adm-launch'],
+    [Boolean(siteSettings.ga4Id), 'قياس Google Analytics 4', siteSettings.ga4Id ? 'معرّف GA4 مضاف' : 'فارغ — أضف معرّفك من إعدادات الموقع', 'adm-settings'],
+    [Boolean(siteSettings.metaPixelId), 'قياس Meta Pixel', siteSettings.metaPixelId ? 'معرّف Pixel مضاف' : 'فارغ — أضفه قبل حملة فيسبوك من إعدادات الموقع', 'adm-settings'],
+    [aiOn === true, 'المساعد الذكي', aiOn === true ? 'مفعّل على الخادم' : 'يحتاج مفتاح مزوّد على الخادم فقط', 'adm-services'],
+    [waOn === true, 'واتساب التلقائي', waOn === true ? 'مفعّل على الخادم' : 'اليدوي متاح؛ التلقائي يحتاج مزوّد رسائل على الخادم', 'adm-services'],
+    [Boolean(siteSettings.vapidPublicKey), 'إشعارات دفع المتصفح', siteSettings.vapidPublicKey ? 'مفتاح VAPID العام مضاف' : 'تحتاج توليد مفاتيح VAPID وضبط السري على الخادم', 'adm-settings'],
+    [clientErrors.length === 0, 'أخطاء الموقع المسجلة', clientErrors.length ? `${num(clientErrors.length)} خطأ يحتاج مراجعة` : 'لا أخطاء مسجلة', 'adm-client-errors'],
+  ];
+  const launchDone = launchItems.filter((x) => x[0]).length;
 
   // ---------- أقسام الواجهة ----------
   const stat = (icon, value, label, sub = '') => `<div class="card" style="text-align:center">
@@ -231,16 +271,17 @@ export async function renderAdmin(ctx = {}) {
     </div></div>`;
 
   const packageCard = (p) => `<div class="card">
-    ${safeUrl(p.imageUrl) ? `<img src="${esc(safeUrl(p.imageUrl))}" style="width:100%;max-height:180px;object-fit:cover;border-radius:16px" alt="صورة في أكاديمية يلا نتعلم" loading="lazy" decoding="async">` : ''}
+    ${(safeUrl(p.imageUrl) || p.imageFileId) ? `<img src="${esc(safeUrl(p.imageUrl) || (String(WORKER || '').replace(/\/$/, '') + '/public/package-image/' + p.imageFileId))}" style="width:100%;max-height:180px;object-fit:cover;border-radius:16px" alt="صورة ${esc(p.title || 'باقة')} في أكاديمية يلا نتعلم" loading="lazy" decoding="async">` : ''}
     <h3 style="margin:8px 0">${esc(p.title || 'باقة بدون عنوان')} ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}</h3>
     <p><b style="font-size:22px">${esc(p.price ?? '—')} ${esc(p.currency || '')}</b>
     ${(p.compareAt ?? p.compareAtPrice) ? `<s class="muted">${esc(p.compareAt ?? p.compareAtPrice)}</s>` : ''}</p>
-    <p class="muted">${p.sessions ? esc(p.sessions) + ' حصة • ' : ''}${p.active === false ? '⛔ غير مفعّلة' : '✅ مفعّلة'} • المصدر: ${esc(p._source || '')}</p>
-    <p class="muted" style="font-size:13px">${p.easykashUrl ? 'رابط EasyKash مضاف' : 'رابط EasyKash فارغ — الدفع غير مفعّل لهذه الباقة بعد'}</p>
+    <p class="muted">${(p.sessions || p.sessionsCount) ? esc(p.sessions || p.sessionsCount) + ' حصة • ' : ''}${p.durationDays ? esc(p.durationDays) + ' يوم • ' : ''}${p.active === false ? '⛔ غير مفعّلة' : '✅ مفعّلة'}</p>
+    <p class="muted" style="font-size:13px">${p.easykashUrl ? '✅ رابط EasyKash مضاف — زر الدفع يظهر للمسجلين' : '⚠️ رابط EasyKash فارغ — الدفع غير مفعّل لهذه الباقة بعد'}</p>
     <div class="row">
       <button class="btn sm" data-action="edit-package" data-id="${esc(p.id || '')}">✏️ تعديل</button>
       <button class="btn sm ghost" data-action="toggle-package" data-id="${esc(p.id || '')}">${p.active === false ? 'تفعيل' : 'إيقاف'}</button>
       <button class="btn sm red" data-action="delete-package" data-id="${esc(p.id || '')}">حذف</button>
+      ${p.easykashUrl ? `<a class="btn sm ghost" href="${esc(p.easykashUrl)}" target="_blank" rel="noopener">اختبار رابط EasyKash</a>` : ''}
     </div></div>`;
 
   const couponCard = (c) => `<div class="card">
@@ -411,7 +452,9 @@ export async function renderAdmin(ctx = {}) {
     </section>
 
     <section class="adm-sec" id="adm-packages"><h2>🎁 الباقات والأسعار (${num(packages.length)})</h2>
-      ${workerPackagesError ? `<p class="muted">تعذّر جلب باقات الخادم (${esc(workerPackagesError)}) — تُعرض باقات Firestore إن وجدت.</p>` : ''}
+      ${packagesComplete
+        ? '<p class="muted">✅ تُعرض كل الباقات من الخادم بالسعر ورابط EasyKash، مفعّلة وموقوفة — عدّل السعر أو الرابط واضغط حفظ وسيظهر للمسجلين فوراً.</p>'
+        : `<p class="muted">⚠️ تعذّر جلب قائمة باقات الإدارة الكاملة (${esc(workerPackagesError)}) — المعروض بديل ناقص قد يخفي السعر/الرابط/الموقوفة، فلا تعدّل باقة قائمة حتى تعود القائمة الكاملة.</p>`}
       <form class="card" data-form="package">
         <h3 id="adm-package-form-title">➕ باقة جديدة</h3>
         <input type="hidden" id="pkg-id">
@@ -419,10 +462,13 @@ export async function renderAdmin(ctx = {}) {
           <label>عنوان الباقة *<input id="pkg-title" required placeholder="مثال: باقة شهرية"></label>
           <label>السعر *<input id="pkg-price" type="number" min="0" step="any" required></label>
           <label>العملة<select id="pkg-currency">${CURRENCIES.map((c) => `<option>${c}</option>`).join('')}</select></label>
-          <label>عدد الحصص<input id="pkg-sessions" type="number" min="0" step="1"></label>
+          <label>عدد الحصص<input id="pkg-sessions" type="number" min="1" step="1"></label>
+          <label>مدة الباقة بالأيام<input id="pkg-durationDays" type="number" min="1" step="1" placeholder="مثال: 30"></label>
           <label>السعر قبل الخصم (compareAt)<input id="pkg-compareAt" type="number" min="0" step="any"></label>
           <label>شارة العرض (badge)<input id="pkg-badge" placeholder="مثال: الأكثر مبيعاً"></label>
           <label class="full">رابط صورة الباقة (imageUrl)<input id="pkg-imageUrl" type="url" placeholder="https://..."></label>
+          <label class="full">أو ارفع صورة الباقة من جهازك<input id="pkg-imageFile" type="file" accept="image/*"></label>
+          <input type="hidden" id="pkg-imageFileId">
           <label class="full">رابط الدفع EasyKash — اتركه فارغاً حتى تجهّزه بنفسك<input id="pkg-easykashUrl" type="url" placeholder="فارغ = الدفع غير مفعّل لهذه الباقة"></label>
           <label>المعلم المرتبط (اختياري — تظهر في بروفايله)<select id="pkg-teacherId"><option value="">باقة عامة للأكاديمية</option>${users.filter((u) => u.role === 'teacher' && u.status === 'active').map((u) => `<option value="${esc(u.id)}">${esc(u.name || u.email || u.id)}${u.subject ? ' — ' + esc(u.subject) : ''}</option>`).join('')}</select></label>
           <label>المادة (اختياري)<input id="pkg-subject"></label>
@@ -434,7 +480,7 @@ export async function renderAdmin(ctx = {}) {
           <button class="btn" type="submit">💾 حفظ الباقة</button>
           <button class="btn ghost" type="button" data-action="reset-package">إلغاء التعديل / باقة جديدة</button>
         </div>
-        <p class="muted" style="font-size:13px">الحفظ يحاول نقاط إدارة الخادم أولاً${api ? '' : ' (تتفعّل عند ربط api)'} ثم Firestore (مجموعة packages) كبديل ومزامنة.</p>
+        <p class="muted" style="font-size:13px">السعر ورابط EasyKash يُحفظان على الخادم ويظهران للمسجلين في صفحة الباقات؛ اترك رابط EasyKash فارغاً حتى تجهّزه بنفسك، وسيبقى الدفع غير مفعّل لتلك الباقة.</p>
       </form>
       <div class="grid mt">${packages.length ? packages.map(packageCard).join('') : empty('لا باقات منشورة بعد — أنشئ أول باقة من النموذج بالأعلى وستظهر في صفحة الأسعار.')}</div>
     </section>
@@ -519,7 +565,9 @@ export async function renderAdmin(ctx = {}) {
     </section>
 
     <section class="adm-sec" id="adm-launch"><h2>🚀 تجهيز الانطلاق ومركز الاختبار</h2><div class="grid">
-<div class="card"><h3>محتوى الانطلاق</h3><p class="muted">أضف من قسم المحتوى: دروساً مجانية وآراء أولياء أمور حقيقية (نوع «رأي ولي أمر»)، واعتمد المعلمين بصورهم وفيديوهاتهم من قسم المستخدمين، وانشر الباقات بأسعارك وروابط EasyKash من قسم الباقات.</p></div>
+<div class="card"><h3>قائمة جاهزية الانطلاق (${num(launchDone)} / ${num(launchItems.length)})</h3>
+${launchItems.map(([ok, title, detail, target]) => `<p>${ok ? '✅' : '⬜'} <b>${esc(title)}</b><br><span class="muted">${esc(detail)}</span> <a href="javascript:void(0)" data-action="scroll" data-target="${target}">فتح القسم</a></p>`).join('')}
+<p class="muted">القائمة من بيانات الموقع الحقيقية فقط — لا أسعار أو معلمين أو آراء مخترعة.</p></div>
 <div class="card"><h3>صفحات دول الخليج</h3><p>${[['sa','السعودية'],['qa','قطر'],['ae','الإمارات'],['kw','الكويت'],['om','عُمان'],['bh','البحرين']].map(x=>`<a href="#/country/${x[0]}">${x[1]}</a>`).join(' • ')}</p><p class="muted">روابط الحملات: أضف ?utm_source=facebook&utm_campaign=sa-launch بعد رابط الدولة لقياس التسجيلات.</p></div>
 <div class="card"><h3>🧪 مركز اختبار الصفات</h3><p class="muted">قائمة اختبار شاملة طالب/معلم/ولي أمر/وكيل/إدارة قبل الإعلان.</p><a class="btn" href="#/test-center">فتح مركز الاختبار</a></div>
 <div class="card"><h3>🔔 الإشعارات والتقارير</h3><p><a href="#/push">إعداد إشعارات الجهاز</a> • <a href="#/parent-reports">تقارير ولي الأمر</a></p><p class="muted">مزودو الذكاء الاصطناعي وواتساب والفيديو ومفتاح VAPID العام تُضبط من إعدادات الموقع؛ المفاتيح السرية على الخادم فقط.</p></div>
@@ -665,8 +713,10 @@ export async function renderAdmin(ctx = {}) {
       if (!p) return;
       $('#pkg-id').value = p.id || ''; $('#pkg-title').value = p.title || '';
       $('#pkg-price').value = p.price ?? ''; $('#pkg-currency').value = p.currency || 'SAR';
-      $('#pkg-sessions').value = p.sessions ?? ''; $('#pkg-compareAt').value = p.compareAt ?? p.compareAtPrice ?? '';
+      $('#pkg-sessions').value = p.sessions ?? p.sessionsCount ?? ''; $('#pkg-durationDays').value = p.durationDays ?? '';
+      $('#pkg-compareAt').value = p.compareAt ?? p.compareAtPrice ?? '';
       $('#pkg-badge').value = p.badge || ''; $('#pkg-imageUrl').value = p.imageUrl || '';
+      $('#pkg-imageFileId').value = p.imageFileId || ''; $('#pkg-imageFile').value = '';
       $('#pkg-easykashUrl').value = p.easykashUrl || ''; $('#pkg-description').value = p.description || '';
       $('#pkg-teacherId').value = p.teacherId || ''; $('#pkg-subject').value = p.subject || ''; $('#pkg-grade').value = p.grade || '';
       $('#pkg-active').checked = p.active !== false;
@@ -674,7 +724,7 @@ export async function renderAdmin(ctx = {}) {
       document.getElementById('adm-packages').scrollIntoView({ behavior: 'smooth' });
     },
     'reset-package': () => {
-      root.querySelector('[data-form="package"]').reset(); $('#pkg-id').value = ''; $('#pkg-active').checked = true;
+      root.querySelector('[data-form="package"]').reset(); $('#pkg-id').value = ''; $('#pkg-imageFileId').value = ''; $('#pkg-active').checked = true;
       $('#adm-package-form-title').textContent = '➕ باقة جديدة';
     },
     'toggle-package': async (el) => {
@@ -785,8 +835,27 @@ export async function renderAdmin(ctx = {}) {
   };
 
   function stripMeta(p) {
-    const { _source, createdAt, updatedAt, ...rest } = p;
-    return rest;
+    const keep = ['title', 'price', 'currency', 'sessions', 'sessionsCount', 'durationDays',
+      'compareAt', 'compareAtPrice', 'badge', 'imageUrl', 'imageFileId', 'easykashUrl',
+      'description', 'teacherId', 'teacherName', 'subject', 'grade', 'active'];
+    return Object.fromEntries(keep.filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
+  }
+  async function uploadPackageImage(file) {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    let blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.85));
+    if (blob.size > 900000) blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.6));
+    const form = new FormData();
+    form.append('file', blob, 'package.jpg'); form.append('purpose', 'package');
+    const token = await user.getIdToken(true);
+    const r = await fetch(String(WORKER).replace(/\/$/, '') + '/files/upload',
+      { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.message || d.error || ('HTTP ' + r.status));
+    return d.fileId || d.id || d.file?.id || '';
   }
 
   root.addEventListener('click', async (e) => {
@@ -811,12 +880,16 @@ export async function renderAdmin(ctx = {}) {
     try {
       if (kind === 'package') {
         const compareAt = val('#pkg-compareAt') === '' ? null : Number(val('#pkg-compareAt'));
+        let imageFileId = val('#pkg-imageFileId');
+        const imageFile = $('#pkg-imageFile')?.files?.[0];
+        if (imageFile) imageFileId = await uploadPackageImage(imageFile);
         const payload = {
           title: val('#pkg-title'),
           price: Number(val('#pkg-price')),
           currency: val('#pkg-currency') || 'SAR',
           sessions: val('#pkg-sessions') === '' ? null : Number(val('#pkg-sessions')),
-          imageUrl: val('#pkg-imageUrl'),
+          durationDays: val('#pkg-durationDays') === '' ? null : Number(val('#pkg-durationDays')),
+          imageUrl: val('#pkg-imageUrl'), imageFileId: imageFileId || null,
           compareAt,
           compareAtPrice: compareAt, // توافق مع صفحة الأسعار الحالية في app.js
           badge: val('#pkg-badge'),
@@ -828,7 +901,12 @@ export async function renderAdmin(ctx = {}) {
           sessionsCount: val('#pkg-sessions') === '' ? null : Number(val('#pkg-sessions')),
           active: $('#pkg-active').checked,
         };
-        if (!payload.title || isNaN(payload.price)) throw new Error('عنوان الباقة وسعرها مطلوبان');
+        if (!payload.title || !Number.isFinite(payload.price) || payload.price < 0) throw new Error('عنوان الباقة وسعر صحيح صفر أو أكبر مطلوبان');
+        if (payload.sessions !== null && (!Number.isInteger(payload.sessions) || payload.sessions < 1)) throw new Error('عدد الحصص رقم صحيح أكبر من صفر أو فارغ');
+        if (payload.durationDays !== null && (!Number.isInteger(payload.durationDays) || payload.durationDays < 1)) throw new Error('مدة الباقة بالأيام رقم صحيح أكبر من صفر أو فارغة');
+        if (compareAt !== null && (!Number.isFinite(compareAt) || compareAt <= payload.price)) throw new Error('السعر قبل الخصم يجب أن يكون أكبر من سعر الباقة أو فارغاً');
+        if (payload.easykashUrl && !/^https:\/\/[^\s]+$/i.test(payload.easykashUrl)) throw new Error('رابط EasyKash يجب أن يبدأ بـ https أو يبقى فارغاً حتى تجهّزه');
+        if (payload.imageUrl && !/^https:\/\/[^\s]+$/i.test(payload.imageUrl)) throw new Error('رابط صورة الباقة يجب أن يبدأ بـ https أو يبقى فارغاً');
         await refresh(await savePackage(payload, val('#pkg-id')));
       } else if (kind === 'coupon') {
         const id = val('#cpn-id');
