@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270101-footeremerald1';
-const VERSION='20270101-footeremerald1';
+import{qrSvg}from'./qr.js?v=20270101-installonce1';
+const VERSION='20270101-installonce1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -270,7 +270,7 @@ body=`<div class="thead1"><div class="tbrand1"><img src="assets/logo.png" alt="�
 <div class="card"><b>شاراتي</b><div class="badges"><div>🏅<b>معلم معتمد</b></div><div>🏆<b>${badge}</b></div></div><p class="muted">المعتمد باعتماد الإدارة • أول: 3+ سنوات أو 50 حصة • خبير: 5+ سنوات أو 150 حصة • كبير: 10+ سنوات أو 300 حصة</p><a href="#/achievements">شهاداتك وإنجازاتك ‹</a></div></div>
 <p><button class="btn ghost" onclick="logout()">⇄ تبديل الحساب</button></p>`;
 app.innerHTML=`<main class="dash teacher1">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📅 حصصي','#/schedule'],['＋','#/schedule'],['👥 طلابي','#/my-students'],['👤 حسابي','#/profile']]);loadOwnPhoto();return}
-else if(role==='parent'){return import('./parent.js?v=20270101-footeremerald1').then(m=>m.renderParent(ctx()))}
+else if(role==='parent'){return import('./parent.js?v=20270101-installonce1').then(m=>m.renderParent(ctx()))}
 else if(role==='agent'){body=dashHead('لوحة الوكيل التعليمي')+`<section class="banner orange"><h2>شارك رابط الإحالة واكسب عمولة</h2><p>تابع معلميك وعمولاتك</p></section><div class="tiles">${[['معلموني المحالون','حالة الاعتماد','🧑‍🏫','#/teachers'],['عمولاتي','الأرباح والسحب','💰','#/commissions'],['المجتمع','مجتمع الأكاديمية','👥','#/community'],['أدوات التسويق','روابط وQR','📣','#/agent-marketing']].map(t=>`<a class="tile" href="${t[3]}"><div style="font-size:42px">${t[2]}</div><b>${t[0]}</b><p>${t[1]}</p></a>`).join('')}</div>`}
 body+=`<div class="card" style="margin:14px 0"><b>ملفك مكتمل ${profilePercent()}%</b><div class="progress"><i style="width:${profilePercent()}%"></i></div><p class="muted">المتبقي: صورة البروفايل • فيديو الشرح التعريفي</p><a class="btn" href="#/profile">استكمال الملف ←</a></div><div class="stats"><div class="stat"><b>${profile?.teachersCount??'—'}</b>معلموني/طلابي</div><div class="stat"><b>—</b>حصص قادمة</div><div class="stat"><b>—</b>مجموعاتي النشطة</div></div><section class="card" style="margin:14px 0;text-align:center"><img src="assets/upcoming.jpg" style="width:110px;border-radius:18px" alt="حصص قادمة في أكاديمية يلا نتعلم" loading="lazy" decoding="async" width="202" height="152"><h3>حصصك القادمة</h3><p class="muted">لا توجد حصص قادمة حالياً</p><a class="btn ghost" href="#/trial">احجز حصة</a></section><h3>اختصارات أدواتي</h3><div class="grid">${[['الاختبارات 📝','#/exams'],['ملفاتي 📁','#/services'],['نتائجي 📊','#/achievements'],['المحادثات 💬','#/community'],['الدعم 🎧','https://wa.me/201020423446'],['الإعدادات ⚙️','#/profile']].map(x=>`<a class="card" href="${x[1]}" style="text-align:center"><b>${x[0]}</b></a>`).join('')}</div>`+invite();
 app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📚 دروسي','#/free-lessons'],['👥 المجتمع','#/community'],['📝 واجباتي','#/homework'],['👤 حسابي','#/profile']])}
@@ -411,29 +411,29 @@ if(p.startsWith('#/login'))return login();if(p.startsWith('#/register'))return r
 if(p.startsWith('#/complete-profile'))return completeProfile();
 if(p.startsWith('#/agent-marketing'))return roleGuard(['agent'],'أدوات التسويق للوكيل')&&agentMarketing();
 if(p.startsWith('#/my-students'))return myStudents();
-if(p.startsWith('#/dashboard'))return dashboard();if(p.startsWith('#/community'))return import('./community.js?v=20270101-footeremerald1').then(m=>m.renderCommunity(ctx())).catch(()=>community());
+if(p.startsWith('#/dashboard'))return dashboard();if(p.startsWith('#/community'))return import('./community.js?v=20270101-installonce1').then(m=>m.renderCommunity(ctx())).catch(()=>community());
 if(p.startsWith('#/chat'))return chatPage();if(p.startsWith('#/pricing'))return pricing();if(p.startsWith('#/teachers'))return teachers();
 if(p.startsWith('#/teacher/'))return teacherProfile(decodeURIComponent(p.slice('#/teacher/'.length)));
-if(p.startsWith('#/admin'))return profile?.role==='admin'?import('./admin.js?v=20270101-footeremerald1').then(m=>m.renderAdmin(ctx())).catch(()=>loadFail('صفحة الإدارة')):simple('الإدارة','هذه الصفحة للإدارة فقط.');
-if(p.startsWith('#/schedule'))return import('./services.js?v=20270101-footeremerald1').then(m=>m.renderSchedule(ctx())).catch(()=>schedule());
-if(p.startsWith('#/teacher-tools'))return import('./services.js?v=20270101-footeremerald1').then(m=>m.renderTools(ctx())).catch(()=>tools());
-if(p.startsWith('#/homework'))return import('./services.js?v=20270101-footeremerald1').then(m=>m.renderHomework(ctx())).catch(()=>loadFail('الواجبات'));
-if(p.startsWith('#/exams'))return import('./services.js?v=20270101-footeremerald1').then(m=>m.renderExams(ctx())).catch(()=>loadFail('الامتحانات'));
+if(p.startsWith('#/admin'))return profile?.role==='admin'?import('./admin.js?v=20270101-installonce1').then(m=>m.renderAdmin(ctx())).catch(()=>loadFail('صفحة الإدارة')):simple('الإدارة','هذه الصفحة للإدارة فقط.');
+if(p.startsWith('#/schedule'))return import('./services.js?v=20270101-installonce1').then(m=>m.renderSchedule(ctx())).catch(()=>schedule());
+if(p.startsWith('#/teacher-tools'))return import('./services.js?v=20270101-installonce1').then(m=>m.renderTools(ctx())).catch(()=>tools());
+if(p.startsWith('#/homework'))return import('./services.js?v=20270101-installonce1').then(m=>m.renderHomework(ctx())).catch(()=>loadFail('الواجبات'));
+if(p.startsWith('#/exams'))return import('./services.js?v=20270101-installonce1').then(m=>m.renderExams(ctx())).catch(()=>loadFail('الامتحانات'));
 if(p.startsWith('#/notifications'))return notifications();
 if(p.startsWith('#/wallet'))return wallet();
 if(p.startsWith('#/placement'))return placement();
-if(p.startsWith('#/country/'))return import('./dev.js?v=20270101-footeremerald1').then(m=>m.renderCountry(ctx(),p.slice('#/country/'.length)||'sa')).catch(()=>loadFail('صفحة الدولة'));
-if(p.startsWith('#/push'))return import('./dev.js?v=20270101-footeremerald1').then(m=>m.renderPush(ctx())).catch(()=>loadFail('الإشعارات'));
-if(p.startsWith('#/parent-reports'))return roleGuard(['parent'],'تقارير أبنائي')&&import('./dev.js?v=20270101-footeremerald1').then(m=>m.renderParentReports(ctx())).catch(()=>loadFail('تقارير ولي الأمر'));
-if(p.startsWith('#/test-center'))return import('./dev.js?v=20270101-footeremerald1').then(m=>m.renderTestCenter(ctx())).catch(()=>loadFail('مركز الاختبار'));
+if(p.startsWith('#/country/'))return import('./dev.js?v=20270101-installonce1').then(m=>m.renderCountry(ctx(),p.slice('#/country/'.length)||'sa')).catch(()=>loadFail('صفحة الدولة'));
+if(p.startsWith('#/push'))return import('./dev.js?v=20270101-installonce1').then(m=>m.renderPush(ctx())).catch(()=>loadFail('الإشعارات'));
+if(p.startsWith('#/parent-reports'))return roleGuard(['parent'],'تقارير أبنائي')&&import('./dev.js?v=20270101-installonce1').then(m=>m.renderParentReports(ctx())).catch(()=>loadFail('تقارير ولي الأمر'));
+if(p.startsWith('#/test-center'))return import('./dev.js?v=20270101-installonce1').then(m=>m.renderTestCenter(ctx())).catch(()=>loadFail('مركز الاختبار'));
 if(p.startsWith('#/parent-report'))return roleGuard(['parent'],'تقرير ولي الأمر')&&parentReport();
 if(p.startsWith('#/commissions'))return roleGuard(['teacher','agent'],'المستحقات والعمولات')&&commissions();
 if(p.startsWith('#/free-lessons'))return contentPage('freeLesson','دروس مجانية 🎬','لا دروس مجانية منشورة بعد — ستظهر هنا فور إضافتها من الإدارة بمواعيدها وروابطها.','▶ شاهد الدرس / انضم');
 if(p.startsWith('#/games'))return contentPage('game','الألعاب التعليمية 🎮','لا ألعاب منشورة بعد — ستظهر هنا فور إضافتها من الإدارة.','🎮 العب الآن');
 if(p.startsWith('#/store'))return contentPage('store','متجر الملازم 📖','لا ملازم منشورة بعد — ستظهر هنا فور إضافتها من الإدارة بصورها وأسعارها بعد تسجيل الدخول.','فتح الملزمة');
 if(p.startsWith('#/trial'))return trial();
-if(p.startsWith('#/profile'))return import('./services.js?v=20270101-footeremerald1').then(m=>m.renderProfile(ctx())).catch(()=>simple('ملفي','صورتك وبطاقتك وبياناتك تُرفع من حسابك وتظهر للطلاب بعد موافقة الإدارة. بطاقة الهوية للإدارة فقط ولا تُنشر أبداً.'));
-if(p.startsWith('#/services'))return import('./services.js?v=20270101-footeremerald1').then(m=>m.renderServices(ctx())).catch(()=>simple('خدمات الأكاديمية','الفصل الافتراضي والسبورة والواجبات والمكتبة وبنك الأسئلة والمساعد الذكي وكل خدمات يلا نتعلم من حسابك بعد تسجيل الدخول.'));
+if(p.startsWith('#/profile'))return import('./services.js?v=20270101-installonce1').then(m=>m.renderProfile(ctx())).catch(()=>simple('ملفي','صورتك وبطاقتك وبياناتك تُرفع من حسابك وتظهر للطلاب بعد موافقة الإدارة. بطاقة الهوية للإدارة فقط ولا تُنشر أبداً.'));
+if(p.startsWith('#/services'))return import('./services.js?v=20270101-installonce1').then(m=>m.renderServices(ctx())).catch(()=>simple('خدمات الأكاديمية','الفصل الافتراضي والسبورة والواجبات والمكتبة وبنك الأسئلة والمساعد الذكي وكل خدمات يلا نتعلم من حسابك بعد تسجيل الدخول.'));
 if(p.startsWith('#/assistant'))return assistant();
 if(p.startsWith('#/achievements')){if(!user)return login();const b=Array.isArray(profile?.badges)?profile.badges:[];app.innerHTML=header()+`<main class="wrap"><h1>🏅 الشارات والإنجازات</h1><div class="stats"><div class="stat"><b>${profile?.points??'—'}</b>نقاطي</div><div class="stat"><b>${b.length||'—'}</b>شاراتي</div><div class="stat"><b>${profile?.certificatesCount??'—'}</b>شهاداتي</div></div><div class="card mt">${b.length?b.map(x=>`<p>🏆 <b>${esc(x.name||x)}</b> ${x.date?esc(x.date):''}</p>`).join(''):'<p>لا شارات بعد — أكمل حصصك وواجباتك وتحديات المجتمع لتكسب أول شارة.</p>'}<p><a class="btn" href="#/community">تحديات المجتمع</a> <a class="btn ghost" href="#/dashboard">لوحتي</a></p></div></main>`+footer();return}
 if(p.startsWith('#/trust'))return simple('الثقة والسلامة','مجتمع مراقب، روابط غير الإدارة مرفوضة، بطاقة هوية المعلم للإدارة فقط، ولا إعلانات موجهة للأطفال ولا بيع لبيانات الطلاب.');
@@ -448,10 +448,8 @@ onAuthStateChanged(auth,async u=>{if(authBusy)return;user=u;await loadProfile(u)
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true||localStorage.getItem('yn-installed')==='1';
 addEventListener('appinstalled',()=>{try{localStorage.setItem('yn-installed','1')}catch{};window.__deferredInstall=null;$('#installPopup')?.classList.add('hidden')});
 function hideInstall(){const p=$('#installPopup');if(p)p.classList.add('hidden');document.body.classList.remove('yn-install-open')}
-const installDismissed=()=>{try{const t=+localStorage.getItem('yn-install-dismissed-at')||0;return Date.now()-t<5*60*1000}catch{return false}};
-window.closeInstall=()=>{try{localStorage.setItem('yn-install-dismissed-at',String(Date.now()))}catch{}hideInstall()};
-function showInstall(){const p=$('#installPopup');if(!p||isInstalled()||installDismissed()){hideInstall();return}p.classList.remove('hidden');document.body.classList.add('yn-install-open')}
-window.installApp=async()=>{if(isInstalled())return hideInstall();if(window.__deferredInstall){window.__deferredInstall.prompt();const choice=await window.__deferredInstall.userChoice;window.__deferredInstall=null;if(choice?.outcome==='accepted'){try{localStorage.setItem('yn-installed','1')}catch{}}hideInstall()}else ynToast('للتثبيت المباشر: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» — سيظهر بأيقونة أكاديمية يلا نتعلم.')};
-setTimeout(showInstall,4000);
-setInterval(showInstall,5*60*1000);
+window.closeInstall=()=>hideInstall();
+async function showInstallOnce(){const p=$('#installPopup');if(!p||isInstalled()){hideInstall();return}try{if(sessionStorage.getItem('yn-install-shown')==='1')return;sessionStorage.setItem('yn-install-shown','1')}catch{}try{if(navigator.getInstalledRelatedApps){const apps=await navigator.getInstalledRelatedApps();if(apps&&apps.length){try{localStorage.setItem('yn-installed','1')}catch{}hideInstall();return}}}catch{}if(isInstalled()){hideInstall();return}p.classList.remove('hidden');document.body.classList.add('yn-install-open')}
+window.installApp=async()=>{if(isInstalled())return hideInstall();if(window.__deferredInstall){const ev=window.__deferredInstall;window.__deferredInstall=null;ev.prompt();const choice=await ev.userChoice;if(choice?.outcome==='accepted'){try{localStorage.setItem('yn-installed','1')}catch{}}hideInstall()}else ynToast('اضغط «تثبيت التطبيق» وسيظهر تأكيد التثبيت من جهازك مباشرة.')};
+setTimeout(showInstallOnce,3000);
 route();
