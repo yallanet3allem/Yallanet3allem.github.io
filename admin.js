@@ -134,7 +134,9 @@ export async function renderAdmin(ctx = {}) {
   const pendingPeople = users.filter((u) => ['teacher', 'agent'].includes(u.role) && u.status === 'pending');
   const pendingPhotoUrl = (u) => u.pendingPhotoUrl || u.pendingPhotoURL || u.photoPendingUrl || u.pendingAvatarUrl || '';
   const pendingPhotos = users.filter((u) =>
-    ['pending'].includes(u.photoStatus || u.photoApprovalStatus || u.avatarStatus || '') || pendingPhotoUrl(u));
+    u.pendingPhotoFileId ||
+    (['pending'].includes(u.photoStatus || u.photoApprovalStatus || u.avatarStatus || '') && pendingPhotoUrl(u)));
+  const pendingBios = users.filter((u) => u.pendingBio && u.bioStatus === 'pending');
   const byRole = Object.keys(ROLE_LABELS).map((r) => [r, users.filter((u) => u.role === r).length]);
   const unknownRoles = users.filter((u) => !ROLE_LABELS[u.role]).length;
 
@@ -200,7 +202,7 @@ export async function renderAdmin(ctx = {}) {
   const photoApproval = (u) => {
     const img = safeUrl(pendingPhotoUrl(u) || u.photoURL || u.avatarUrl || u.photoUrl);
     return `<div class="card" style="text-align:center">
-      ${img ? `<img src="${esc(img)}" style="width:130px;height:130px;object-fit:cover;border-radius:20px" alt="الصورة بانتظار الاعتماد">` : '<div style="font-size:44px">🖼️</div>'}
+      ${img || u.pendingPhotoFileId ? `<img ${img ? `src="${esc(img)}"` : ''} data-pending-photo="${esc(u.pendingPhotoFileId || '')}" style="width:130px;height:130px;object-fit:cover;border-radius:20px" alt="الصورة بانتظار الاعتماد">` : '<div style="font-size:44px">🖼️</div>'}
       <div><b>${esc(u.name || 'بدون اسم')}</b> <span class="badge">${esc(ROLE_LABELS[u.role] || u.role || '')}</span></div>
       <p class="muted" style="font-size:13px">الصورة لا تظهر للطلاب قبل الاعتماد. بطاقة الهوية للإدارة فقط ولا تُعرض أو تُنشر هنا.</p>
       <div class="row" style="justify-content:center">
@@ -208,6 +210,14 @@ export async function renderAdmin(ctx = {}) {
         <button class="btn sm red" data-action="reject-photo" data-id="${esc(u.id)}">رفض الصورة</button>
       </div></div>`;
   };
+
+  const bioApproval = (u) => `<div class="card">
+    <b>${esc(u.name || 'بدون اسم')}</b> <span class="badge">${esc(ROLE_LABELS[u.role] || u.role || '')}</span>
+    <p>${esc(u.pendingBio)}</p>
+    <div class="row mt">
+      <button class="btn sm emerald" data-action="approve-bio" data-id="${esc(u.id)}">✅ اعتماد النبذة</button>
+      <button class="btn sm red" data-action="reject-bio" data-id="${esc(u.id)}">رفض النبذة</button>
+    </div></div>`;
 
   const packageCard = (p) => `<div class="card">
     ${safeUrl(p.imageUrl) ? `<img src="${esc(safeUrl(p.imageUrl))}" style="width:100%;max-height:180px;object-fit:cover;border-radius:16px" alt="">` : ''}
@@ -306,6 +316,8 @@ export async function renderAdmin(ctx = {}) {
       <div class="grid">${pendingPosts.length ? pendingPosts.map(postApproval).join('') : empty('لا منشورات معلّقة الآن.')}</div>
       <h3>🖼️ صور بروفايل بانتظار الاعتماد (${num(pendingPhotos.length)})</h3>
       <div class="grid">${pendingPhotos.length ? pendingPhotos.map(photoApproval).join('') : empty('لا صور معلّقة الآن.')}</div>
+      <h3>✎ نبذات بانتظار الاعتماد (${num(pendingBios.length)})</h3>
+      <div class="grid">${pendingBios.length ? pendingBios.map(bioApproval).join('') : empty('لا نبذات معلّقة الآن.')}</div>
     </section>
 
     <section class="adm-sec" id="adm-packages"><h2>🎁 الباقات والأسعار (${num(packages.length)})</h2>
@@ -414,6 +426,18 @@ export async function renderAdmin(ctx = {}) {
 
   // ---------- العمليات ----------
   const root = app.querySelector('#adminRoot');
+  // معاينة صور الاعتماد المحفوظة كملفات على الخادم
+  root.querySelectorAll('img[data-pending-photo]').forEach(async (img) => {
+    const fileId = img.dataset.pendingPhoto;
+    if (!fileId || img.getAttribute('src')) return;
+    try {
+      const token = await user.getIdToken();
+      const r = await fetch(String(WORKER).replace(/\/$/, '') + '/files/download', { method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileId }) });
+      if (r.ok) img.src = URL.createObjectURL(await r.blob());
+    } catch { /* المعاينة اختيارية */ }
+  });
   const $ = (s) => root.querySelector(s);
   const val = (id) => ($(id)?.value ?? '').trim();
   const refresh = async (message) => {
@@ -514,6 +538,10 @@ export async function renderAdmin(ctx = {}) {
     },
     'approve-photo': async (el) => {
       const u = users.find((x) => x.id === el.dataset.id);
+      if (u.pendingPhotoFileId) {
+        await apiCall('/admin/teacher-photo/decide', 'POST', { teacherId: u.id, decision: 'approve' });
+        await refresh(`✅ اعتُمدت صورة ${u.name || ''} وستظهر الآن.`); return;
+      }
       const url = pendingPhotoUrl(u) || u.photoURL || u.avatarUrl || u.photoUrl || '';
       const patch = {
         photoStatus: 'approved', photoApprovedAt: serverTimestamp(), photoApprovedBy: user.uid,
@@ -528,12 +556,24 @@ export async function renderAdmin(ctx = {}) {
     },
     'reject-photo': async (el) => {
       const u = users.find((x) => x.id === el.dataset.id);
+      if (u.pendingPhotoFileId) {
+        await apiCall('/admin/teacher-photo/decide', 'POST', { teacherId: u.id, decision: 'reject' });
+        await refresh('تم رفض الصورة ولن تظهر للطلاب.'); return;
+      }
       await updateDoc(doc(db, 'users', u.id), {
         photoStatus: 'rejected', photoRejectedAt: serverTimestamp(), photoRejectedBy: user.uid,
         pendingPhotoUrl: null, pendingPhotoURL: null, photoPendingUrl: null, pendingAvatarUrl: null,
         updatedAt: serverTimestamp(),
       });
       await refresh('تم رفض الصورة ولن تظهر للطلاب.');
+    },
+    'approve-bio': async (el) => {
+      await apiCall('/admin/bio/decide', 'POST', { userId: el.dataset.id, decision: 'approve' });
+      await refresh('✅ اعتُمدت النبذة وستظهر للطلاب الآن.');
+    },
+    'reject-bio': async (el) => {
+      await apiCall('/admin/bio/decide', 'POST', { userId: el.dataset.id, decision: 'reject' });
+      await refresh('تم رفض النبذة ولن تظهر للطلاب.');
     },
     'edit-package': (el) => {
       const p = packages.find((x) => String(x.id) === el.dataset.id);
