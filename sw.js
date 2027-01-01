@@ -1,5 +1,5 @@
 // أكاديمية يلا نتعلم — Service Worker — نسخة موحدة مع الموقع كله
-const VERSION = '20270102-featureicons3';
+const VERSION = '20270102-headerfix1';
 const C = 'yalla-' + VERSION;
 // مرحلة 3: التخزين المسبق للحرج فقط؛ الوحدات الثقيلة (إدارة/مجتمع/خدمات/ولي أمر) تُخزّن عند أول استخدام
 const ASSETS = [
