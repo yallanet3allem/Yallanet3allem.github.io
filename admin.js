@@ -1,10 +1,11 @@
+// نسخة الموقع 20270101-phase1
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
 // api (اختياري): دالة api(path,{method,body}) أو كائن فيه get/post/put/patch/delete/request
 // وتتولى هي إرفاق توكن تسجيل دخول الإدارة عند مناداة نقاط /admin/* على الـ Worker.
 import {
-  collection, getDocs, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, serverTimestamp,
+  collection, getDocs,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const ROLE_LABELS = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
@@ -520,44 +521,15 @@ export async function renderAdmin(ctx = {}) {
   const fail = (e) => { lastMessage = '❌ تعذّر التنفيذ: ' + (e.message || e); alert(lastMessage); };
 
   async function updateUser(uid, patch, roleForWorker) {
-    const done = [], failed = [];
-    if (api && (patch.role || patch.status)) {
-      try {
-        await apiCall('/admin/user-role', 'POST', {
-          uid, userId: uid, id: uid,
-          role: patch.role || roleForWorker, status: patch.status,
-        });
-        done.push('الخادم');
-      } catch (e) { failed.push('الخادم: ' + (e.message || e)); }
-    }
-    try {
-      await updateDoc(doc(db, 'users', uid), { ...patch, updatedAt: serverTimestamp(), updatedBy: user.uid });
-      done.push('Firestore');
-    } catch (e) { failed.push('Firestore: ' + (e.message || e)); }
-    if (!done.length) throw new Error(failed.join(' • '));
-    return failed.length ? `تم الحفظ في ${done.join(' و')} — تنبيه: ${failed.join(' • ')}` : '';
+    await apiCall('/admin/data', 'POST', {
+      action: 'update-user', uid, role: patch.role || roleForWorker, status: patch.status,
+    });
+    return '';
   }
 
   async function savePackage(payload, id) {
-    const done = [], failed = [];
-    let savedId = id || '';
-    if (api) {
-      try {
-        const res = id
-          ? await apiCall(`/admin/packages/${encodeURIComponent(id)}`, 'PUT', { id, ...payload })
-          : await apiCall('/admin/packages', 'POST', payload);
-        savedId = String(res?.id || res?.package?.id || savedId || '');
-        done.push('الخادم');
-      } catch (e) { failed.push('الخادم: ' + (e.message || e)); }
-    }
-    try {
-      const fsPayload = { ...payload, updatedAt: serverTimestamp(), updatedBy: user.uid };
-      if (savedId) await setDoc(doc(db, 'packages', savedId), fsPayload, { merge: true });
-      else savedId = (await addDoc(collection(db, 'packages'), { ...fsPayload, createdAt: serverTimestamp() })).id;
-      done.push('Firestore');
-    } catch (e) { failed.push('Firestore: ' + (e.message || e)); }
-    if (!done.length) throw new Error(failed.join(' • '));
-    return failed.length ? `حُفظت الباقة في ${done.join(' و')} — تنبيه: ${failed.join(' • ')}` : '✅ حُفظت الباقة بنجاح.';
+    await apiCall('/admin/data', 'POST', { action: 'save-package', id: id || '', payload });
+    return '✅ حُفظت الباقة بنجاح.';
   }
 
   const actions = {
@@ -574,37 +546,26 @@ export async function renderAdmin(ctx = {}) {
     },
     'approve-person': async (el) => {
       const u = users.find((x) => x.id === el.dataset.id);
-      const warn = await updateUser(u.id, { status: 'active', approvedAt: serverTimestamp(), approvedBy: user.uid }, u.role);
-      // نشر بروفايل عام آمن للمعلم/الوكيل المعتمد — قائمة بيضاء فقط، وبطاقة الهوية لا تُنشر أبداً
-      let note = '';
-      try {
-        const photo = u.photoStatus === 'approved' ? (u.photoURL || u.avatarUrl || u.photoUrl || '') : '';
-        await setDoc(doc(db, 'publicProfiles', u.id), {
-          name: u.name || '', role: u.role, subject: u.subject || '', bio: u.bio || '',
-          country: u.country || '', photoURL: photo, status: 'active', updatedAt: serverTimestamp(),
-        }, { merge: true });
-      } catch (e) { note = ' (تعذّر تحديث البروفايل العام: ' + (e.message || e) + ')'; }
-      await refresh((warn || `✅ اعتُمد ${u.name || ''} وفُعّل حسابه.`) + note);
+      const warn = await updateUser(u.id, { status: 'active' }, u.role);
+      await refresh(warn || `✅ اعتُمد ${u.name || ''} وفُعّل حسابه ونُشر بروفايله العام.`);
     },
     'reject-person': async (el) => {
       const u = users.find((x) => x.id === el.dataset.id);
       if (!confirm(`رفض طلب ${u.name || ''}؟`)) return;
-      const warn = await updateUser(u.id, { status: 'rejected', rejectedAt: serverTimestamp(), rejectedBy: user.uid }, u.role);
+      const warn = await updateUser(u.id, { status: 'rejected' }, u.role);
       await refresh(warn || 'تم رفض الطلب.');
     },
     'approve-post': async (el) => {
-      await updateDoc(doc(db, el.dataset.col, el.dataset.id),
-        { status: 'approved', approvedAt: serverTimestamp(), approvedBy: user.uid });
+      await apiCall('/admin/data', 'POST', { action: 'moderate-post', collection: el.dataset.col, id: el.dataset.id, decision: 'approve' });
       await refresh('✅ نُشر المنشور في المجتمع.');
     },
     'reject-post': async (el) => {
-      await updateDoc(doc(db, el.dataset.col, el.dataset.id),
-        { status: 'rejected', rejectedAt: serverTimestamp(), rejectedBy: user.uid });
+      await apiCall('/admin/data', 'POST', { action: 'moderate-post', collection: el.dataset.col, id: el.dataset.id, decision: 'reject' });
       await refresh('تم رفض المنشور ولن يظهر في المجتمع.');
     },
     'delete-post': async (el) => {
       if (!confirm('حذف هذا المنشور نهائياً؟')) return;
-      await deleteDoc(doc(db, el.dataset.col, el.dataset.id));
+      await apiCall('/admin/data', 'POST', { action: 'moderate-post', collection: el.dataset.col, id: el.dataset.id, decision: 'delete' });
       await refresh('🗑️ حُذف المنشور.');
     },
     'approve-photo': async (el) => {
@@ -613,16 +574,7 @@ export async function renderAdmin(ctx = {}) {
         await apiCall('/admin/teacher-photo/decide', 'POST', { teacherId: u.id, decision: 'approve' });
         await refresh(`✅ اعتُمدت صورة ${u.name || ''} وستظهر الآن.`); return;
       }
-      const url = pendingPhotoUrl(u) || u.photoURL || u.avatarUrl || u.photoUrl || '';
-      const patch = {
-        photoStatus: 'approved', photoApprovedAt: serverTimestamp(), photoApprovedBy: user.uid,
-        pendingPhotoUrl: null, pendingPhotoURL: null, photoPendingUrl: null, pendingAvatarUrl: null,
-      };
-      if (url) { patch.photoURL = url; patch.avatarUrl = url; patch.photoUrl = url; }
-      await updateDoc(doc(db, 'users', u.id), { ...patch, updatedAt: serverTimestamp() });
-      if (u.role === 'teacher' || u.role === 'agent') {
-        try { await setDoc(doc(db, 'publicProfiles', u.id), { photoURL: url, updatedAt: serverTimestamp() }, { merge: true }); } catch { /* البروفايل العام اختياري */ }
-      }
+      await apiCall('/admin/data', 'POST', { action: 'photo-decide', uid: u.id, decision: 'approve' });
       await refresh(`✅ اعتُمدت صورة ${u.name || ''} وستظهر الآن.`);
     },
     'reject-photo': async (el) => {
@@ -631,11 +583,7 @@ export async function renderAdmin(ctx = {}) {
         await apiCall('/admin/teacher-photo/decide', 'POST', { teacherId: u.id, decision: 'reject' });
         await refresh('تم رفض الصورة ولن تظهر للطلاب.'); return;
       }
-      await updateDoc(doc(db, 'users', u.id), {
-        photoStatus: 'rejected', photoRejectedAt: serverTimestamp(), photoRejectedBy: user.uid,
-        pendingPhotoUrl: null, pendingPhotoURL: null, photoPendingUrl: null, pendingAvatarUrl: null,
-        updatedAt: serverTimestamp(),
-      });
+      await apiCall('/admin/data', 'POST', { action: 'photo-decide', uid: u.id, decision: 'reject' });
       await refresh('تم رفض الصورة ولن تظهر للطلاب.');
     },
     'approve-bio': async (el) => {
@@ -671,17 +619,8 @@ export async function renderAdmin(ctx = {}) {
     'delete-package': async (el) => {
       const p = packages.find((x) => String(x.id) === el.dataset.id);
       if (!p || !confirm(`حذف باقة «${p.title || ''}» نهائياً؟`)) return;
-      const done = [], failed = [];
-      if (api) {
-        try { await apiCall(`/admin/packages/${encodeURIComponent(p.id)}`, 'DELETE'); done.push('الخادم'); }
-        catch (e) { failed.push('الخادم: ' + (e.message || e)); }
-      }
-      if (p._source !== 'worker') {
-        try { await deleteDoc(doc(db, 'packages', String(p.id))); done.push('Firestore'); }
-        catch (e) { failed.push('Firestore: ' + (e.message || e)); }
-      } else if (!api) failed.push('الباقة على الخادم فقط وحذفها يحتاج ربط api');
-      if (!done.length) throw new Error(failed.join(' • '));
-      await refresh(failed.length ? `حُذفت من ${done.join(' و')} — تنبيه: ${failed.join(' • ')}` : '🗑️ حُذفت الباقة.');
+      await apiCall('/admin/data', 'POST', { action: 'delete-package', id: String(p.id) });
+      await refresh('🗑️ حُذفت الباقة.');
     },
     'edit-coupon': (el) => {
       const c = coupons.find((x) => x.id === el.dataset.id);
@@ -702,7 +641,7 @@ export async function renderAdmin(ctx = {}) {
     },
     'delete-coupon': async (el) => {
       if (!confirm('حذف هذا الكوبون نهائياً؟')) return;
-      await deleteDoc(doc(db, 'coupons', el.dataset.id));
+      await apiCall('/admin/data', 'POST', { action: 'delete-coupon', id: el.dataset.id });
       await refresh('🗑️ حُذف الكوبون.');
     },
     'filter-content': (el) => {
@@ -729,7 +668,7 @@ export async function renderAdmin(ctx = {}) {
     },
     'delete-content': async (el) => {
       if (!confirm('حذف عنصر المحتوى هذا نهائياً؟')) return;
-      await deleteDoc(doc(db, 'round3Items', el.dataset.id));
+      await apiCall('/admin/data', 'POST', { action: 'delete-content', id: el.dataset.id });
       await refresh('🗑️ حُذف عنصر المحتوى.');
     },
     'delete-user': async (el) => {
@@ -737,13 +676,11 @@ export async function renderAdmin(ctx = {}) {
       if (!u) return;
       if (u.id === user.uid) throw new Error('لا يمكنك حذف حساب الإدارة الخاص بك');
       if (!confirm(`حذف ${ROLE_LABELS[u.role] || ''} «${u.name || u.email || ''}» نهائياً من الأكاديمية؟`)) return;
-      await deleteDoc(doc(db, 'users', u.id));
-      try { await deleteDoc(doc(db, 'publicProfiles', u.id)); } catch { /* لا بروفايل عام */ }
-      try { await apiCall('/admin/user-delete', 'POST', { uid: u.id }); } catch { /* حساب الدخول قد يبقى بلا صلاحيات */ }
+      await apiCall('/admin/data', 'POST', { action: 'delete-user', uid: u.id });
       await refresh(`🗑️ حُذف ${u.name || ''} من الأكاديمية.`);
     },
     'pin-post': async (el) => {
-      await updateDoc(doc(db, el.dataset.col, el.dataset.id), { pinned: !el.dataset.pinned, updatedAt: serverTimestamp() });
+      await apiCall('/admin/data', 'POST', { action: 'moderate-post', collection: el.dataset.col, id: el.dataset.id, decision: 'pin' });
       await refresh(el.dataset.pinned ? 'أُلغي تثبيت المنشور.' : '📌 ثُبّت المنشور أعلى المجتمع.');
     },
     backup: async () => {
@@ -820,11 +757,9 @@ export async function renderAdmin(ctx = {}) {
           usageLimit: val('#cpn-maxUses') === '' ? null : Number(val('#cpn-maxUses')),
           description: val('#cpn-description'),
           active: $('#cpn-active').checked,
-          updatedAt: serverTimestamp(), updatedBy: user.uid,
         };
         if (!payload.code || isNaN(payload.discountValue)) throw new Error('كود الكوبون وقيمة الخصم مطلوبان');
-        if (id) await updateDoc(doc(db, 'coupons', id), payload);
-        else await addDoc(collection(db, 'coupons'), { ...payload, usedCount: 0, createdAt: serverTimestamp() });
+        await apiCall('/admin/data', 'POST', { action: 'save-coupon', id, payload });
         await refresh('✅ حُفظ الكوبون.');
       } else if (kind === 'content') {
         const id = val('#cnt-id');
@@ -839,37 +774,24 @@ export async function renderAdmin(ctx = {}) {
           imageUrl: val('#cnt-imageUrl'),
           description: val('#cnt-description'),
           active: $('#cnt-active').checked,
-          updatedAt: serverTimestamp(), updatedBy: user.uid,
         };
         if (!payload.title) throw new Error('عنوان المحتوى مطلوب');
-        if (id) await updateDoc(doc(db, 'round3Items', id), payload);
-        else await addDoc(collection(db, 'round3Items'), { ...payload, createdAt: serverTimestamp() });
+        await apiCall('/admin/data', 'POST', { action: 'save-content', id, payload });
         await refresh('✅ حُفظ عنصر المحتوى.');
       } else if (kind === 'admin-bio') {
         const bio = val('#adm-bio');
-        await setDoc(doc(db, 'users', user.uid), { name: 'أكاديمية يلا نتعلم', bio, updatedAt: serverTimestamp() }, { merge: true });
-        await setDoc(doc(db, 'publicProfiles', user.uid), { name: 'أكاديمية يلا نتعلم', role: 'admin', bio, status: 'active', updatedAt: serverTimestamp() }, { merge: true });
-        await setDoc(doc(db, 'siteSettings', 'main'), { adminBio: bio, updatedAt: serverTimestamp(), updatedBy: user.uid }, { merge: true });
+        await apiCall('/admin/data', 'POST', { action: 'admin-bio', bio });
         await refresh('✅ حُفظت نبذة إدارة الأكاديمية.');
       } else if (kind === 'admin-post') {
         const body = val('#post-body');
         if (!body) throw new Error('نص المنشور مطلوب');
-        await addDoc(collection(db, 'announcements'), {
-          title: val('#post-title') || 'إعلان من إدارة الأكاديمية', body, text: body,
-          category: val('#post-category') || 'announcements', pinned: $('#post-pinned').checked,
-          status: 'approved', authorId: user.uid, authorName: 'أكاديمية يلا نتعلم', authorRole: 'admin',
-          createdAt: serverTimestamp(), approvedAt: serverTimestamp(), approvedBy: user.uid,
-        });
+        await apiCall('/admin/data', 'POST', { action: 'admin-post', title: val('#post-title'), body, category: val('#post-category'), pinned: $('#post-pinned').checked });
         await refresh('📣 نُشر منشور الإدارة في المجتمع فوراً.');
       } else if (kind === 'site-settings') {
         const features = {};
         for (const k of ['community','teachers','pricing','freeLessons','games','store','assistant','trial','installPopup'])
           features[k] = $('#set-' + k).checked;
-        await setDoc(doc(db, 'siteSettings', 'main'), {
-          features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'),
-          academyName: val('#set-name') || 'أكاديمية يلا نتعلم',
-          updatedAt: serverTimestamp(), updatedBy: user.uid,
-        }, { merge: true });
+        await apiCall('/admin/data', 'POST', { action: 'site-settings', features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'), academyName: val('#set-name') });
         await refresh('✅ حُفظت إعدادات الموقع والأيقونات والمزايا.');
       } else if (kind === 'add-user') {
         const name = val('#nu-name'), email = val('#nu-email'), pass = val('#nu-pass'), role = val('#nu-role');
@@ -879,13 +801,9 @@ export async function renderAdmin(ctx = {}) {
         const secondary = initializeApp(ctx.auth.app.options, 'admin-create-' + Date.now());
         try {
           const cred = await createUserWithEmailAndPassword(getAuth(secondary), email, pass);
-          await setDoc(doc(db, 'users', cred.user.uid), {
+          await apiCall('/admin/data', 'POST', { action: 'create-user-profile', uid: cred.user.uid,
             name, email, role, phone: val('#nu-phone'), subject: val('#nu-subject'),
-            country: val('#nu-country'), grade: val('#nu-grade'), status: val('#nu-status') || 'active',
-            createdAt: serverTimestamp(), createdBy: user.uid,
-          });
-          if (['teacher','agent'].includes(role) && val('#nu-status') === 'active')
-            await setDoc(doc(db, 'publicProfiles', cred.user.uid), { name, role, subject: val('#nu-subject'), country: val('#nu-country'), status: 'active', updatedAt: serverTimestamp() }, { merge: true });
+            country: val('#nu-country'), grade: val('#nu-grade'), status: val('#nu-status') || 'active' });
           await signOut(getAuth(secondary)).catch(() => {});
           await refresh(`✅ أُنشئ حساب ${ROLE_LABELS[role]} «${name}» — سلّمه الإيميل وكلمة السر المؤقتة.`);
         } finally { await deleteApp(secondary).catch(() => {}); }
@@ -916,12 +834,7 @@ export async function renderAdmin(ctx = {}) {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || d.message || ('HTTP ' + r.status));
       const fileId = d.fileId || d.id || d.file?.id || '';
-      const patch = { name: 'أكاديمية يلا نتعلم', photoStatus: 'approved', updatedAt: serverTimestamp() };
-      if (fileId) patch.photoFileId = fileId;
-      if (d.url) { patch.photoURL = d.url; patch.avatarUrl = d.url; }
-      await setDoc(doc(db, 'users', user.uid), patch, { merge: true });
-      await setDoc(doc(db, 'publicProfiles', user.uid), { name: 'أكاديمية يلا نتعلم', role: 'admin', status: 'active', ...patch }, { merge: true });
-      await setDoc(doc(db, 'siteSettings', 'main'), { adminPhotoFileId: fileId, adminPhotoUrl: d.url || '', updatedAt: serverTimestamp() }, { merge: true });
+      await apiCall('/admin/data', 'POST', { action: 'admin-photo-meta', fileId, url: d.url || '' });
       await refresh('✅ حُدّثت صورة بروفايل إدارة الأكاديمية ونُشرت فوراً.');
     } catch (err) { fail(new Error('تعذر رفع صورة الإدارة الآن [' + (err.message || err) + ']')); }
   });

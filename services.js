@@ -1,9 +1,9 @@
 // services.js — مركز الخدمات والجداول وأدوات المعلم والواجبات والامتحانات والملف الشخصي
 // يُستدعى من app.js عبر ctx = {app, header, footer, user, profile, db, WORKER, esc, api}
 import {
-  collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc,
-  query, where, limit, serverTimestamp
+  collection, doc, getDoc, getDocs, query, where, limit
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { qrSvg } from './qr.js?v=20270101-phase1';
 
 const ROLE_AR = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -115,7 +115,16 @@ async function fetchMerged(ctx, names, max = 100) {
   return { items: out, error };
 }
 async function add(ctx, name, data) {
-  return addDoc(collection(ctx.db, name), { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  const res = await workerCall(ctx, '/data/create', { collection: name, data });
+  return { id: res.id };
+}
+async function ensureReferral(ctx) {
+  if (ctx.profile && !ctx.profile.referralCode) {
+    try {
+      const res = await workerCall(ctx, '/auth/ensure-referral', {});
+      if (res.referralCode) ctx.profile = { ...ctx.profile, referralCode: res.referralCode };
+    } catch { /* يظهر الكود بعد إنشائه من الخادم */ }
+  }
 }
 const errText = e => 'تعذر الحفظ: ' + (e?.message || e) + ' — تأكد من اتصالك وصلاحيات حسابك، وحاول مرة أخرى.';
 
@@ -185,14 +194,14 @@ function gradeQuiz(ctx, questions, prefix) {
   });
   return { score, total: questions.length, percent: questions.length ? Math.round(score / questions.length * 100) : 0 };
 }
-const referralLink = ctx => location.origin + location.pathname + '#/register?ref=' + encodeURIComponent(ctx.profile?.referralCode || uidOf(ctx));
-const qrImg = (data, size = 220) => `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(data)}`;
+const referralLink = ctx => location.origin + location.pathname + '#/register?ref=' + encodeURIComponent(ctx.profile?.referralCode || '');
 
 /* ============================================================
    ١) مركز الخدمات
 ============================================================ */
 export async function renderServices(ctx) {
   if (!guard(ctx, null, 'مركز الخدمات')) return;
+  await ensureReferral(ctx);
   const esc = escOf(ctx), role = roleOf(ctx), uid = uidOf(ctx);
   const kids = lsGet('yalla_kids_mode', false);
   const dnd = lsGet('yalla_dnd', { on: false, from: '22:00', to: '07:00' });
@@ -253,11 +262,11 @@ export async function renderServices(ctx) {
       <div id="mock-out"></div></section>
 
     <section class="svc-sec card" id="svc-referral"><h2>🤝 الإحالة والدعوة</h2>
-      <p>كودك: <b>${esc(ctx.profile?.referralCode || uid)}</b> — من يسجل برابطك ينضم تحت حسابك${role === 'teacher' ? ' في مادتك' : ''}.</p>
+      <p>كودك: <b>${esc(ctx.profile?.referralCode || '—')}</b> — من يسجل برابطك ينضم تحت حسابك${role === 'teacher' ? ' في مادتك' : ''}.</p>
       <div class="row"><input id="ref-link" readonly value="${esc(referralLink(ctx))}" style="flex:1;min-width:220px">
       <button class="btn" id="ref-copy">نسخ الرابط</button>
       <a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('انضم لأكاديمية يلا نتعلم من رابطي: ' + referralLink(ctx))}">مشاركة واتساب</a></div>
-      <img class="svc-thumb" alt="QR رابط الدعوة" src="${qrImg(referralLink(ctx))}"></section>
+      ${ctx.profile?.referralCode ? qrSvg(referralLink(ctx), 220) : '<p class="muted">جارٍ تجهيز كود إحالتك… حدّث الصفحة بعد لحظات.</p>'}</section>
 
     <section class="svc-sec card" id="svc-ad"><h2>📣 طلب إعلان ممول</h2>
       ${(role === 'teacher' || role === 'agent' || role === 'admin') ? `
@@ -291,7 +300,7 @@ export async function renderServices(ctx) {
 
     <section class="svc-sec card" id="svc-wallet"><h2>👛 المحفظة والنقاط</h2>
       <div class="stats"><div class="stat"><b>${esc(ctx.profile?.walletBalance ?? 0)}</b>رصيد المحفظة</div>
-      <div class="stat"><b>${esc(ctx.profile?.points ?? 0)}</b>نقاطي ⭐</div>
+      <div class="stat"><b>${esc(ctx.profile?.points ?? '—')}</b>نقاطي ⭐</div>
       <div class="stat"><b>${esc(ctx.profile?.studentCode || ctx.profile?.referralCode || '—')}</b>كودي</div></div>
       <div id="wallet-list" class="mt"><p class="muted">جارٍ تحميل الحركات…</p></div>
       <button class="btn ghost" id="points-redeem">طلب استبدال النقاط</button><p class="svc-msg" id="wallet-msg"></p>
@@ -680,7 +689,7 @@ export async function renderSchedule(ctx) {
       const [col, id] = b.dataset.del.split(':');
       if (!confirm('حذف هذا العنصر نهائياً من الجدول؟')) return;
       try {
-        await deleteDoc(doc(ctx.db, col, id));
+        await workerCall(ctx, '/data/delete', { collection: col, id });
         if (col === 'groups') groups = groups.filter(i => i.id !== id); else lessons = lessons.filter(i => i.id !== id);
         renderList(); toast(ctx, 'حُذف العنصر ✓');
       } catch (e) { toast(ctx, errText(e)); }
@@ -719,7 +728,7 @@ export async function renderSchedule(ctx) {
         : { ...base, type: kind, date: val(ctx, 'sch-date'), free: kind === 'free' };
       try {
         if (editing && editing.col === col) {
-          await updateDoc(doc(ctx.db, col, editing.id), { ...data, updatedAt: serverTimestamp() });
+          await workerCall(ctx, '/data/update', { collection: col, id: editing.id, data });
           const arr = col === 'groups' ? groups : lessons;
           const idx = arr.findIndex(i => i.id === editing.id);
           if (idx >= 0) arr[idx] = { ...arr[idx], ...data };
@@ -740,6 +749,7 @@ export async function renderSchedule(ctx) {
 ============================================================ */
 export async function renderTools(ctx) {
   if (!guard(ctx, ['teacher'], 'أدوات المعلم')) return;
+  await ensureReferral(ctx);
   const esc = escOf(ctx), uid = uidOf(ctx);
   const tools = [
     ['exam', '📝', 'مولّد الامتحانات وأوراق العمل', '#dbeafe'],
@@ -1066,7 +1076,7 @@ export async function renderTools(ctx) {
     $(ctx, '#qr-out').innerHTML = `<div class="card" style="text-align:center;max-width:420px;margin:auto">
       <img src="assets/logo.png" style="height:64px"><h3>أكاديمية يلا نتعلم</h3>
       <p>${esc(val(ctx, 'qr-text'))}</p>
-      <img class="svc-thumb" style="margin:auto" alt="QR التسجيل" src="${qrImg(link, 260)}">
+      ${qrSvg(link, 260)}
       <p><b>${esc(ctx.profile?.name || '')}</b></p><p class="muted">${esc(link)}</p></div>`;
     $(ctx, '#qr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(val(ctx, 'qr-text') + '\n' + link);
   };
@@ -1280,10 +1290,8 @@ export async function renderHomework(ctx) {
     $$ (ctx, '[data-grade]').forEach(b => b.addEventListener('click', async () => {
       const id = b.dataset.grade;
       try {
-        await updateDoc(doc(ctx.db, 'homeworkSubmissions', id), {
-          grade: val(ctx, 'grade-' + id), feedback: val(ctx, 'feedback-' + id),
-          status: 'graded', gradedBy: uid, gradedAt: serverTimestamp()
-        });
+        await workerCall(ctx, '/data/update', { collection: 'homeworkSubmissions', id,
+          data: { grade: val(ctx, 'grade-' + id), feedback: val(ctx, 'feedback-' + id) } });
         const item = submissions.items.find(s => s.id === id);
         if (item) Object.assign(item, { grade: val(ctx, 'grade-' + id), feedback: val(ctx, 'feedback-' + id), status: 'graded' });
         renderSubs(); toast(ctx, 'حُفظ التصحيح وسيصل الطالب ✓');
@@ -1546,7 +1554,7 @@ export async function renderProfile(ctx) {
     : `<section class="card svc-sec"><h2>🪪 بطاقة الهوية</h2>
        <p class="muted">رفع بطاقة الهوية مطلوب من المعلمين والوكلاء فقط للتحقق من هويتهم، ولا يُطلب من ${ROLE_AR[role] || 'حسابك'}.</p></section>`}`);
 
-  const saveUser = data => setDoc(doc(ctx.db, 'users', uid), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+  const saveUser = data => workerCall(ctx, '/data/update', { collection: 'users', id: uid, data });
   // معاينة الصورة المعلّقة/المعتمدة المحفوظة كملف على الخادم تبقى بعد تحديث الصفحة
   (async () => {
     const fileId = p.pendingPhotoFileId || p.photoFileId;

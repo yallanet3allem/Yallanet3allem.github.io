@@ -1,9 +1,9 @@
+// نسخة الموقع 20270101-phase1
 // مجتمع يلا نتعلم — تصميم «مجتمع 5» (زمردي × بيج)
 // يُستدعى من app.js:  import { renderCommunity } from './community.js';
 //                     await renderCommunity({ app, header, footer, user, profile, db, auth, WORKER, esc, api });
 import {
-  collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc,
-  query, where, limit, serverTimestamp, arrayUnion, arrayRemove, deleteField
+  collection, getDocs, query, where, limit
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const SUBJECTS = ['الرياضيات', 'اللغة العربية', 'اللغة الإنجليزية', 'العلوم', 'الأحياء',
@@ -749,7 +749,7 @@ export async function renderCommunity(ctx = {}) {
     p[field] = has ? p[field].filter(x => x !== uid) : [...p[field], uid];
     renderFeed();
     try {
-      await updateDoc(doc(db, p._col, p.id), { [field]: has ? arrayRemove(uid) : arrayUnion(uid) });
+      await api('/community/interact', { collection: p._col, postId: p.id, action: field === 'likes' ? 'like' : 'save' });
       if (onMsg) toast(has ? offMsg : onMsg);
     } catch (err) {
       p[field] = has ? [...p[field], uid] : p[field].filter(x => x !== uid);
@@ -832,8 +832,7 @@ export async function renderCommunity(ctx = {}) {
       if (prev === i) delete p.pollVotes[user.uid]; else p.pollVotes[user.uid] = i;
       renderFeed();
       try {
-        await updateDoc(doc(db, p._col, p.id),
-          { ['pollVotes.' + user.uid]: prev === i ? deleteField() : i });
+        await api('/community/interact', { collection: p._col, postId: p.id, action: 'vote', value: i });
       } catch (err) { toast('تعذّر حفظ صوتك (' + (err?.code || 'خطأ اتصال') + ')'); loadAll(); }
       return;
     }
@@ -870,9 +869,7 @@ export async function renderCommunity(ctx = {}) {
       if (!p.likes.includes(uid)) p.likes.push(uid);
       renderFeed();
       try {
-        await updateDoc(doc(db, p._col, p.id), {
-          [`reactions.${uid}`]: prev === r ? deleteField() : r, likes: arrayUnion(uid)
-        });
+        await api('/community/interact', { collection: p._col, postId: p.id, action: 'react', value: r });
       } catch (err) { toast('تعذّر حفظ التفاعل (' + (err?.code || 'خطأ اتصال') + ')'); loadAll(); }
       return;
     }
@@ -896,12 +893,7 @@ export async function renderCommunity(ctx = {}) {
       if (!confirm('تبلّغ إدارة الأكاديمية عن المنشور ده لمراجعته؟')) return;
       p.reports = [...p.reports, uid]; renderFeed();
       try {
-        await updateDoc(doc(db, p._col, p.id), { reports: arrayUnion(uid) });
-        await addDoc(collection(db, 'communityReports'), {
-          postId: p.id, postCollection: p._col, postTitle: p.title || '',
-          authorId: p.authorId, reportedBy: uid, reporterName: myName,
-          status: 'open', createdAt: serverTimestamp()
-        }).catch(() => {}); // الإبلاغ الأساسي اتسجل على المنشور نفسه
+        await api('/community/interact', { collection: p._col, postId: p.id, action: 'report' });
         toast('🚩 وصل بلاغك للإدارة، شكراً لحمايتك المجتمع');
       } catch (err) {
         p.reports = p.reports.filter(x => x !== uid); renderFeed();
@@ -929,7 +921,7 @@ export async function renderCommunity(ctx = {}) {
         if (p._col === 'communityPosts') {
           if (isAdmin) await api('/community/moderate', { action: 'remove', targetType: 'post', targetId: p.id });
           else await api('/community/delete', { targetType: 'post', targetId: p.id });
-        } else await deleteDoc(doc(db, p._col, p.id));
+        } else await api('/community/interact', { collection: p._col, postId: p.id, action: 'delete-post' });
         posts = posts.filter(x => key(x) !== key(p));
         mine = mine.filter(x => key(x) !== key(p));
         pending = pending.filter(x => key(x) !== key(p));
@@ -948,8 +940,7 @@ export async function renderCommunity(ctx = {}) {
       c.likes = has ? c.likes.filter(x => x !== uid) : [...(c.likes || []), uid];
       renderFeed();
       try {
-        await updateDoc(doc(db, p._col, p.id, 'comments', c.id),
-          { likes: has ? arrayRemove(uid) : arrayUnion(uid) });
+        await api('/community/interact', { collection: p._col, postId: p.id, action: 'comment-like', commentId: c.id });
       } catch { toast('تعذّر حفظ إعجاب التعليق'); loadComments(p).then(renderFeed); }
       return;
     }
@@ -959,7 +950,7 @@ export async function renderCommunity(ctx = {}) {
       const prev = p.acceptedCommentId;
       p.acceptedCommentId = next; renderFeed();
       try {
-        await updateDoc(doc(db, p._col, p.id), { acceptedCommentId: next });
+        await api('/community/interact', { collection: p._col, postId: p.id, action: 'accept', commentId: next });
         toast(next ? '✅ اتعتمدت كإجابة صحيحة للسؤال' : 'اتلغى اعتماد الإجابة');
       } catch (err) {
         p.acceptedCommentId = prev; renderFeed();
@@ -971,12 +962,9 @@ export async function renderCommunity(ctx = {}) {
       if (!isAdmin && c.authorId !== uid) return;
       if (!confirm('حذف التعليق؟')) return;
       try {
-        await deleteDoc(doc(db, p._col, p.id, 'comments', c.id));
+        await api('/community/interact', { collection: p._col, postId: p.id, action: 'comment-delete', commentId: c.id });
         commentsCache[key(p)] = list.filter(x => x.id !== c.id);
-        if (p.acceptedCommentId === c.id) {
-          p.acceptedCommentId = '';
-          updateDoc(doc(db, p._col, p.id), { acceptedCommentId: '' }).catch(() => {});
-        }
+        if (p.acceptedCommentId === c.id) p.acceptedCommentId = '';
         renderFeed();
       } catch { toast('تعذّر حذف التعليق'); }
     }

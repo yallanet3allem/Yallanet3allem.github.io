@@ -1,5 +1,6 @@
 // صفحة ولي الأمر — تصميم 1 البيج الرملي الذهبي بحذافيره، صلاحيات ولي الأمر فقط
-import{collection,query,where,limit,getDocs,addDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import{collection,query,where,limit,getDocs}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import{qrSvg}from'./qr.js?v=20270101-phase1';
 
 const CSS=`
 .pdash{max-width:760px;margin:0 auto;padding:14px 14px 110px;background:linear-gradient(#fffaf0,#fdf3df);min-height:100vh}
@@ -32,7 +33,7 @@ const CSS=`
 .pnav b{display:block;font-size:16px}.pnav small{color:#a08a5f}
 .pcard{background:#fff;border:1px solid #f3e2c2;border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px #8a5a120d}
 .pcomplete{display:flex;align-items:center;gap:16px}
-.pring{--p:75;width:92px;height:92px;border-radius:50%;flex:0 0 92px;display:grid;place-items:center;background:conic-gradient(#d9a93f calc(var(--p)*1%),#f3e2c2 0);position:relative}
+.pring{--p:0;width:92px;height:92px;border-radius:50%;flex:0 0 92px;display:grid;place-items:center;background:conic-gradient(#d9a93f calc(var(--p)*1%),#f3e2c2 0);position:relative}
 .pring:before{content:'';position:absolute;inset:9px;background:#fff;border-radius:50%}
 .pring div{position:relative;text-align:center;color:#7a5210}.pring b{font-size:22px;display:block}.pring small{color:#a08a5f}
 .pbar{height:9px;background:#f7ead0;border-radius:99px;overflow:hidden;margin-top:12px}
@@ -65,14 +66,14 @@ const CSS=`
 async function safe(promise,fallback){try{return await promise}catch{return fallback}}
 
 export async function renderParent(ctx){
-  const{app,user,profile,db,esc,WORKER}=ctx;
+  const{app,user,profile,db,esc,WORKER,api,profilePercent}=ctx;
   if(!user){location.hash='#/login';return}
   if(profile&&profile.role&&profile.role!=='parent'&&profile.role!=='admin'){
     app.innerHTML=`<main class="pdash"><style>${CSS}</style><div class="pcard" style="text-align:center;margin-top:60px"><h2>هذه الصفحة لولي الأمر فقط</h2><p>حسابك الحالي بصلاحيات مختلفة.</p><a class="pbtn gold" href="#/dashboard">العودة لصفحتي</a></div></main>`;return;
   }
   const name=profile?.name||user.displayName||'ولي الأمر';
   const photo=profile?.pendingPhotoUrl||profile?.photoUrl||profile?.photoURL||'assets/parent.jpg';
-  const complete=Math.min(100,Math.max(0,Number(profile?.profilePercent??75)));
+  const complete=typeof profilePercent==='function'?profilePercent(profile):0;
 
   // الأبناء المرتبطون: من الملف أو طلبات الربط المعتمدة
   let children=Array.isArray(profile?.children)?profile.children:[];
@@ -92,7 +93,8 @@ export async function renderParent(ctx){
   const lessonsMonth=profile?.lessonsThisMonth??(children.reduce((s,c)=>s+Number(c.lessonsThisMonth||0),0)||null);
   const subjects=Array.isArray(profile?.subjectScores)?profile.subjectScores:(Array.isArray(children[0]?.subjectScores)?children[0].subjectScores:[]);
   const badges=Array.isArray(profile?.badges)?profile.badges:[];
-  const invite=location.origin+location.pathname+'#/register?ref='+(profile?.referralCode||user.uid);
+  let referralCode=profile?.referralCode||'';if(!referralCode&&api){try{const d=await api('/auth/ensure-referral',{});referralCode=d.referralCode||''}catch{}}
+  const invite=location.origin+location.pathname+'#/register?ref='+encodeURIComponent(referralCode);
   const wallet=profile?.walletBalance??profile?.lessonCredit;
   const due=profile?.nextPaymentDue||'';
 
@@ -180,7 +182,7 @@ export async function renderParent(ctx){
   </section>
 
   <div class="pgrid2" style="margin-top:14px">
-    <section class="pcard"><img class="pqr" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=4&color=4a2c0a&data=${encodeURIComponent(invite)}" alt="QR">
+    <section class="pcard">${referralCode?qrSvg(invite,150):'<p>جارٍ تجهيز كودك…</p>'}
       <b style="display:block;font-size:19px;color:#4a2c0a;margin-top:8px">QR الخاص بي</b>
       <p style="color:#8a6a35">للحضور والتحقق السريع ودعوة أولياء الأمور</p>
       <button class="pbtn" style="background:#fdf0d3" onclick="navigator.clipboard&&navigator.clipboard.writeText('${invite}');this.textContent='نُسخ الرابط ✓'">نسخ الرابط 🔗</button></section>
@@ -204,7 +206,7 @@ export async function renderParent(ctx){
     const code=document.getElementById('childCode').value.trim();
     const out=document.getElementById('linkOut');
     if(!code){out.textContent='اكتب كود الطالب أولاً';return}
-    try{await addDoc(collection(db,'parentLinkRequests'),{parentId:user.uid,parentName:name,studentCode:code,status:'pending',createdAt:serverTimestamp()});
+    try{await api('/data/create',{collection:'parentLinkRequests',data:{studentCode:code}});
       out.textContent='أُرسل طلب الربط للإدارة للتأكيد ✓ وسيظهر ابنك هنا بعد الاعتماد';}
     catch{out.textContent='تعذر إرسال الطلب الآن — تأكد من الإنترنت وحاول مرة أخرى'}
   };
@@ -212,7 +214,7 @@ export async function renderParent(ctx){
     const out=document.getElementById('pmsgOut');
     const text=document.getElementById('pmsgText').value.trim();
     if(!text){out.textContent='اكتب رسالتك أولاً';return}
-    try{await addDoc(collection(db,'parentMessages'),{parentId:user.uid,parentName:name,teacher:document.getElementById('pmsgTeacher').value.trim(),message:text,status:'new',createdAt:serverTimestamp()});
+    try{await api('/data/create',{collection:'parentMessages',data:{teacher:document.getElementById('pmsgTeacher').value.trim(),message:text}});
       out.textContent='أُرسلت رسالتك للإدارة والمعلم ✓';document.getElementById('pmsgText').value='';}
     catch{out.textContent='تعذر الإرسال الآن — جرّب واتساب الأكاديمية'}
   };

@@ -1,3 +1,4 @@
+// نسخة 20270101-phase1
 (function(){
 "use strict";
 var WA="https://wa.me/201020423446";
@@ -5,7 +6,7 @@ function el(tag,attrs,html){var e=document.createElement(tag);for(var k in attrs
 function buildChrome(){
  if(document.getElementById("yn-header"))return;
  var header=el("header",{id:"yn-header","aria-label":"التنقل الرئيسي"});
- header.innerHTML='<a class="yn-brand" href="/"><img src="/assets/assets/brand/academy-mark-transparent.cea95b4145e7e20c052ee0074d0481fe.png" alt="شعار أكاديمية يلا نتعلم"><span>أكاديمية يلا نتعلم</span></a>'+
+ header.innerHTML='<a class="yn-brand" href="/"><img src="/assets/logo.png" alt="شعار أكاديمية يلا نتعلم"><span>أكاديمية يلا نتعلم</span></a>'+
  '<button id="yn-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>'+
  '<nav id="yn-nav" aria-label="روابط الموقع">'+
  '<a href="/">الرئيسية</a><a href="/services">الخدمات</a><a href="/pricing">الباقات والأسعار</a>'+
