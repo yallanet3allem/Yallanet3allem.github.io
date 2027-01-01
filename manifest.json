@@ -7,9 +7,8 @@
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "browser",
   "orientation": "portrait",
-  "background_color": "#fff8f0",
   "theme_color": "#f97316",
   "categories": [
     "education"
@@ -95,10 +94,5 @@
         }
       ]
     }
-  ],
-  "display_override": [
-    "standalone",
-    "minimal-ui",
-    "browser"
   ]
 }
