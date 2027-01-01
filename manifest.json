@@ -3,7 +3,7 @@
  "short_name": "يلا نتعلم",
  "lang": "ar",
  "dir": "rtl",
- "start_url": "/",
+ "start_url": "/?source=pwa",
  "scope": "/",
  "display": "standalone",
  "background_color": "#FFFBF4",
@@ -27,5 +27,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "/"
 }

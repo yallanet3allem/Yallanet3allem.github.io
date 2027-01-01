@@ -1,4 +1,4 @@
-// yalla-sw-v4-blank-fix-matched-bundle
+// yalla-sw-v5-pwa-install
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(
