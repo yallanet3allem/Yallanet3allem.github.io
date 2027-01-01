@@ -79,6 +79,61 @@ const CSS = `
 .comm5-tools input{flex:1;min-width:180px;margin:0}.comm5-tools select{width:auto;margin:0}
 .comm5-toast{position:fixed;bottom:88px;inset-inline:0;margin:auto;width:fit-content;max-width:92vw;background:#064e3b;color:#fff;border-radius:999px;padding:12px 24px;font-weight:800;z-index:80;box-shadow:0 12px 32px #0004;text-align:center}
 @media(max-width:640px){.comm5-card{padding:16px}.comm5-act{padding:8px 11px;font-size:14px}}
+/* ===== تصميم مجتمع 1 المعتمد (زمردي × بيج) ===== */
+.comm5{background:#f7f1e3;padding-bottom:96px}
+.comm5-hero{background:radial-gradient(120% 140% at 85% -20%,#0a7a5c,#065f46 55%,#064e3b);border-radius:0 0 50% 50%/0 0 56px 56px;padding:18px 18px 44px;text-align:center}
+.comm5-hero:after{display:none}
+.comm5-top{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:auto}
+.comm5-brand{display:flex;align-items:center;gap:10px;text-align:right}
+.comm5-brand img{width:54px;height:54px;border-radius:50%;background:#fff;padding:4px;object-fit:contain}
+.comm5-brand b{font-size:24px;display:block;line-height:1.1}
+.comm5-brand small{opacity:.9;font-size:12px}
+.comm5-icbtn{width:48px;height:48px;border-radius:50%;border:1.5px solid #ffffff88;background:#ffffff14;color:#fff;font-size:21px;cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.comm5-icbtn .dot{position:absolute;top:-4px;inset-inline-end:-4px;background:#f97316;color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.comm5-hero h1{font-size:clamp(34px,7vw,52px);margin:14px 0 4px}
+.comm5-hero h1 u{text-decoration:none;border-bottom:5px solid #fbbf24;border-radius:4px;padding-bottom:2px}
+.comm5-hero .sub{font-size:17px;opacity:.95}
+.comm5-hero .members{margin-top:8px;font-weight:800}
+.comm5-searchbar{max-width:640px;margin:16px auto 0;display:none}
+.comm5-searchbar.open{display:block}
+.comm5-searchbar input{border-radius:999px;border:0;padding:14px 20px}
+.comm5-subjects{display:flex;gap:14px;overflow-x:auto;padding:6px 4px 10px;justify-content:flex-start;scrollbar-width:none}
+.comm5-subjects::-webkit-scrollbar{display:none}
+.comm5-subjbtn{background:none;border:0;cursor:pointer;font:inherit;text-align:center;flex:none;width:82px;color:#292524;font-weight:800;font-size:14px}
+.comm5-subjbtn .circ{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 6px;border:3px solid transparent;box-shadow:0 6px 16px #065f4618}
+.comm5-subjbtn.on .circ{border-color:#059669;outline:3px solid #a7f3d0}
+.comm5-composer{border:0;border-radius:26px;padding:16px}
+.comm5-crow{display:flex;gap:12px;align-items:center}
+.comm5-crow .comm5-ava{width:56px;height:56px}
+.comm5-crow input{flex:1;border-radius:999px;background:#faf6ee;border:1.5px solid #e7e0cf;padding:15px 20px;margin:0}
+.comm5-crow .imgbtn{background:none;border:0;font-size:30px;cursor:pointer;color:#059669}
+.comm5-cactions{display:flex;align-items:center;gap:6px;border-top:1px solid #f0ead9;margin-top:14px;padding-top:12px;flex-wrap:wrap}
+.comm5-cactions button{background:none;border:0;font:inherit;font-weight:900;cursor:pointer;padding:9px 14px;border-radius:999px;color:#292524}
+.comm5-cactions button:hover{background:#ecfdf5}
+.comm5-cactions .pub{background:#059669;color:#fff;padding:11px 34px;margin-inline-start:auto}
+.comm5-cactions .pub:disabled{opacity:.55}
+.comm5-card{border-radius:26px}
+.comm5-follow{border:2px solid #059669!important;color:#047857!important;background:#fff!important;border-radius:999px;padding:8px 20px;font-weight:900}
+.comm5-follow.on{background:#059669!important;color:#fff!important}
+.comm5-dots{background:none;border:0;font-size:22px;cursor:pointer;color:#44403c;padding:6px}
+.comm5-verified{color:#0284c7;font-size:17px}
+.comm5-pinned{background:#ecfdf5;color:#047857;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:900}
+.comm5-actbar{display:flex;align-items:center;gap:18px;border-top:1px solid #f0ead9;padding-top:12px;flex-wrap:wrap}
+.comm5-actbar button{background:none;border:0;font:inherit;font-weight:800;cursor:pointer;color:#44403c;font-size:16px;padding:6px 4px}
+.comm5-actbar .heart{font-size:24px}
+.comm5-actbar .sp{flex:1}
+.comm5-poll button{display:block;width:100%;text-align:right;background:#faf6ee;border:2px solid #d1fae5;border-radius:16px;padding:12px 16px;margin:8px 0;font:inherit;font-weight:800;cursor:pointer;position:relative;overflow:hidden}
+.comm5-poll button i{position:absolute;inset:0;background:#a7f3d066;z-index:0}
+.comm5-poll button span{position:relative;z-index:1}
+.comm5-video{width:100%;aspect-ratio:16/9;border:0;border-radius:18px;margin:8px 0}
+.comm5-bottom{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid #e7e0cf;display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:60;box-shadow:0 -6px 24px #065f4614}
+.comm5-bottom a{text-decoration:none;color:#57534e;font-weight:800;font-size:13px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px}
+.comm5-bottom a .bi{font-size:23px}
+.comm5-bottom a.on{color:#059669}
+.comm5-bottom .ask{background:#059669;color:#fff!important;width:64px;height:64px;border-radius:50%;margin-top:-30px;justify-content:center;box-shadow:0 10px 24px #05966955;font-size:14px}
+.comm5-bottom .ask .bi{font-size:26px;line-height:1}
+@media(max-width:640px){.comm5-wrap{padding:14px 12px 0}.comm5-subjbtn{width:74px}.comm5-subjbtn .circ{width:64px;height:64px;font-size:26px}}
+
 `;
 
 export async function renderCommunity(ctx = {}) {
@@ -97,7 +152,7 @@ export async function renderCommunity(ctx = {}) {
   let people = [], followers = [], followingList = [], followCounts = {}, photoData = '';
   let commentsCache = {};    // postKey -> [comments]
   let openComments = new Set();
-  let subject = 'الكل', tab = 'all', search = '', sort = 'new', ctype = 'post';
+  let subject = 'الكل', tab = 'all', search = '', sort = 'new', ctype = 'post', category = 'all', pollMode = false, videoMode = false;
   let feedNote = '', loadError = '';
 
   const key = p => p._col + ':' + p.id;
@@ -116,7 +171,7 @@ export async function renderCommunity(ctx = {}) {
       reports: Array.isArray(x.reports) ? x.reports : [],
       acceptedCommentId: x.acceptedCommentId || '', createdAt: x.createdAt || null,
       imageData: x.imageData || '', imageStatus: x.imageStatus || (x.imageData ? (x.status==='approved'?'approved':'pending') : ''),
-      commentsCount: x.commentsCount || 0 };
+      commentsCount: x.commentsCount || 0, pollOptions: Array.isArray(x.pollOptions)?x.pollOptions:[], pollVotes:(x.pollVotes&&typeof x.pollVotes==='object')?x.pollVotes:{}, videoUrl:x.videoUrl||'', pinned:!!x.pinned, category:x.category||'', grade:x.grade||'' };
   };
   const safePhoto = u => /^https:\/\//i.test(u || '') ? esc(u) : '';
   const avatar = (name, photo) => safePhoto(photo)
@@ -136,19 +191,28 @@ export async function renderCommunity(ctx = {}) {
   }
 
   // ---------- الهيكل ----------
-  app.innerHTML = (typeof header === 'function' ? header() : '') + `
+  app.innerHTML = `
   <style>${CSS}</style>
   <div class="comm5" id="comm5">
     <div class="comm5-hero"><div class="in">
-      <h1>👥 مجتمع يلا نتعلم</h1>
-      <p>اسأل، شارك، وساعد زملاءك — مجتمع آمن بإشراف إدارة الأكاديمية</p>
-      <div class="comm5-chips" id="c5chips"></div>
+      <div class="comm5-top">
+        <div class="comm5-brand"><img src="assets/logo.png" alt="يلا نتعلم"><div><small>نتعلم .. نتقدم .. نتميز</small><b>يلا نتعلم</b></div></div>
+        <div style="display:flex;gap:10px">
+          <a class="comm5-icbtn" href="#/notifications" title="الإشعارات" aria-label="الإشعارات">🔔<span class="dot" id="c5bell" hidden></span></a>
+          <button class="comm5-icbtn" data-act="searchtoggle" title="بحث" aria-label="بحث">🔍</button>
+        </div>
+      </div>
+      <h1><u>مجتمع يلا نتعلم</u></h1>
+      <p class="sub">مساحة للتعلم .. للنقاش .. ولدعم بعضنا البعض</p>
+      <p class="members" id="c5members">👥 مجتمع آمن بإشراف إدارة الأكاديمية</p>
+      <div class="comm5-searchbar" id="c5searchbar"><input id="c5search" type="search" placeholder="🔎 ابحث في المنشورات والأسئلة والأعضاء..."></div>
     </div></div>
     <main class="comm5-wrap">
+      <div class="comm5-subjects" id="c5chips"></div>
       <div id="c5composer"></div>
-      <div class="comm5-tabs" id="c5tabs"></div>
+      <div class="comm5-tabs" id="c5cats"></div>
+      <div class="comm5-tabs" id="c5tabs" style="margin-top:0"></div>
       <div class="comm5-tools">
-        <input id="c5search" type="search" placeholder="🔎 ابحث في المنشورات والأسئلة...">
         <select id="c5sort" aria-label="الترتيب">
           <option value="new">الأحدث أولاً</option>
           <option value="top">الأكثر تفاعلاً</option>
@@ -159,19 +223,35 @@ export async function renderCommunity(ctx = {}) {
         <div class="comm5-card comm5-empty"><span class="big">⏳</span>جارٍ تحميل منشورات المجتمع...</div>
       </div>
     </main>
-  </div>` + (typeof footer === 'function' ? footer() : '');
+    <nav class="comm5-bottom">
+      <a href="#/"><span class="bi">🏠</span>الرئيسية</a>
+      <a href="#/community" class="on"><span class="bi">👥</span>مجتمع</a>
+      <a href="#/community" class="ask" data-act="ask"><span class="bi">؟＋</span>اسأل</a>
+      <a href="#/free-lessons"><span class="bi">▶️</span>دروسي</a>
+      <a href="#/dashboard"><span class="bi">👤</span>حسابي</a>
+    </nav>
+  </div>`;
 
   const root = app.querySelector('#comm5');
   const $ = s => root.querySelector(s);
 
   // ---------- أجزاء الواجهة ----------
+  const SUBJ_CIRCLES = [
+    ['الكل', '⊞', '#059669', '#fff'], ['الرياضيات', 'Σ', '#ede9fe', '#7c3aed'],
+    ['الفيزياء', '⚛️', '#dbeafe', '#2563eb'], ['الكيمياء', '🧪', '#d1fae5', '#059669'],
+    ['الأحياء', '🧬', '#ffedd5', '#ea580c'], ['اللغة العربية', '📖', '#fef3c7', '#d97706'],
+    ['اللغة الإنجليزية', 'Aa', '#ffe4e6', '#e11d48']];
   function renderChips() {
-    const extra = [...new Set(posts.map(p => p.subject))].filter(s => s && !SUBJECTS.includes(s));
-    $('#c5chips').innerHTML = ['الكل', ...SUBJECTS, ...extra].map(s =>
-      `<button class="comm5-chip ${subject === s ? 'on' : ''}" data-act="chip" data-v="${esc(s)}">${esc(s)}</button>`).join('');
+    $('#c5chips').innerHTML = SUBJ_CIRCLES.map(([v, ic, bg, fg]) =>
+      `<button class="comm5-subjbtn ${subject === v ? 'on' : ''}" data-act="chip" data-v="${esc(v)}">
+        <span class="circ" style="background:${bg};color:${fg}">${ic}</span>${esc(v)}</button>`).join('');
+    const cats = [['all', '✦ الكل'], ['questions', '❓ أسئلة'], ['posts', '📄 منشورات'],
+      ['files', '📎 ملفات'], ['challenges', '🏆 تحديات'], ['announcements', '📣 إعلانات']];
+    $('#c5cats').innerHTML = cats.map(([v, l]) =>
+      `<button class="comm5-tab ${category === v ? 'on' : ''}" data-act="cat" data-v="${v}">${l}</button>`).join('');
   }
   function renderTabs() {
-    const tabs = [['all', '🌿 الكل'], ['questions', '❓ الأسئلة']];
+    const tabs = [['all', '🌿 كل المنشورات']];
     tabs.push(['people', '👥 الناس والمتابعة']);
     if (user) tabs.push(['mine', '📝 محتواي'], ['saved', '🔖 المحفوظة']);
     if (isAdmin) tabs.push(['pending', `🛡️ بانتظار المراجعة${pending.length ? `<span class="n">${pending.length}</span>` : ''}`]);
@@ -182,35 +262,57 @@ export async function renderCommunity(ctx = {}) {
     if (!user) {
       $('#c5composer').innerHTML = `<div class="comm5-card comm5-empty">
         <span class="big">🔐</span><b>شارك بسؤالك أو منشورك بعد تسجيل الدخول</b>
-        <p>تقدر تتصفح المجتمع دلوقتي، والتفاعل والنشر للأعضاء المسجلين.</p>
+        <p>تقدر تتصفح المجتمع دلوقتي، والتفاعل والنشر والمتابعة للأعضاء المسجلين.</p>
         <a class="comm5-btn" href="#/login">تسجيل الدخول</a> <a class="comm5-btn ghost" href="#/register">إنشاء حساب</a></div>`;
       return;
     }
     $('#c5composer').innerHTML = `<form class="comm5-card comm5-composer" id="c5form">
-      <h2>✍️ شارك المجتمع</h2>
-      <p class="comm5-note" style="margin:0">${isAdmin
-        ? 'منشورات الإدارة تظهر فوراً.'
-        : 'منشورك يُراجع من الإدارة قبل ظهوره للجميع لحماية الأطفال، وتقدر تشوفه في «محتواي». الروابط غير مسموحة لغير الإدارة.'}</p>
-      <div class="comm5-seg">
-        <button type="button" data-act="ctype" data-v="post" class="${ctype === 'post' ? 'on' : ''}">📢 منشور</button>
-        <button type="button" data-act="ctype" data-v="question" class="${ctype === 'question' ? 'on' : ''}">❓ سؤال</button>
+      <div class="comm5-crow">
+        ${avatar(myName, myPhoto)}
+        <input id="c5title" maxlength="140" placeholder="انشر منشور أو صورة ...">
+        <label class="imgbtn" title="أضف صورة" aria-label="أضف صورة">🖼️
+          <input id="c5photo" type="file" accept="image/*" hidden></label>
       </div>
-      <input id="c5title" maxlength="140" placeholder="${ctype === 'question' ? 'عنوان سؤالك باختصار...' : 'عنوان المنشور...'}">
-      <textarea id="c5body" maxlength="3000" placeholder="${ctype === 'question' ? 'اشرح سؤالك بالتفصيل عشان المعلمين وزملاءك يقدروا يساعدوك...' : 'اكتب منشورك هنا...'}"></textarea>
-      <label class="comm5-btn ghost" style="cursor:pointer">📷 أضف صورة للمنشور
-        <input id="c5photo" type="file" accept="image/*" hidden></label>
-      <span class="comm5-note">${isAdmin ? 'صورة الإدارة تظهر فوراً.' : 'الصورة تُراجع وتُعتمد من الإدارة قبل ظهورها للجميع.'}</span>
-      <div id="c5photoprev"></div>
-      <div class="comm5-tools">
-        <select id="c5subject" aria-label="المادة" style="flex:1">
-          ${SUBJECTS.map(s => `<option ${s === 'عام' ? 'selected' : ''}>${s}</option>`).join('')}
+      <div id="c5expand" hidden>
+        <div class="comm5-seg">
+          <button type="button" data-act="ctype" data-v="post" class="${ctype === 'post' ? 'on' : ''}">📢 منشور</button>
+          <button type="button" data-act="ctype" data-v="question" class="${ctype === 'question' ? 'on' : ''}">❓ سؤال</button>
+          <button type="button" data-act="ctype" data-v="challenge" class="${ctype === 'challenge' ? 'on' : ''}">🏆 تحدي</button>
+        </div>
+        <textarea id="c5body" maxlength="3000" placeholder="${ctype === 'question' ? 'اشرح سؤالك بالتفصيل عشان المعلمين وزملاءك يقدروا يساعدوك...' : 'اكتب منشورك هنا...'}"></textarea>
+        <div id="c5pollbox" ${pollMode ? '' : 'hidden'}>
+          <b>📊 خيارات الاستطلاع</b>
+          <input id="c5poll1" maxlength="80" placeholder="الخيار الأول">
+          <input id="c5poll2" maxlength="80" placeholder="الخيار الثاني">
+          <input id="c5poll3" maxlength="80" placeholder="الخيار الثالث (اختياري)">
+          <input id="c5poll4" maxlength="80" placeholder="الخيار الرابع (اختياري)">
+        </div>
+        <div id="c5videobox" ${videoMode ? '' : 'hidden'}>
+          <b>🎥 رابط الفيديو</b>
+          <input id="c5video" type="url" placeholder="رابط يوتيوب أو فيديو تعليمي...">
+          <p class="comm5-note" style="margin:0">${isAdmin ? 'فيديو الإدارة يظهر فوراً.' : 'رابط الفيديو يُراجع من الإدارة قبل ظهوره للجميع.'}</p>
+        </div>
+        <div id="c5photoprev"></div>
+        <select id="c5subject" aria-label="المادة">
+          ${SUBJECTS.map(x => `<option ${x === 'عام' ? 'selected' : ''}>${x}</option>`).join('')}
         </select>
-        <button class="comm5-btn" id="c5publish" type="submit">${ctype === 'question' ? 'انشر السؤال' : 'انشر المنشور'}</button>
+        <p class="comm5-note" style="margin:0">${isAdmin
+          ? 'منشورات الإدارة وصورها وفيديوهاتها تظهر فوراً.'
+          : 'منشورك وصورتك وفيديوك تُراجع من الإدارة قبل ظهورها للجميع لحماية الأطفال، وتقدر تشوفها في «محتواي». الروابط في النص غير مسموحة لغير الإدارة.'}</p>
+        <p id="c5msg" style="margin:6px 0 0"></p>
       </div>
-      <p id="c5msg" style="margin:6px 0 0"></p>
+      <div class="comm5-cactions">
+        <button type="button" data-act="addphoto">🖼️ <span style="color:#059669">صورة</span></button>
+        <button type="button" data-act="addpoll">📊 <span style="color:#7c3aed">استطلاع</span></button>
+        <button type="button" data-act="addvideo">🎥 <span style="color:#dc2626">فيديو</span></button>
+        <button class="pub" id="c5publish" type="submit">نشر</button>
+      </div>
     </form>`;
     $('#c5form').addEventListener('submit', publish);
     $('#c5photo').addEventListener('change', pickPhoto);
+    const expand = () => { $('#c5expand').hidden = false; };
+    $('#c5title').addEventListener('focus', expand);
+    if (pollMode || videoMode || photoData) expand();
   }
 
   function statusBadge(p) {
@@ -226,6 +328,19 @@ export async function renderCommunity(ctx = {}) {
     return top ? `<span class="comm5-meta">${top}</span>` : '';
   }
 
+  function videoHtml(p) {
+    const m = String(p.videoUrl).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+    if (m) return `<iframe class="comm5-video" src="https://www.youtube-nocookie.com/embed/${esc(m[1])}" allowfullscreen loading="lazy" title="فيديو المنشور"></iframe>`;
+    return `<p><a class="comm5-btn ghost" href="${esc(p.videoUrl)}" target="_blank" rel="noopener">🎥 شاهد الفيديو</a></p>`;
+  }
+  function pollHtml(p) {
+    const votes = Object.values(p.pollVotes || {});
+    const total = votes.length, mineVote = user ? p.pollVotes?.[user.uid] : undefined;
+    return `<div class="comm5-poll"><b>📊 استطلاع</b>${p.pollOptions.map((o, i) => {
+      const n = votes.filter(v => v === i).length, pct = total ? Math.round(n / total * 100) : 0;
+      return `<button data-act="vote" data-k="${esc(key(p))}" data-v="${i}"><i style="width:${pct}%"></i><span>${mineVote === i ? '✅ ' : ''}${esc(o)} — ${pct}% (${n})</span></button>`;
+    }).join('')}<span class="comm5-meta">${total} صوت</span></div>`;
+  }
   function postCard(p) {
     const k = key(p), uid = user?.uid;
     const liked = uid && p.likes.includes(uid);
@@ -239,7 +354,9 @@ export async function renderCommunity(ctx = {}) {
       <div class="comm5-head">
         ${avatar(p.authorName, p.authorPhoto)}
         <div style="flex:1;min-width:0">
-          <span class="comm5-name">${esc(p.authorName)}</span>
+          <span class="comm5-name">${esc(p.authorName)}</span>${(p.authorRole === 'teacher' || p.authorRole === 'admin') ? ' <span class="comm5-verified" title="حساب موثّق">✔️</span>' : ''}
+          ${p.pinned ? '<span class="comm5-pinned">📌 مثبت</span>' : ''}
+          ${p.authorRole === 'admin' ? '<span class="comm5-pinned">🛡️ إدارة الأكاديمية</span>' : ''}
           ${p.authorRole ? `<span class="comm5-meta">• ${esc(ROLE_AR[p.authorRole] || p.authorRole)}</span>` : ''}
           <span class="comm5-badge ${p.type === 'question' ? 'q' : 'post'}">${p.type === 'question' ? '❓ سؤال' : '📢 منشور'}</span>
           ${p._col === 'announcements' ? '<span class="comm5-badge ann">إعلان الأكاديمية</span>' : ''}
@@ -247,11 +364,14 @@ export async function renderCommunity(ctx = {}) {
           ${statusBadge(p)}
           <div class="comm5-meta">${when(p.createdAt)}${p.subject ? ` • <span class="comm5-subj">${esc(p.subject)}</span>` : ''}</div>
         </div>
-        ${uid && p.authorId && !isMine ? `<button class="comm5-act ${isFollowing ? 'on' : ''}" data-act="follow" data-k="${esc(k)}">${isFollowing ? '✓ بتتابعه' : '＋ متابعة'}</button>` : ''}
+        ${uid && p.authorId && !isMine ? `<button class="comm5-follow ${isFollowing ? 'on' : ''}" data-act="follow" data-k="${esc(k)}">${isFollowing ? '✓ بتتابعه' : '＋ متابعة'}</button>` : ''}
+        <button class="comm5-dots" data-act="share" data-k="${esc(k)}" title="مشاركة المنشور" aria-label="مشاركة">•••</button>
       </div>
       ${p.title ? `<div class="comm5-title">${esc(p.title)}</div>` : ''}
       <p class="comm5-body">${esc(p.body)}</p>
       ${p.imageData && (p.imageStatus === 'approved' || isAdmin || isMine) ? `<img class="comm5-photo" src="${esc(p.imageData)}" alt="صورة المنشور">${p.imageStatus !== 'approved' ? '<span class="comm5-badge pend">📷 الصورة بانتظار اعتماد الإدارة</span>' : ''}` : ''}
+      ${p.videoUrl && (p.status === 'approved' || isAdmin || isMine) ? videoHtml(p) : ''}
+      ${p.pollOptions?.length ? pollHtml(p) : ''}
       <div class="comm5-actions">
         <button class="comm5-act ${liked ? 'on' : ''}" data-act="like" data-k="${esc(k)}">${myReaction || '❤️'} إعجاب${p.likes.length ? ` (${p.likes.length})` : ''}</button>
         <span class="comm5-reacts" id="reacts-${esc(p.id)}">
@@ -317,13 +437,20 @@ export async function renderCommunity(ctx = {}) {
     } else if (tab === 'questions') list = posts.filter(p => p.type === 'question');
     else list = posts;
     if (subject !== 'الكل') list = list.filter(p => p.subject === subject);
+    if (tab === 'all') {
+      if (category === 'questions') list = list.filter(p => p.type === 'question');
+      else if (category === 'posts') list = list.filter(p => p.type !== 'question');
+      else if (category === 'files') list = list.filter(p => p.imageData || p.videoUrl);
+      else if (category === 'challenges') list = list.filter(p => p.category === 'challenge' || /تحدي|مسابقة/.test(p.title + p.body));
+      else if (category === 'announcements') list = list.filter(p => p._col === 'announcements' || p.authorRole === 'admin');
+    }
     if (search.trim()) {
       const q = search.trim();
       list = list.filter(p => (p.title + ' ' + p.body + ' ' + p.authorName).includes(q));
     }
-    return [...list].sort((a, b) => sort === 'top'
+    return [...list].sort((a, b) => (b.pinned - a.pinned) || (sort === 'top'
       ? (b.likes.length + Object.keys(b.reactions).length) - (a.likes.length + Object.keys(a.reactions).length) || ts(b.createdAt) - ts(a.createdAt)
-      : ts(b.createdAt) - ts(a.createdAt));
+      : ts(b.createdAt) - ts(a.createdAt)));
   }
 
   function personCard(x) {
@@ -441,6 +568,18 @@ export async function renderCommunity(ctx = {}) {
       try { pending = await fetchCol('communityPosts', [where('status', '==', 'pending')]); }
       catch { pending = []; toast('⚠️ تعذّر تحميل المنشورات المعلّقة للإدارة'); }
     }
+    const mem = $('#c5members');
+    if (mem) mem.textContent = people.length
+      ? `👥 ${people.length} عضو في المجتمع • ${posts.length} منشور معتمد`
+      : '👥 مجتمع آمن بإشراف إدارة الأكاديمية';
+    if (user) {
+      try {
+        const ns = await getDocs(query(collection(db, 'notifications'),
+          where('userId', '==', user.uid), where('read', '==', false), limit(50)));
+        const bell = $('#c5bell');
+        if (bell && ns.size) { bell.hidden = false; bell.textContent = ns.size; }
+      } catch {}
+    }
     renderFeed();
   }
 
@@ -466,29 +605,33 @@ export async function renderCommunity(ctx = {}) {
   async function publish(e) {
     e.preventDefault();
     const msg = $('#c5msg'), btn = $('#c5publish');
-    const title = $('#c5title').value.trim(), body = $('#c5body').value.trim(), subj = $('#c5subject').value;
+    const title = $('#c5title').value.trim(), body = ($('#c5body')?.value || '').trim(), subj = $('#c5subject')?.value || 'عام';
+    const pollOptions = pollMode ? [1,2,3,4].map(i => $('#c5poll'+i)?.value.trim()).filter(Boolean) : [];
+    const videoUrl = videoMode ? ($('#c5video')?.value.trim() || '') : '';
     const fail = t => { msg.className = 'comm5-err'; msg.textContent = t; };
     if (title.length < 3) return fail('اكتب عنواناً واضحاً (3 حروف على الأقل).');
-    if (body.length < 2) return fail(ctype === 'question' ? 'اشرح سؤالك في متن السؤال.' : 'اكتب متن المنشور.');
+    if (body.length < 2 && !photoData && !pollOptions.length && !videoUrl) return fail(ctype === 'question' ? 'اشرح سؤالك في متن السؤال.' : 'اكتب متن المنشور أو أضف صورة أو استطلاعاً أو فيديو.');
+    if (pollMode && pollOptions.length < 2) return fail('اكتب خيارين على الأقل للاستطلاع.');
+    if (videoMode && !/^https:\/\//i.test(videoUrl)) return fail('حط رابط فيديو صحيح يبدأ بـ https://');
     if (!isAdmin && (hasLink(title) || hasLink(body)))
       return fail('🚫 الروابط غير مسموحة في منشورات الأعضاء لحماية الطلاب. احذف الرابط وحاول تاني، أو تواصل مع الإدارة لو الرابط تعليمي مهم.');
     btn.disabled = true; btn.textContent = 'جارٍ النشر...';
     try {
       const ref = await addDoc(collection(db, 'communityPosts'), {
-        title, body, subject: subj, type: ctype,
+        title, body, subject: subj, type: ctype === 'challenge' ? 'post' : ctype, category: ctype === 'challenge' ? 'challenge' : '', pollOptions, pollVotes: {}, videoUrl, pinned: false,
         authorId: user.uid, authorName: myName, authorRole: profile?.role || '',
         authorPhoto: myPhoto || '', status: isAdmin ? 'approved' : 'pending',
         imageData: photoData || '', imageStatus: photoData ? (isAdmin ? 'approved' : 'pending') : '',
         likes: [], reactions: {}, savedBy: [], reports: [], acceptedCommentId: '',
         commentsCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
       });
-      const local = { id: ref.id, _col: 'communityPosts', title, body, subject: subj, type: ctype,
+      const local = { id: ref.id, _col: 'communityPosts', title, body, subject: subj, type: ctype === 'challenge' ? 'post' : ctype, category: ctype === 'challenge' ? 'challenge' : '', pollOptions, pollVotes: {}, videoUrl, pinned: false,
         authorId: user.uid, authorName: myName, authorRole: profile?.role || '', authorPhoto: myPhoto || '',
         status: isAdmin ? 'approved' : 'pending', imageData: photoData || '', imageStatus: photoData ? (isAdmin ? 'approved' : 'pending') : '', likes: [], reactions: {}, savedBy: [], reports: [],
         acceptedCommentId: '', createdAt: new Date(), commentsCount: 0 };
       mine.unshift(local);
       if (isAdmin) posts.unshift(local);
-      $('#c5title').value = ''; $('#c5body').value = ''; photoData = ''; if ($('#c5photoprev')) $('#c5photoprev').innerHTML = '';
+      $('#c5title').value = ''; if ($('#c5body')) $('#c5body').value = ''; photoData = ''; pollMode = false; videoMode = false; renderComposer(); if ($('#c5photoprev')) $('#c5photoprev').innerHTML = '';
       msg.className = 'comm5-ok';
       msg.textContent = isAdmin ? '✅ تم النشر ويظهر الآن للجميع.'
         : '✅ أُرسل للمراجعة. هتشوفه دلوقتي في «محتواي» بحالة «بانتظار مراجعة الإدارة»، ويظهر للجميع بعد الاعتماد.';
@@ -498,7 +641,7 @@ export async function renderCommunity(ctx = {}) {
       fail('تعذّر النشر حالياً (' + (err?.code || 'خطأ اتصال') + '). حاول تاني بعد لحظات، ولو استمرت المشكلة بلّغ الإدارة.');
     } finally {
       btn.disabled = false;
-      btn.textContent = ctype === 'question' ? 'انشر السؤال' : 'انشر المنشور';
+      btn.textContent = 'نشر';
     }
   }
 
@@ -556,7 +699,37 @@ export async function renderCommunity(ctx = {}) {
     if (!el) return;
     const act = el.dataset.act, p = el.dataset.k ? findPost(el.dataset.k) : null;
 
-    if (act === 'chip') { subject = el.dataset.v; return renderFeed(); }
+    if (act === 'chip') { subject = el.dataset.v; tab = 'all'; return renderFeed(); }
+    if (act === 'cat') { category = el.dataset.v; tab = 'all'; return renderFeed(); }
+    if (act === 'searchtoggle') {
+      const bar = $('#c5searchbar'); bar.classList.toggle('open');
+      if (bar.classList.contains('open')) $('#c5search').focus();
+      return;
+    }
+    if (act === 'ask') {
+      e.preventDefault();
+      if (!user) return needLogin();
+      ctype = 'question'; renderComposer();
+      $('#c5expand').hidden = false;
+      $('#c5form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#c5title').focus();
+      return;
+    }
+    if (act === 'addphoto') { if (!user) return needLogin(); $('#c5expand').hidden = false; $('#c5photo').click(); return; }
+    if (act === 'addpoll') {
+      if (!user) return needLogin();
+      const t = $('#c5title')?.value || '', b = $('#c5body')?.value || '';
+      pollMode = !pollMode; renderComposer();
+      if ($('#c5title')) { $('#c5title').value = t; $('#c5body').value = b; }
+      return;
+    }
+    if (act === 'addvideo') {
+      if (!user) return needLogin();
+      const t = $('#c5title')?.value || '', b = $('#c5body')?.value || '';
+      videoMode = !videoMode; renderComposer();
+      if ($('#c5title')) { $('#c5title').value = t; $('#c5body').value = b; }
+      return;
+    }
     if (act === 'tab') { tab = el.dataset.v; return renderFeed(); }
     if (act === 'ctype') {
       const t = $('#c5title')?.value || '', b = $('#c5body')?.value || '', s = $('#c5subject')?.value;
@@ -597,6 +770,18 @@ export async function renderCommunity(ctx = {}) {
     }
     if (!p) return;
 
+    if (act === 'vote') {
+      if (!user) return needLogin();
+      const i = Number(el.dataset.v), prev = p.pollVotes?.[user.uid];
+      p.pollVotes = { ...(p.pollVotes || {}) };
+      if (prev === i) delete p.pollVotes[user.uid]; else p.pollVotes[user.uid] = i;
+      renderFeed();
+      try {
+        await updateDoc(doc(db, p._col, p.id),
+          { ['pollVotes.' + user.uid]: prev === i ? deleteField() : i });
+      } catch (err) { toast('تعذّر حفظ صوتك (' + (err?.code || 'خطأ اتصال') + ')'); loadAll(); }
+      return;
+    }
     if (act === 'share') {
       const link = location.origin + location.pathname + '#/community?post=' + p.id;
       try { await navigator.clipboard.writeText(link); toast('🔗 اتنسخ رابط المنشور — شاركه مع زملاءك'); }
