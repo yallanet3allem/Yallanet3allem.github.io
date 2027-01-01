@@ -1,4 +1,4 @@
-// نسخة الموقع 20270101-dev1
+// نسخة الموقع 20270101-unified1
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
@@ -283,7 +283,7 @@ export async function renderAdmin(ctx = {}) {
     .adm-check input{width:auto;margin:0}
   </style>
   <main class="wrap" id="adminRoot">
-    <h1>🛠️ لوحة إدارة أكاديمية يلا نتعلم</h1>
+    <section class="uni-adminhero"><img src="assets/adm-hero.jpg" alt="لوحة تحكم أكاديمية يلا نتعلم" loading="lazy" decoding="async"><div><h1>لوحة التحكم</h1><p>أهلاً بعودتك 👋 إليك ملخص نشاط الأكاديمية اليوم</p></div></section>
     <p class="muted">أهلاً ${esc(profile?.name || '')} — صلاحيات كاملة: المستخدمون والاعتمادات والباقات والكوبونات والمحتوى والنسخة الاحتياطية.</p>
     ${lastMessage ? `<div class="card" role="status" style="background:#ecfdf5;border-color:#a7f3d0;margin-bottom:12px"><b>${esc(lastMessage)}</b></div>` : ''}
     ${errors.length ? `<div class="card" style="background:#fef2f2;border-color:#fecaca;margin-bottom:12px">
@@ -301,10 +301,10 @@ export async function renderAdmin(ctx = {}) {
     </nav>
 
     
-    <section class="adm-sec" id="adm-identity"><div class="card" style="text-align:center;background:linear-gradient(135deg,#fff8ec,#f7ead2);border:2px solid #d9b36c">
+    <section class="adm-sec" id="adm-identity"><div class="card" style="text-align:center;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #fdba74">
       <div style="position:relative;width:130px;margin:0 auto">
-        <img id="adm-photo" src="${esc(safeUrl(profile?.photoURL || profile?.avatarUrl || siteSettings.adminPhotoUrl) || 'assets/logo.png')}" style="width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #b8860b;background:#fff" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async">
-        <label for="adm-photo-file" title="تغيير صورة الإدارة" style="position:absolute;bottom:2px;inset-inline-end:2px;width:40px;height:40px;border-radius:50%;background:#b8860b;color:#fff;font-size:26px;line-height:38px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)">＋</label>
+        <img id="adm-photo" src="${esc(safeUrl(profile?.photoURL || profile?.avatarUrl || siteSettings.adminPhotoUrl) || 'assets/logo.png')}" style="width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #ea580c;background:#fff" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async">
+        <label for="adm-photo-file" title="تغيير صورة الإدارة" style="position:absolute;bottom:2px;inset-inline-end:2px;width:40px;height:40px;border-radius:50%;background:#ea580c;color:#fff;font-size:26px;line-height:38px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)">＋</label>
         <input id="adm-photo-file" type="file" accept="image/*" style="display:none">
       </div>
       <h1 style="margin:10px 0 2px">أكاديمية يلا نتعلم</h1>
