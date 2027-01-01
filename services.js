@@ -11,6 +11,7 @@ const SUBJECTS = ['الرياضيات', 'اللغة العربية', 'اللغة
 const COUNTRIES = ['السعودية', 'قطر', 'الإمارات', 'الكويت', 'عُمان', 'البحرين', 'مصر', 'أخرى'];
 
 const STYLE = `<style>
+.tabs{flex-wrap:wrap!important;overflow:visible!important}.tab{flex:1 1 42%;padding:10px 8px!important;font-size:15px;text-align:center}@media(min-width:641px){.tab{flex:1 1 auto}}
 .svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 .svc-sec{margin:26px 0}.svc-sec>h2{margin:0 0 6px}.svc-card h3{margin:4px 0}
 .svc-ic{font-size:36px}.svc-msg{margin:10px 0;font-weight:700}.svc-err{color:#b91c1c}.svc-ok{color:#15803d}
@@ -30,7 +31,8 @@ body.kids-mode .card{border-radius:32px}body.kids-mode input,body.kids-mode sele
 
 /* ---------- أدوات عامة ---------- */
 const escOf = ctx => (typeof ctx.esc === 'function' ? ctx.esc : s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-const roleOf = ctx => ctx.profile?.role || '';
+const ROLE_ALIASES = { 'معلم':'teacher','مدرس':'teacher','teacher':'teacher','طالب':'student','student':'student','ولي أمر':'parent','parent':'parent','وكيل تعليمي':'agent','agent':'agent','إدارة':'admin','admin':'admin' };
+const roleOf = ctx => ROLE_ALIASES[String(ctx.profile?.role || ctx.profile?.accountType || ctx.profile?.type || '').trim()] || '';
 const uidOf = ctx => ctx.user?.uid || '';
 const $ = (ctx, sel) => ctx.app.querySelector(sel);
 const $$ = (ctx, sel) => [...ctx.app.querySelectorAll(sel)];
@@ -566,12 +568,16 @@ function dbErrText(err){
 }
 export async function renderSchedule(ctx) {
   if (!guard(ctx, ['student','teacher','parent'], 'الجداول والمجموعات')) return;
-  const esc = escOf(ctx), role = roleOf(ctx), uid = uidOf(ctx);
-  const canManage = role === 'teacher' || role === 'admin';
+  const esc = escOf(ctx), uid = uidOf(ctx);
+  let role = roleOf(ctx), canManage = role === 'teacher' || role === 'admin';
   let tab = 'groups', weekOffset = 0, editing = null; // editing = {col, id}
-  const [groupsR, lessonsR] = await Promise.all([fetchCol(ctx, 'groups', { max: 200 }), fetchCol(ctx, 'lessons', { max: 200 })]);
-  let groups = groupsR.items, lessons = lessonsR.items;
-  const loadErr = groupsR.error || lessonsR.error;
+  let groups = [], lessons = [], loadErr = '';
+  try {
+    const d = await workerCall(ctx, '/schedule/list', {});
+    groups = d.groups || []; lessons = d.lessons || [];
+    if (d.role) { role = d.role; if (ctx.profile) ctx.profile = { ...ctx.profile, role: d.role, status: d.status || ctx.profile.status }; }
+    canManage = d.canManage !== undefined ? !!d.canManage : canManage;
+  } catch (e) { loadErr = e; }
   const own = item => role === 'admin' || item.teacherId === uid || item.ownerId === uid;
 
   page(ctx, 'الجداول والمجموعات 📅', canManage
