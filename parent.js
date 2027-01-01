@@ -1,64 +1,64 @@
 // صفحة ولي الأمر — تصميم 1 البيج الرملي الذهبي بحذافيره، صلاحيات ولي الأمر فقط
 import{collection,query,where,limit,getDocs}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270101-dev1';
+import{qrSvg}from'./qr.js?v=20270101-unified1';
 
 const CSS=`
-.pdash{max-width:760px;margin:0 auto;padding:14px 14px 110px;background:linear-gradient(#fffaf0,#fdf3df);min-height:100vh}
+.pdash{max-width:760px;margin:0 auto;padding:14px 14px 110px;background:linear-gradient(#fff7ed,#ffedd5);min-height:100vh}
 .phead{display:flex;align-items:center;gap:10px}
-.phead .plogo{display:flex;align-items:center;gap:8px;color:#4a2c0a}
+.phead .plogo{display:flex;align-items:center;gap:8px;color:#7c2d12}
 .phead .plogo img{width:46px;height:46px;object-fit:contain}
 .phead .plogo b{font-size:20px;display:block;line-height:1.1}
-.phead .plogo small{letter-spacing:2px;color:#a97c2f;font-size:9px}
-.picon{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid #f0dfba;display:grid;place-items:center;font-size:20px;position:relative;color:#7a5210}
+.phead .plogo small{letter-spacing:2px;color:#f97316;font-size:9px}
+.picon{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid #f0dfba;display:grid;place-items:center;font-size:20px;position:relative;color:#9a3412}
 .picon .dot{position:absolute;top:8px;inset-inline-end:10px;width:10px;height:10px;border-radius:50%;background:#f97316;border:2px solid #fff}
 .pgreet{display:flex;align-items:center;gap:16px;margin:18px 2px 14px}
 .pphoto{position:relative;flex:0 0 104px}
-.pphoto img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid #d9a93f;box-shadow:0 0 0 4px #fff}
-.pphoto .plus{position:absolute;bottom:2px;inset-inline-start:2px;width:34px;height:34px;border-radius:50%;background:linear-gradient(#e7b94f,#b97e14);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px #0003;border:2px solid #fff}
-.pphoto .verified{position:absolute;bottom:2px;inset-inline-end:2px;width:30px;height:30px;border-radius:50%;background:#d9a93f;color:#fff;display:grid;place-items:center;border:2px solid #fff;font-size:15px}
-.pgreet h1{margin:0;color:#4a2c0a;font-size:34px}
-.pgreet p{margin:4px 0 8px;color:#8a6a35}
-.pgold{display:inline-block;background:#fdf0d3;color:#8a5a12;border:1px solid #ecd9ae;border-radius:999px;padding:5px 16px;font-weight:800}
-.pbanner{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(270deg,#4a2c0a 45%,#8a5a12);color:#fff;display:flex;min-height:170px;margin:8px 0 16px;box-shadow:0 14px 34px #8a5a1233}
+.pphoto img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid #f97316;box-shadow:0 0 0 4px #fff}
+.pphoto .plus{position:absolute;bottom:2px;inset-inline-start:2px;width:34px;height:34px;border-radius:50%;background:linear-gradient(#fb923c,#ea580c);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px #0003;border:2px solid #fff}
+.pphoto .verified{position:absolute;bottom:2px;inset-inline-end:2px;width:30px;height:30px;border-radius:50%;background:#f97316;color:#fff;display:grid;place-items:center;border:2px solid #fff;font-size:15px}
+.pgreet h1{margin:0;color:#7c2d12;font-size:34px}
+.pgreet p{margin:4px 0 8px;color:#9a3412}
+.pgold{display:inline-block;background:#ffedd5;color:#ea580c;border:1px solid #fed7aa;border-radius:999px;padding:5px 16px;font-weight:800}
+.pbanner{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(270deg,#7c2d12 45%,#ea580c);color:#fff;display:flex;min-height:170px;margin:8px 0 16px;box-shadow:0 14px 34px #ea580c33}
 .pbanner img{width:42%;object-fit:cover;mask-image:linear-gradient(to left,transparent,#000 35%);-webkit-mask-image:linear-gradient(to left,transparent,#000 35%)}
 .pbanner .pt{padding:22px 22px 22px 6px;flex:1}
 .pbanner h2{margin:0 0 6px;font-size:30px}
-.pbanner p{margin:0 0 14px;color:#f3e2c2;line-height:1.7}
-.pbtn{display:inline-block;background:#fff;color:#7a5210;border-radius:999px;padding:10px 22px;font-weight:900;border:0;cursor:pointer}
-.pbtn.gold{background:linear-gradient(#e7b94f,#c9971c);color:#fff}
-.pnav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #f3e2c2;border-radius:24px;padding:16px 6px;margin-bottom:14px;text-align:center}
-.pnav a{color:#4a2c0a;padding:0 4px}
-.pnav a+a{border-inline-start:1px solid #f3e2c2}
-.pnav .ic{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#fdf0d3}
-.pnav b{display:block;font-size:16px}.pnav small{color:#a08a5f}
-.pcard{background:#fff;border:1px solid #f3e2c2;border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px #8a5a120d}
+.pbanner p{margin:0 0 14px;color:#fed7aa;line-height:1.7}
+.pbtn{display:inline-block;background:#fff;color:#9a3412;border-radius:999px;padding:10px 22px;font-weight:900;border:0;cursor:pointer}
+.pbtn.gold{background:linear-gradient(#fb923c,#ea580c);color:#fff}
+.pnav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #fed7aa;border-radius:24px;padding:16px 6px;margin-bottom:14px;text-align:center}
+.pnav a{color:#7c2d12;padding:0 4px}
+.pnav a+a{border-inline-start:1px solid #fed7aa}
+.pnav .ic{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#ffedd5}
+.pnav b{display:block;font-size:16px}.pnav small{color:#c2410c}
+.pcard{background:#fff;border:1px solid #fed7aa;border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px #ea580c0d}
 .pcomplete{display:flex;align-items:center;gap:16px}
-.pring{--p:0;width:92px;height:92px;border-radius:50%;flex:0 0 92px;display:grid;place-items:center;background:conic-gradient(#d9a93f calc(var(--p)*1%),#f3e2c2 0);position:relative}
+.pring{--p:0;width:92px;height:92px;border-radius:50%;flex:0 0 92px;display:grid;place-items:center;background:conic-gradient(#f97316 calc(var(--p)*1%),#fed7aa 0);position:relative}
 .pring:before{content:'';position:absolute;inset:9px;background:#fff;border-radius:50%}
-.pring div{position:relative;text-align:center;color:#7a5210}.pring b{font-size:22px;display:block}.pring small{color:#a08a5f}
-.pbar{height:9px;background:#f7ead0;border-radius:99px;overflow:hidden;margin-top:12px}
-.pbar i{display:block;height:100%;background:linear-gradient(90deg,#e7b94f,#c9971c);border-radius:99px}
-.psec{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px;color:#4a2c0a}
-.psec h3{margin:0;font-size:24px}.psec span{color:#a97c2f;font-weight:700}
+.pring div{position:relative;text-align:center;color:#9a3412}.pring b{font-size:22px;display:block}.pring small{color:#c2410c}
+.pbar{height:9px;background:#ffedd5;border-radius:99px;overflow:hidden;margin-top:12px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#fb923c,#ea580c);border-radius:99px}
+.psec{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px;color:#7c2d12}
+.psec h3{margin:0;font-size:24px}.psec span{color:#f97316;font-weight:700}
 .pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pstat{background:#fff;border:1px solid #f3e2c2;border-radius:20px;padding:16px 10px;text-align:center;color:#4a2c0a}
-.pstat .ic{width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#fdf0d3;display:grid;place-items:center;font-size:24px}
-.pstat b{font-size:30px;display:block}.pstat p{margin:2px 0;color:#8a6a35}.pstat small{color:#16a34a;font-weight:800}
-.pchart{display:flex;align-items:flex-end;gap:14px;height:170px;padding:10px 6px 0;border-bottom:2px solid #f3e2c2}
-.pcol{flex:1;text-align:center;color:#7a5210}
-.pcol .bar{margin:6px auto 0;width:72%;max-width:64px;border-radius:10px 10px 0 0;background:linear-gradient(#e7b94f,#b97e14);min-height:8px}
-.pcol small{display:block;margin-top:8px;color:#8a6a35;font-weight:700}
+.pstat{background:#fff;border:1px solid #fed7aa;border-radius:20px;padding:16px 10px;text-align:center;color:#7c2d12}
+.pstat .ic{width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#ffedd5;display:grid;place-items:center;font-size:24px}
+.pstat b{font-size:30px;display:block}.pstat p{margin:2px 0;color:#9a3412}.pstat small{color:#16a34a;font-weight:800}
+.pchart{display:flex;align-items:flex-end;gap:14px;height:170px;padding:10px 6px 0;border-bottom:2px solid #fed7aa}
+.pcol{flex:1;text-align:center;color:#9a3412}
+.pcol .bar{margin:6px auto 0;width:72%;max-width:64px;border-radius:10px 10px 0 0;background:linear-gradient(#fb923c,#ea580c);min-height:8px}
+.pcol small{display:block;margin-top:8px;color:#9a3412;font-weight:700}
 .pgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pgrid2 .pcard{margin:0;text-align:center}
-.pgrid2 .ic{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:#fdf0d3;display:grid;place-items:center;font-size:27px;position:relative}
+.pgrid2 .ic{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:#ffedd5;display:grid;place-items:center;font-size:27px;position:relative}
 .pgrid2 .cnt{position:absolute;top:-4px;inset-inline-end:-4px;background:#dc2626;color:#fff;border-radius:50%;min-width:22px;height:22px;font-size:12px;display:grid;place-items:center}
-.pqr{width:92px;height:92px;border:1px solid #ecd9ae;border-radius:12px;padding:5px;background:#fff}
+.pqr{width:92px;height:92px;border:1px solid #fed7aa;border-radius:12px;padding:5px;background:#fff}
 .pchild{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #faf0da}
 .pchild img{width:52px;height:52px;border-radius:50%;object-fit:cover}
-.pinput{width:100%;padding:13px 16px;border:2px solid #ecd9ae;border-radius:16px;font:inherit;margin:8px 0;background:#fffdf7}
-.pbottom{position:fixed;bottom:0;left:0;right:0;background:#fffaf0;border-top:1px solid #ecd9ae;display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:30;text-align:center;font-size:13px;font-weight:800}
-.pbottom a{color:#7a5210;padding:6px 10px;border-radius:16px}
-.pbottom a.on{background:linear-gradient(#e7b94f,#c9971c);color:#fff}
+.pinput{width:100%;padding:13px 16px;border:2px solid #fed7aa;border-radius:16px;font:inherit;margin:8px 0;background:#fffdf7}
+.pbottom{position:fixed;bottom:0;left:0;right:0;background:#fff7ed;border-top:1px solid #fed7aa;display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:30;text-align:center;font-size:13px;font-weight:800}
+.pbottom a{color:#9a3412;padding:6px 10px;border-radius:16px}
+.pbottom a.on{background:linear-gradient(#fb923c,#ea580c);color:#fff}
 .pbottom span{display:block;font-size:21px}
 @media(max-width:560px){.pgreet h1{font-size:27px}.pbanner h2{font-size:24px}.pnav b{font-size:13px}.pnav .ic{width:46px;height:46px;font-size:21px}.pstat b{font-size:23px}}
 `;
@@ -120,7 +120,7 @@ export async function renderParent(ctx){
   <section class="pbanner">
     <div class="pt"><h2>تابع تقدم أبنائك</h2><p>اطّلع على تقاريرهم ودرجاتهم وملاحظات المعلمين لحظة بلحظة</p>
     <a class="pbtn" href="#/parent-report">عرض التقارير ‹</a></div>
-    <img src="assets/parent-banner.jpg" alt="أكاديمية يلا نتعلم للتعليم عن بعد" loading="lazy" decoding="async" width="403" height="256">
+    <img src="assets/par-hero.jpg" alt="أكاديمية يلا نتعلم للتعليم عن بعد" loading="lazy" decoding="async" width="403" height="256">
   </section>
 
   <nav class="pnav">
@@ -132,8 +132,8 @@ export async function renderParent(ctx){
 
   <section class="pcard pcomplete">
     <div class="pring" style="--p:${complete}"><div><b>${complete}%</b><small>مكتمل</small></div></div>
-    <div style="flex:1"><b style="font-size:21px;color:#4a2c0a">✓ ملفك مكتمل</b>
-      <p style="margin:4px 0;color:#8a6a35">${complete>=100?'أحسنت! جميع بياناتك وبيانات أبنائك محدثة.':'أكمل بياناتك وبيانات أبنائك لمتابعة أدق.'}</p>
+    <div style="flex:1"><b style="font-size:21px;color:#7c2d12">✓ ملفك مكتمل</b>
+      <p style="margin:4px 0;color:#9a3412">${complete>=100?'أحسنت! جميع بياناتك وبيانات أبنائك محدثة.':'أكمل بياناتك وبيانات أبنائك لمتابعة أدق.'}</p>
       <div class="pbar"><i style="width:${complete}%"></i></div></div>
     <a class="pbtn gold" href="#/profile">عرض الملف ‹</a>
   </section>
@@ -146,53 +146,53 @@ export async function renderParent(ctx){
   </div>
 
   <section class="pcard" style="margin-top:14px">
-    <div class="psec" style="margin:0 0 6px"><h3>📈 آخر تقرير</h3><a class="pbtn" style="background:#fdf0d3" href="#/parent-report">عرض الكل ‹</a></div>
-    <p style="margin:0;color:#8a6a35">أداء أبنائك حسب المواد ${avg!=null?`• <b style="color:#7a5210">المعدل العام ${esc(avg)}%</b>`:''}</p>
+    <div class="psec" style="margin:0 0 6px"><h3>📈 آخر تقرير</h3><a class="pbtn" style="background:#ffedd5" href="#/parent-report">عرض الكل ‹</a></div>
+    <p style="margin:0;color:#9a3412">أداء أبنائك حسب المواد ${avg!=null?`• <b style="color:#9a3412">المعدل العام ${esc(avg)}%</b>`:''}</p>
     ${subjects.length?`<div class="pchart">${subjects.slice(0,6).map(s=>`<div class="pcol"><b>${esc(s.score)}%</b><div class="bar" style="height:${Math.max(8,Math.min(100,Number(s.score)||0)*1.15)}px"></div><small>${esc(s.subject||s.name||'مادة')}</small></div>`).join('')}</div>`
-      :'<p style="color:#8a6a35;margin:16px 0 4px">لا تقارير مواد بعد — ستظهر هنا درجات أبنائك الحقيقية بعد ربطهم وحضور حصصهم.</p>'}
+      :'<p style="color:#9a3412;margin:16px 0 4px">لا تقارير مواد بعد — ستظهر هنا درجات أبنائك الحقيقية بعد ربطهم وحضور حصصهم.</p>'}
     <p style="margin:12px 0 0"><a class="pbtn gold" href="https://wa.me/201020423446?text=${encodeURIComponent('أطلب تقرير تقدم ابني من أكاديمية يلا نتعلم')}">إرسال التقرير واتساب</a></p>
   </section>
 
   <div class="pgrid2">
-    <section class="pcard"><div class="ic">👛</div><b style="font-size:19px;color:#4a2c0a">الدفع والمحفظة</b>
-      <p style="color:#8a6a35">${wallet!=null?'رصيدك / حصصك: '+esc(wallet):'تابع باقات أبنائك ومدفوعاتك'}${due?'<br>الاستحقاق القادم: '+esc(due):''}</p>
-      <a class="pbtn gold" href="#/wallet">ادفع الآن</a> <a class="pbtn" style="background:#fdf0d3" href="#/pricing">الباقات</a></section>
-    <section class="pcard"><div class="ic">💬${unread?`<span class="cnt">${unread}</span>`:''}</div><b style="font-size:19px;color:#4a2c0a">رسائل المعلمين</b>
-      <p style="color:#8a6a35">${unread?'لديك '+unread+' إشعارات جديدة':'راسل معلمي أبنائك واحجز اجتماعاً'}</p>
-      <button class="pbtn" style="background:#fdf0d3" onclick="document.getElementById('pmsg').hidden=false;document.getElementById('pmsgText').focus()">فتح الرسائل ‹</button></section>
+    <section class="pcard"><div class="ic">👛</div><b style="font-size:19px;color:#7c2d12">الدفع والمحفظة</b>
+      <p style="color:#9a3412">${wallet!=null?'رصيدك / حصصك: '+esc(wallet):'تابع باقات أبنائك ومدفوعاتك'}${due?'<br>الاستحقاق القادم: '+esc(due):''}</p>
+      <a class="pbtn gold" href="#/wallet">ادفع الآن</a> <a class="pbtn" style="background:#ffedd5" href="#/pricing">الباقات</a></section>
+    <section class="pcard"><div class="ic">💬${unread?`<span class="cnt">${unread}</span>`:''}</div><b style="font-size:19px;color:#7c2d12">رسائل المعلمين</b>
+      <p style="color:#9a3412">${unread?'لديك '+unread+' إشعارات جديدة':'راسل معلمي أبنائك واحجز اجتماعاً'}</p>
+      <button class="pbtn" style="background:#ffedd5" onclick="document.getElementById('pmsg').hidden=false;document.getElementById('pmsgText').focus()">فتح الرسائل ‹</button></section>
   </div>
 
   <section class="pcard" id="pmsg" hidden style="margin-top:14px">
-    <b style="color:#4a2c0a">✉️ رسالة / طلب اجتماع مع معلم ابنك</b>
+    <b style="color:#7c2d12">✉️ رسالة / طلب اجتماع مع معلم ابنك</b>
     <input class="pinput" id="pmsgTeacher" placeholder="اسم المعلم أو المادة">
     <textarea class="pinput" id="pmsgText" rows="3" placeholder="اكتب رسالتك أو موعد الاجتماع المطلوب..."></textarea>
     <button class="pbtn gold" onclick="sendParentMessage()">إرسال الطلب</button>
     <a class="pbtn" style="background:#dcfce7" href="https://wa.me/201020423446?text=${encodeURIComponent('أطلب اجتماعاً مع معلم ابني في أكاديمية يلا نتعلم')}">واتساب الأكاديمية</a>
-    <p id="pmsgOut" style="color:#8a6a35"></p>
+    <p id="pmsgOut" style="color:#9a3412"></p>
   </section>
 
   <section class="pcard" id="children" style="margin-top:14px">
-    <b style="font-size:20px;color:#4a2c0a">👨‍👩‍👧 أبنائي المرتبطون</b>
-    ${children.length?children.map(c=>`<div class="pchild"><img src="${esc(c.photoUrl||'assets/student.jpg')}" alt="طالب أكاديمية يلا نتعلم" loading="lazy" decoding="async"><div style="flex:1"><b>${esc(c.name||'ابني')}</b><div style="color:#8a6a35">${esc(c.grade||'')}${c.code?' • كود '+esc(c.code):''}</div></div><a class="pbtn" style="background:#fdf0d3" href="#/parent-report">التقرير</a></div>`).join('')
-      :'<p style="color:#8a6a35">لا أبناء مرتبطون بعد. اربط ابنك بكوده الشخصي لتظهر تقاريره وجدوله هنا.</p>'}
-    ${pendingLinks?`<p style="color:#a97c2f">⏳ ${pendingLinks} طلب ربط بانتظار تأكيد الإدارة</p>`:''}
+    <b style="font-size:20px;color:#7c2d12">👨‍👩‍👧 أبنائي المرتبطون</b>
+    ${children.length?children.map(c=>`<div class="pchild"><img src="${esc(c.photoUrl||'assets/student.jpg')}" alt="طالب أكاديمية يلا نتعلم" loading="lazy" decoding="async"><div style="flex:1"><b>${esc(c.name||'ابني')}</b><div style="color:#9a3412">${esc(c.grade||'')}${c.code?' • كود '+esc(c.code):''}</div></div><a class="pbtn" style="background:#ffedd5" href="#/parent-report">التقرير</a></div>`).join('')
+      :'<p style="color:#9a3412">لا أبناء مرتبطون بعد. اربط ابنك بكوده الشخصي لتظهر تقاريره وجدوله هنا.</p>'}
+    ${pendingLinks?`<p style="color:#f97316">⏳ ${pendingLinks} طلب ربط بانتظار تأكيد الإدارة</p>`:''}
     <input class="pinput" id="childCode" placeholder="كود الطالب الشخصي">
     <button class="pbtn gold" onclick="linkChildParent()">ربط ابني بالكود</button>
-    <p id="linkOut" style="color:#8a6a35"></p>
+    <p id="linkOut" style="color:#9a3412"></p>
   </section>
 
   <div class="pgrid2" style="margin-top:14px">
     <section class="pcard">${referralCode?qrSvg(invite,150):'<p>جارٍ تجهيز كودك…</p>'}
-      <b style="display:block;font-size:19px;color:#4a2c0a;margin-top:8px">QR الخاص بي</b>
-      <p style="color:#8a6a35">للحضور والتحقق السريع ودعوة أولياء الأمور</p>
-      <button class="pbtn" style="background:#fdf0d3" onclick="navigator.clipboard&&navigator.clipboard.writeText('${invite}');this.textContent='نُسخ الرابط ✓'">نسخ الرابط 🔗</button></section>
-    <section class="pcard"><div class="ic">🏆</div><b style="font-size:19px;color:#4a2c0a">شاراتي</b>
-      <p style="color:#8a6a35">${badges.length?'حصلت على '+badges.length+' شارات':'شاراتك المكتسبة تظهر هنا من حسابك الحقيقي'}</p>
+      <b style="display:block;font-size:19px;color:#7c2d12;margin-top:8px">QR الخاص بي</b>
+      <p style="color:#9a3412">للحضور والتحقق السريع ودعوة أولياء الأمور</p>
+      <button class="pbtn" style="background:#ffedd5" onclick="navigator.clipboard&&navigator.clipboard.writeText('${invite}');this.textContent='نُسخ الرابط ✓'">نسخ الرابط 🔗</button></section>
+    <section class="pcard"><div class="ic">🏆</div><b style="font-size:19px;color:#7c2d12">شاراتي</b>
+      <p style="color:#9a3412">${badges.length?'حصلت على '+badges.length+' شارات':'شاراتك المكتسبة تظهر هنا من حسابك الحقيقي'}</p>
       <div style="font-size:30px">${badges.length?badges.map(()=> '🏅').join(' '):'🎖️ 🏅 ⭐'}</div>
-      <a class="pbtn" style="background:#fdf0d3" href="#/achievements">كل الشارات ‹</a></section>
+      <a class="pbtn" style="background:#ffedd5" href="#/achievements">كل الشارات ‹</a></section>
   </div>
 
-  <p style="text-align:center;margin-top:18px"><button class="pbtn" style="background:#fff;border:1px solid #ecd9ae" onclick="logout()">⇄ تبديل الحساب</button></p>
+  <p style="text-align:center;margin-top:18px"><button class="pbtn" style="background:#fff;border:1px solid #fed7aa" onclick="logout()">⇄ تبديل الحساب</button></p>
   </main>
   <nav class="pbottom">
     <a class="on" href="#/dashboard"><span>🏠</span>الرئيسية</a>
