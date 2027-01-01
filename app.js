@@ -143,7 +143,7 @@ body=`<div class="dhead"><img src="assets/logo.png"><div><b>يلا نتعلم</b
 <div class="card"><b>شاراتي</b><div class="badges"><div>🏅<b>معلم معتمد</b></div><div>🏆<b>${badge}</b></div></div><p class="muted">المعتمد باعتماد الإدارة • أول: 3+ سنوات أو 50 حصة • خبير: 5+ سنوات أو 150 حصة • كبير: 10+ سنوات أو 300 حصة</p><a href="#/achievements">شهاداتك وإنجازاتك ‹</a></div></div>
 <p><button class="btn ghost" onclick="logout()">⇄ تبديل الحساب</button></p>`;
 app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📅 الحصص','#/schedule'],['＋','#/schedule'],['👥 الطلاب','#/community'],['👤 حسابي','#/profile']]);loadOwnPhoto();return}
-else if(role==='parent'){return import('./parent.js?v=20270101-photo3').then(m=>m.renderParent(ctx()))}
+else if(role==='parent'){return import('./parent.js?v=20270101-community1').then(m=>m.renderParent(ctx()))}
 else{body=dashHead('لوحة الوكيل التعليمي')+`<section class="banner orange"><h2>شارك رابط الإحالة واكسب عمولة</h2><p>تابع معلميك وعمولاتك</p></section><div class="tiles">${[['معلموني المحالون','حالة الاعتماد','🧑‍🏫','#/teachers'],['عمولاتي','الأرباح والسحب','💰','#/pricing'],['المجتمع','مجتمع الأكاديمية','👥','#/community'],['أدوات التسويق','روابط وQR','📣','#/teacher-tools']].map(t=>`<a class="tile" href="${t[3]}"><div style="font-size:42px">${t[2]}</div><b>${t[0]}</b><p>${t[1]}</p></a>`).join('')}</div>`}
 body+=`<div class="card" style="margin:14px 0"><b>ملفك مكتمل ${profile?.profilePercent??75}%</b><div class="progress"><i style="width:${profile?.profilePercent??75}%"></i></div><p class="muted">المتبقي: صورة البروفايل • فيديو الشرح التعريفي</p><a class="btn" href="#/profile">استكمال الملف ←</a></div><div class="stats"><div class="stat"><b>${profile?.teachersCount??'—'}</b>معلموني/طلابي</div><div class="stat"><b>—</b>حصص قادمة</div><div class="stat"><b>—</b>مجموعاتي النشطة</div></div><section class="card" style="margin:14px 0;text-align:center"><img src="assets/upcoming.jpg" style="width:110px;border-radius:18px"><h3>حصصك القادمة</h3><p class="muted">لا توجد حصص قادمة حالياً</p><a class="btn ghost" href="#/trial">احجز حصة</a></section><h3>اختصارات أدواتي</h3><div class="grid">${['الاختبارات 📝','ملفاتي 📁','نتائجي 📊','المحادثات 💬','الدعم 🎧','الإعدادات ⚙️'].map(x=>`<a class="card" href="#/services" style="text-align:center"><b>${x}</b></a>`).join('')}</div>`+invite();
 app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📚 دروسي','#/free-lessons'],['👥 المجتمع','#/community'],['📝 واجباتي','#/services'],['👤 حسابي','#/profile']])}
@@ -177,14 +177,14 @@ window.askAI=async()=>{const q=$('#q').value;$('#chatlog').innerHTML+=`<p><b>أ�
 function route(){const h=location.hash||'#/';const p=h.split('?')[0];
 if(p==='#/'||p==='#')return user?dashboard():landing();
 if(p.startsWith('#/login'))return login();if(p.startsWith('#/register'))return register();
-if(p.startsWith('#/dashboard'))return dashboard();if(p.startsWith('#/community'))return import('./community.js?v=20270101-photo3').then(m=>m.renderCommunity(ctx())).catch(()=>community());
+if(p.startsWith('#/dashboard'))return dashboard();if(p.startsWith('#/community'))return import('./community.js?v=20270101-community1').then(m=>m.renderCommunity(ctx())).catch(()=>community());
 if(p.startsWith('#/pricing'))return pricing();if(p.startsWith('#/teachers'))return teachers();
 if(p.startsWith('#/teacher/'))return simple('بروفايل المعلم','<p>معلم معتمد ✓ — التخصصات وفيديو التعريف والجدول والباقات وتقييمات أولياء الأمور تظهر من بياناته الحقيقية بعد الاعتماد.</p><a class="btn" href="#/trial">احجز حصة تجريبية</a>');
-if(p.startsWith('#/admin'))return profile?.role==='admin'?import('./admin.js?v=20270101-photo3').then(m=>m.renderAdmin(ctx())):simple('الإدارة','هذه الصفحة للإدارة فقط.');
-if(p.startsWith('#/schedule'))return import('./services.js?v=20270101-photo3').then(m=>m.renderSchedule(ctx())).catch(()=>schedule());
-if(p.startsWith('#/teacher-tools'))return import('./services.js?v=20270101-photo3').then(m=>m.renderTools(ctx())).catch(()=>tools());
-if(p.startsWith('#/homework'))return import('./services.js?v=20270101-photo3').then(m=>m.renderHomework(ctx()));
-if(p.startsWith('#/exams'))return import('./services.js?v=20270101-photo3').then(m=>m.renderExams(ctx()));
+if(p.startsWith('#/admin'))return profile?.role==='admin'?import('./admin.js?v=20270101-community1').then(m=>m.renderAdmin(ctx())):simple('الإدارة','هذه الصفحة للإدارة فقط.');
+if(p.startsWith('#/schedule'))return import('./services.js?v=20270101-community1').then(m=>m.renderSchedule(ctx())).catch(()=>schedule());
+if(p.startsWith('#/teacher-tools'))return import('./services.js?v=20270101-community1').then(m=>m.renderTools(ctx())).catch(()=>tools());
+if(p.startsWith('#/homework'))return import('./services.js?v=20270101-community1').then(m=>m.renderHomework(ctx()));
+if(p.startsWith('#/exams'))return import('./services.js?v=20270101-community1').then(m=>m.renderExams(ctx()));
 if(p.startsWith('#/notifications'))return notifications();
 if(p.startsWith('#/wallet'))return wallet();
 if(p.startsWith('#/placement'))return placement();
@@ -194,8 +194,8 @@ if(p.startsWith('#/free-lessons'))return simple('دروس مجانية','لا د
 if(p.startsWith('#/games'))return simple('الألعاب التعليمية','لا ألعاب منشورة بعد — ستظهر هنا فور إضافتها من الإدارة.');
 if(p.startsWith('#/store'))return simple('متجر الملازم','لا ملازم منشورة بعد — ستظهر هنا فور إضافتها من الإدارة.');
 if(p.startsWith('#/trial'))return simple('حصة تجريبية','<label>المادة<input id="ts"></label><label>الصف<input id="tg"></label><label>الدولة<select><option>السعودية</option><option>قطر</option><option>الإمارات</option><option>الكويت</option><option>عُمان</option><option>البحرين</option></select></label><a class="btn" href="https://wa.me/201020423446">تأكيد عبر واتساب</a>');
-if(p.startsWith('#/profile'))return import('./services.js?v=20270101-photo3').then(m=>m.renderProfile(ctx())).catch(()=>simple('ملفي','صورتك وبطاقتك وبياناتك تُرفع من حسابك وتظهر للطلاب بعد موافقة الإدارة. بطاقة الهوية للإدارة فقط ولا تُنشر أبداً.'));
-if(p.startsWith('#/services'))return import('./services.js?v=20270101-photo3').then(m=>m.renderServices(ctx())).catch(()=>simple('خدمات الأكاديمية','الفصل الافتراضي والسبورة والواجبات والمكتبة وبنك الأسئلة والمساعد الذكي وكل خدمات يلا نتعلم من حسابك بعد تسجيل الدخول.'));
+if(p.startsWith('#/profile'))return import('./services.js?v=20270101-community1').then(m=>m.renderProfile(ctx())).catch(()=>simple('ملفي','صورتك وبطاقتك وبياناتك تُرفع من حسابك وتظهر للطلاب بعد موافقة الإدارة. بطاقة الهوية للإدارة فقط ولا تُنشر أبداً.'));
+if(p.startsWith('#/services'))return import('./services.js?v=20270101-community1').then(m=>m.renderServices(ctx())).catch(()=>simple('خدمات الأكاديمية','الفصل الافتراضي والسبورة والواجبات والمكتبة وبنك الأسئلة والمساعد الذكي وكل خدمات يلا نتعلم من حسابك بعد تسجيل الدخول.'));
 if(p.startsWith('#/assistant'))return assistant();
 if(p.startsWith('#/achievements'))return simple('الشارات والإنجازات','نقاط وشارات ومسابقات شهرية وشهادات بتحقق QR تظهر من حسابك الحقيقي بعد تسجيل الدخول.');
 if(p.startsWith('#/trust'))return simple('الثقة والسلامة','مجتمع مراقب، روابط غير الإدارة مرفوضة، بطاقة هوية المعلم للإدارة فقط، ولا إعلانات موجهة للأطفال ولا بيع لبيانات الطلاب.');
