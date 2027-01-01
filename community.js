@@ -69,6 +69,10 @@ const CSS = `
 .comm5-cbox{background:#faf6ee;border:1px solid #f0ead9;border-radius:18px;padding:10px 14px;flex:1}
 .comm5-cbox.accepted{background:#ecfdf5;border:2px solid #10b981}
 .comm5-cform{display:flex;gap:8px}.comm5-cform input{margin:0;flex:1}
+.comm5-photo{width:100%;max-height:460px;object-fit:cover;border-radius:18px;margin:8px 0;border:1px solid #e7e0cf}
+.comm5-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.comm5-person{background:#fff;border:1px solid #e7e0cf;border-radius:20px;padding:16px;text-align:center;box-shadow:0 8px 24px #065f4612}
+.comm5-person .comm5-ava{margin:auto;width:64px;height:64px;font-size:26px}
 .comm5-empty{text-align:center;padding:38px 18px;color:#78716c}
 .comm5-empty .big{font-size:46px;display:block;margin-bottom:8px}
 .comm5-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -90,6 +94,7 @@ export async function renderCommunity(ctx = {}) {
   let pending = [];          // للإدارة
   let savedExtra = [];       // محفوظة خارج أول دفعة
   let following = new Set(); // authorIds أتابعهم
+  let people = [], followers = [], followingList = [], followCounts = {}, photoData = '';
   let commentsCache = {};    // postKey -> [comments]
   let openComments = new Set();
   let subject = 'الكل', tab = 'all', search = '', sort = 'new', ctype = 'post';
@@ -110,6 +115,7 @@ export async function renderCommunity(ctx = {}) {
       savedBy: Array.isArray(x.savedBy) ? x.savedBy : [],
       reports: Array.isArray(x.reports) ? x.reports : [],
       acceptedCommentId: x.acceptedCommentId || '', createdAt: x.createdAt || null,
+      imageData: x.imageData || '', imageStatus: x.imageStatus || (x.imageData ? (x.status==='approved'?'approved':'pending') : ''),
       commentsCount: x.commentsCount || 0 };
   };
   const safePhoto = u => /^https:\/\//i.test(u || '') ? esc(u) : '';
@@ -166,6 +172,7 @@ export async function renderCommunity(ctx = {}) {
   }
   function renderTabs() {
     const tabs = [['all', '🌿 الكل'], ['questions', '❓ الأسئلة']];
+    tabs.push(['people', '👥 الناس والمتابعة']);
     if (user) tabs.push(['mine', '📝 محتواي'], ['saved', '🔖 المحفوظة']);
     if (isAdmin) tabs.push(['pending', `🛡️ بانتظار المراجعة${pending.length ? `<span class="n">${pending.length}</span>` : ''}`]);
     $('#c5tabs').innerHTML = tabs.map(([v, l]) =>
@@ -190,6 +197,10 @@ export async function renderCommunity(ctx = {}) {
       </div>
       <input id="c5title" maxlength="140" placeholder="${ctype === 'question' ? 'عنوان سؤالك باختصار...' : 'عنوان المنشور...'}">
       <textarea id="c5body" maxlength="3000" placeholder="${ctype === 'question' ? 'اشرح سؤالك بالتفصيل عشان المعلمين وزملاءك يقدروا يساعدوك...' : 'اكتب منشورك هنا...'}"></textarea>
+      <label class="comm5-btn ghost" style="cursor:pointer">📷 أضف صورة للمنشور
+        <input id="c5photo" type="file" accept="image/*" hidden></label>
+      <span class="comm5-note">${isAdmin ? 'صورة الإدارة تظهر فوراً.' : 'الصورة تُراجع وتُعتمد من الإدارة قبل ظهورها للجميع.'}</span>
+      <div id="c5photoprev"></div>
       <div class="comm5-tools">
         <select id="c5subject" aria-label="المادة" style="flex:1">
           ${SUBJECTS.map(s => `<option ${s === 'عام' ? 'selected' : ''}>${s}</option>`).join('')}
@@ -199,6 +210,7 @@ export async function renderCommunity(ctx = {}) {
       <p id="c5msg" style="margin:6px 0 0"></p>
     </form>`;
     $('#c5form').addEventListener('submit', publish);
+    $('#c5photo').addEventListener('change', pickPhoto);
   }
 
   function statusBadge(p) {
@@ -239,6 +251,7 @@ export async function renderCommunity(ctx = {}) {
       </div>
       ${p.title ? `<div class="comm5-title">${esc(p.title)}</div>` : ''}
       <p class="comm5-body">${esc(p.body)}</p>
+      ${p.imageData && (p.imageStatus === 'approved' || isAdmin || isMine) ? `<img class="comm5-photo" src="${esc(p.imageData)}" alt="صورة المنشور">${p.imageStatus !== 'approved' ? '<span class="comm5-badge pend">📷 الصورة بانتظار اعتماد الإدارة</span>' : ''}` : ''}
       <div class="comm5-actions">
         <button class="comm5-act ${liked ? 'on' : ''}" data-act="like" data-k="${esc(k)}">${myReaction || '❤️'} إعجاب${p.likes.length ? ` (${p.likes.length})` : ''}</button>
         <span class="comm5-reacts" id="reacts-${esc(p.id)}">
@@ -279,6 +292,7 @@ export async function renderCommunity(ctx = {}) {
             ${accepted ? '<span class="comm5-badge acc">✅ الإجابة المعتمدة</span>' : ''}
             <div class="comm5-meta">${when(c.createdAt)}</div>
             <p class="comm5-body" style="margin:4px 0">${esc(c.body)}</p>
+            ${user && c.authorId && c.authorId !== user.uid ? `<button class="comm5-act ${following.has(c.authorId) ? 'on' : ''}" data-act="followperson" data-uid="${esc(c.authorId)}" data-name="${esc(c.authorName)}" data-role="${esc(c.authorRole||'')}">${following.has(c.authorId) ? '✓ بتتابعه' : '＋ متابعة'}</button>` : ''}
             <button class="comm5-act ${cLiked ? 'on' : ''}" data-act="clike" data-k="${esc(k)}" data-c="${esc(c.id)}">❤️${(c.likes || []).length ? ` (${c.likes.length})` : ''}</button>
             ${canAccept ? `<button class="comm5-act ${accepted ? 'on' : ''}" data-act="accept" data-k="${esc(k)}" data-c="${esc(c.id)}">${accepted ? '↩️ إلغاء الاعتماد' : '✅ اعتماد كإجابة'}</button>` : ''}
             ${(isAdmin || (user && c.authorId === user.uid)) ? `<button class="comm5-act" data-act="cdel" data-k="${esc(k)}" data-c="${esc(c.id)}">🗑️</button>` : ''}
@@ -312,8 +326,30 @@ export async function renderCommunity(ctx = {}) {
       : ts(b.createdAt) - ts(a.createdAt));
   }
 
+  function personCard(x) {
+    const isMe = user && x.id === user.uid, on = following.has(x.id);
+    return `<div class="comm5-person">${avatar(x.name, x.photo)}
+      <div class="comm5-name" style="margin-top:8px">${esc(x.name)}</div>
+      <div class="comm5-meta">${esc(ROLE_AR[x.role] || x.role || 'عضو')}${x.subject ? ' • ' + esc(x.subject) : ''}</div>
+      <div class="comm5-meta">👥 ${followCounts[x.id] ?? '—'} متابِع</div>
+      ${isMe ? '<span class="comm5-badge post">ده حسابك</span>'
+        : user ? `<button class="comm5-act ${on ? 'on' : ''}" data-act="followperson" data-uid="${esc(x.id)}" data-name="${esc(x.name)}" data-role="${esc(x.role||'')}" style="margin-top:10px">${on ? '✓ بتتابعه — إلغاء' : '＋ متابعة'}</button>`
+        : '<a class="comm5-btn ghost" href="#/login" style="margin-top:10px">سجّل دخولك للمتابعة</a>'}
+    </div>`;
+  }
+  function renderPeople() {
+    const list = (arr, empty) => arr.length ? `<div class="comm5-people">${arr.map(personCard).join('')}</div>`
+      : `<div class="comm5-card comm5-empty">${empty}</div>`;
+    $('#c5feed').innerHTML = `
+      <div class="comm5-card"><h3 style="margin:0;color:#064e3b">👥 الناس والمتابعة</h3>
+      <p class="comm5-note">تابع المعلمين وإدارة الأكاديمية وزملاءك، وكل واحد يقدر يتابع التاني مهما كانت صفته.</p>
+      ${user ? `<b>بتتابع ${followingList.length}</b> • <b>${followers.length} بيتابعوك</b>` : ''}</div>
+      ${user ? `<h3>⭐ اللي بتتابعهم (${followingList.length})</h3>${list(followingList, 'لسه ما بتتابع حد — تابع معلمك أو إدارة الأكاديمية من تحت.')}<h3>👋 اللي بيتابعوك (${followers.length})</h3>${list(followers, 'لسه مفيش متابِعين.')}` : ''}
+      <h3>🌿 كل الأعضاء والمعلمون والإدارة</h3>${list(people, 'لا أعضاء منشورون بعد.')}`;
+  }
   function renderFeed() {
     renderChips(); renderTabs();
+    if (tab === 'people') { $('#c5note').textContent = ''; return renderPeople(); }
     $('#c5note').textContent = feedNote;
     const list = visiblePosts();
     if (!list.length) {
@@ -375,11 +411,55 @@ export async function renderCommunity(ctx = {}) {
         following = new Set(s.docs.map(d => d.data().followingId).filter(Boolean));
       } catch { following = new Set(); }
     }
+    // الناس: بروفايلات عامة + مؤلفو المنشورات (يشمل الإدارة والمعلمين والطلاب)
+    try {
+      const s = await getDocs(query(collection(db, 'publicProfiles'), limit(100)));
+      people = s.docs.map(d => { const x = d.data(); return { id: d.id, name: x.name || 'عضو يلا نتعلم', role: x.role || '', subject: x.subject || '', photo: x.photoURL || x.photoUrl || '' }; });
+    } catch { people = []; }
+    const seenP = new Set(people.map(x => x.id));
+    [...posts, ...mine].forEach(p => {
+      if (p.authorId && !seenP.has(p.authorId)) { seenP.add(p.authorId);
+        people.push({ id: p.authorId, name: p.authorName, role: p.authorRole, subject: '', photo: p.authorPhoto }); }
+    });
+    people.sort((a, b) => (b.role === 'admin') - (a.role === 'admin') || (b.role === 'teacher') - (a.role === 'teacher'));
+    if (user) {
+      try {
+        const [f1, f2] = await Promise.all([
+          getDocs(query(collection(db, 'socialFollows'), where('followerId', '==', user.uid), limit(200))),
+          getDocs(query(collection(db, 'socialFollows'), where('followingId', '==', user.uid), limit(200)))]);
+        followingList = f1.docs.map(d => { const x = d.data(); return { id: x.followingId, name: x.followingName || 'عضو', role: x.followingRole || '', photo: x.followingPhoto || '' }; }).filter(x => x.id);
+        followers = f2.docs.map(d => { const x = d.data(); return { id: x.followerId, name: x.followerName || 'عضو', role: x.followerRole || '', photo: x.followerPhoto || '' }; }).filter(x => x.id);
+        following = new Set(followingList.map(x => x.id));
+      } catch { /* قوائم المتابعة اختيارية عند تعذر القراءة */ }
+      // أعداد متابِعين كل شخص ظاهر
+      await Promise.all(people.slice(0, 60).map(async x => {
+        try { const s = await getDocs(query(collection(db, 'socialFollows'), where('followingId', '==', x.id), limit(500)));
+          followCounts[x.id] = s.size; } catch { followCounts[x.id] = '—'; }
+      }));
+    }
     if (isAdmin) {
       try { pending = await fetchCol('communityPosts', [where('status', '==', 'pending')]); }
       catch { pending = []; toast('⚠️ تعذّر تحميل المنشورات المعلّقة للإدارة'); }
     }
     renderFeed();
+  }
+
+  async function pickPhoto(e) {
+    const f = e.target.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('اختر ملف صورة من فضلك'); return; }
+    try {
+      const img = await createImageBitmap(f);
+      const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      photoData = c.toDataURL('image/jpeg', 0.72);
+      if (photoData.length > 450000) photoData = c.toDataURL('image/jpeg', 0.5);
+      $('#c5photoprev').innerHTML = `<img class="comm5-photo" src="${photoData}" alt="معاينة الصورة">
+        <button type="button" class="comm5-act" id="c5photodel">🗑️ إزالة الصورة</button>
+        <span class="comm5-note">${isAdmin ? '' : 'هتظهر للجميع بعد اعتماد الإدارة للمنشور والصورة.'}</span>`;
+      $('#c5photodel').onclick = () => { photoData = ''; $('#c5photoprev').innerHTML = ''; $('#c5photo').value = ''; };
+    } catch { toast('تعذّر تجهيز الصورة — جرّب صورة أخرى'); }
   }
 
   // ---------- النشر ----------
@@ -398,16 +478,17 @@ export async function renderCommunity(ctx = {}) {
         title, body, subject: subj, type: ctype,
         authorId: user.uid, authorName: myName, authorRole: profile?.role || '',
         authorPhoto: myPhoto || '', status: isAdmin ? 'approved' : 'pending',
+        imageData: photoData || '', imageStatus: photoData ? (isAdmin ? 'approved' : 'pending') : '',
         likes: [], reactions: {}, savedBy: [], reports: [], acceptedCommentId: '',
         commentsCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
       });
       const local = { id: ref.id, _col: 'communityPosts', title, body, subject: subj, type: ctype,
         authorId: user.uid, authorName: myName, authorRole: profile?.role || '', authorPhoto: myPhoto || '',
-        status: isAdmin ? 'approved' : 'pending', likes: [], reactions: {}, savedBy: [], reports: [],
+        status: isAdmin ? 'approved' : 'pending', imageData: photoData || '', imageStatus: photoData ? (isAdmin ? 'approved' : 'pending') : '', likes: [], reactions: {}, savedBy: [], reports: [],
         acceptedCommentId: '', createdAt: new Date(), commentsCount: 0 };
       mine.unshift(local);
       if (isAdmin) posts.unshift(local);
-      $('#c5title').value = ''; $('#c5body').value = '';
+      $('#c5title').value = ''; $('#c5body').value = ''; photoData = ''; if ($('#c5photoprev')) $('#c5photoprev').innerHTML = '';
       msg.className = 'comm5-ok';
       msg.textContent = isAdmin ? '✅ تم النشر ويظهر الآن للجميع.'
         : '✅ أُرسل للمراجعة. هتشوفه دلوقتي في «محتواي» بحالة «بانتظار مراجعة الإدارة»، ويظهر للجميع بعد الاعتماد.';
@@ -484,6 +565,36 @@ export async function renderCommunity(ctx = {}) {
       return;
     }
     if (act === 'retry') { $('#c5feed').innerHTML = '<div class="comm5-card comm5-empty">⏳ جارٍ إعادة المحاولة...</div>'; return loadAll(); }
+    if (act === 'followperson') {
+      if (!user) return needLogin();
+      const targetId = el.dataset.uid, targetName = el.dataset.name || 'عضو', targetRole = el.dataset.role || '';
+      if (!targetId || targetId === user.uid) return;
+      const ref = doc(db, 'socialFollows', user.uid + '_' + targetId);
+      const was = following.has(targetId);
+      was ? following.delete(targetId) : following.add(targetId);
+      if (followCounts[targetId] !== undefined && followCounts[targetId] !== '—')
+        followCounts[targetId] += was ? -1 : 1;
+      followingList = was ? followingList.filter(x => x.id !== targetId)
+        : [...followingList, { id: targetId, name: targetName, role: targetRole, photo: '' }];
+      renderFeed();
+      try {
+        if (was) await deleteDoc(ref);
+        else {
+          await setDoc(ref, { followerId: user.uid, followingId: targetId,
+            followerName: myName, followerRole: profile?.role || '', followerPhoto: myPhoto || '',
+            followingName: targetName, followingRole: targetRole, createdAt: serverTimestamp() });
+          addDoc(collection(db, 'notifications'), { userId: targetId, title: 'متابِع جديد 👥',
+            body: myName + ' بدأ يتابعك في مجتمع يلا نتعلم', type: 'follow', read: false,
+            createdAt: serverTimestamp() }).catch(() => {});
+        }
+        toast(was ? 'ألغيت متابعة ' + targetName : '✅ بتتابع ' + targetName + ' دلوقتي');
+      } catch (err) {
+        was ? following.add(targetId) : following.delete(targetId);
+        toast('تعذّرت المتابعة (' + (err?.code || 'خطأ اتصال') + ')');
+        loadAll();
+      }
+      return;
+    }
     if (!p) return;
 
     if (act === 'share') {
@@ -535,7 +646,7 @@ export async function renderCommunity(ctx = {}) {
       try {
         if (was) await deleteDoc(ref);
         else await setDoc(ref, { followerId: uid, followingId: p.authorId,
-          followerName: myName, followingName: p.authorName, createdAt: serverTimestamp() });
+          followerName: myName, followerRole: profile?.role || '', followerPhoto: myPhoto || '', followingName: p.authorName, followingRole: p.authorRole || '', followingPhoto: p.authorPhoto || '', createdAt: serverTimestamp() });
         toast(was ? 'ألغيت متابعة ' + p.authorName : '✅ بتتابع ' + p.authorName + ' دلوقتي');
       } catch (err) {
         was ? following.add(p.authorId) : following.delete(p.authorId);
@@ -566,8 +677,8 @@ export async function renderCommunity(ctx = {}) {
       const status = act === 'approve' ? 'approved' : 'rejected';
       try {
         await updateDoc(doc(db, 'communityPosts', p.id), {
-          status, reviewedBy: uid, reviewedAt: serverTimestamp() });
-        p.status = status;
+          status, imageStatus: p.imageData ? status : '', reviewedBy: uid, reviewedAt: serverTimestamp() });
+        p.status = status; if (p.imageData) p.imageStatus = status;
         pending = pending.filter(x => x.id !== p.id);
         if (status === 'approved' && !posts.some(x => x.id === p.id)) posts.unshift(p);
         toast(status === 'approved' ? '✅ تم اعتماد المنشور ونشره' : '🚫 تم رفض المنشور (يظهر لصاحبه في محتواه فقط)');
