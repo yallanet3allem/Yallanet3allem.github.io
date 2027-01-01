@@ -134,10 +134,53 @@ const CSS = `
 .comm5-bottom .ask .bi{font-size:26px;line-height:1}
 @media(max-width:640px){.comm5-wrap{padding:14px 12px 0}.comm5-subjbtn{width:74px}.comm5-subjbtn .circ{width:64px;height:64px;font-size:26px}}
 
+/* ===== تصميم مجتمع 3 المعتمد (برتقالي غروب) ===== */
+.comm5{background:linear-gradient(180deg,#ff8a3d 0,#ffb26b 220px,#ffe9d6 520px,#fff7ee 100%);padding-bottom:104px}
+.comm5-hero{background:transparent;border-radius:0;padding:14px 16px 6px;text-align:right}
+.comm5-brand b{color:#fff}.comm5-brand small{color:#fff;opacity:.95}
+.comm5-brand img{background:linear-gradient(135deg,#ffb020,#ff6a00);border-radius:50%}
+.comm5-icbtn{background:#ffffff33;border-color:#ffffff66;backdrop-filter:blur(6px)}
+.comm5-sunset{max-width:1100px;margin:14px auto 0;background:linear-gradient(120deg,#7c4a8acc,#ff7a3dcc);border:1.5px solid #ffffff88;border-radius:34px;padding:22px;color:#fff;display:flex;gap:18px;align-items:center;overflow:hidden;box-shadow:0 18px 40px #c2410c33;backdrop-filter:blur(8px)}
+.comm5-sunset .txt{flex:1;min-width:0}
+.comm5-sunset .pill{display:inline-block;background:#ffffff2e;border:1px solid #ffffff66;border-radius:999px;padding:5px 16px;font-weight:900}
+.comm5-sunset h1{font-size:clamp(30px,6vw,48px);margin:10px 0 4px;font-weight:900}
+.comm5-sunset p{margin:0;opacity:.95;font-size:16px}
+.comm5-sunset .members{margin-top:10px;font-weight:900}
+.comm5-sunset img.sun{width:42%;max-width:420px;height:230px;object-fit:cover;border-radius:46% 54% 52% 48%/58% 46% 54% 42%;border:3px solid #ffffff88;flex:none}
+.comm5-sunset .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.comm5-sunset .followed{background:#fff;color:#ea580c;border:0;border-radius:999px;padding:12px 26px;font-weight:900;font:inherit;cursor:pointer}
+.comm5-sunset .bell{background:#ffffff2e;color:#fff;border:1.5px solid #ffffff88;border-radius:999px;padding:12px 22px;font-weight:900;font:inherit;cursor:pointer}
+.comm5-stories{max-width:1100px;margin:18px auto 0;padding:0 16px}
+.comm5-stories h3,.comm5-suggest h3{margin:0 0 10px;color:#431407;font-size:21px}
+.comm5-stories .row{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.comm5-story{background:none;border:0;font:inherit;text-align:center;flex:none;width:86px;font-weight:800;color:#431407;cursor:pointer}
+.comm5-story .ring{width:76px;height:76px;border-radius:50%;padding:3px;background:conic-gradient(#ff6a00,#ff2e88,#ffb020,#ff6a00);margin:0 auto 6px;position:relative}
+.comm5-story .ring .comm5-ava{width:100%;height:100%;font-size:28px;border:3px solid #fff7ee}
+.comm5-story .plus{position:absolute;bottom:0;inset-inline-end:0;background:#ff6a00;color:#fff;width:24px;height:24px;border-radius:50%;font-weight:900;border:2px solid #fff}
+.comm5-card{background:#fffaf3e8;border:1px solid #fed7aa;border-radius:28px;box-shadow:0 12px 30px #c2410c14}
+.comm5-composer{background:#ffffffb8;backdrop-filter:blur(8px);border:1.5px solid #ffffff}
+.comm5-crow input{background:#fff7ee;border-color:#fed7aa}
+.comm5-cactions .pub{background:linear-gradient(90deg,#ff8a3d,#ff5e1a);border-radius:999px;padding:12px 34px}
+.comm5-tab{border-color:#fed7aa;color:#9a3412}.comm5-tab.on{background:#ff6a00;border-color:#ff6a00;color:#fff}
+.comm5-subjbtn.on .circ{border-color:#ff6a00;outline-color:#ffedd5}
+.comm5-follow{border-color:#ff6a00!important;color:#ea580c!important}
+.comm5-follow.on{background:#ff6a00!important;color:#fff!important}
+.comm5-act.on{background:#ffedd5;border-color:#ff6a00;color:#9a3412}
+.comm5-btn{background:#ff6a00}.comm5-btn.ghost{background:#fff;color:#ea580c;border-color:#fed7aa}
+.comm5-name{color:#431407}.comm5-subj{color:#ea580c}
+.comm5-poll button{border-color:#fed7aa}.comm5-poll button i{background:#fdba7466}
+.comm5-suggest{max-width:1100px;margin:6px auto 0;padding:0 16px}
+.comm5-suggest .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.comm5-suggest .card{background:linear-gradient(135deg,#fff7ee,#ffe4c7);border:1px solid #fed7aa;border-radius:24px;padding:16px;display:flex;gap:12px;align-items:center}
+.comm5-bottom{background:#fffaf3f2;backdrop-filter:blur(10px);border-top:1px solid #fed7aa}
+.comm5-bottom a.on{color:#ff6a00}
+.comm5-bottom .ask{background:linear-gradient(135deg,#ff8a3d,#ff5e1a);box-shadow:0 10px 24px #ff6a0055}
+@media(max-width:640px){.comm5-sunset{flex-direction:column-reverse;text-align:center}.comm5-sunset img.sun{width:100%;height:190px}.comm5-sunset .row{justify-content:center}}
+
 `;
 
 export async function renderCommunity(ctx = {}) {
-  const { app, header, footer, user, profile, db } = ctx;
+  const { app, header, footer, user, profile, db, api } = ctx;
   const esc = ctx.esc || (s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
   const isAdmin = profile?.role === 'admin';
   const myName = profile?.name || user?.displayName || 'عضو يلا نتعلم';
@@ -162,16 +205,16 @@ export async function renderCommunity(ctx = {}) {
   const norm = (d, col) => {
     const x = d.data();
     return { id: d.id, _col: col, title: x.title || '', body: x.body || x.text || '',
-      subject: x.subject || 'عام', type: x.type === 'question' ? 'question' : 'post',
+      subject: x.subject || 'عام', type: (x.type || x.kind) === 'question' ? 'question' : 'post',
       authorId: x.authorId || '', authorName: x.authorName || 'عضو يلا نتعلم',
-      authorRole: x.authorRole || '', authorPhoto: x.authorPhoto || '',
-      status: x.status || 'approved', likes: Array.isArray(x.likes) ? x.likes : [],
+      authorRole: x.authorRole || '', authorPhoto: x.authorPhoto || x.authorPhotoUrl || '',
+      status: x.status === 'published' ? 'approved' : (x.status || 'approved'), likes: Array.isArray(x.likes) ? x.likes : [],
       reactions: (x.reactions && typeof x.reactions === 'object') ? x.reactions : {},
       savedBy: Array.isArray(x.savedBy) ? x.savedBy : [],
       reports: Array.isArray(x.reports) ? x.reports : [],
       acceptedCommentId: x.acceptedCommentId || '', createdAt: x.createdAt || null,
       imageData: x.imageData || '', imageStatus: x.imageStatus || (x.imageData ? (x.status==='approved'?'approved':'pending') : ''),
-      commentsCount: x.commentsCount || 0, pollOptions: Array.isArray(x.pollOptions)?x.pollOptions:[], pollVotes:(x.pollVotes&&typeof x.pollVotes==='object')?x.pollVotes:{}, videoUrl:x.videoUrl||'', pinned:!!x.pinned, category:x.category||'', grade:x.grade||'' };
+      commentsCount: x.commentsCount ?? x.commentCount ?? 0, pollOptions: Array.isArray(x.pollOptions)?x.pollOptions:[], pollVotes:(x.pollVotes&&typeof x.pollVotes==='object')?x.pollVotes:{}, videoUrl:x.videoUrl||'', pinned:!!x.pinned, category:x.category||'', grade:x.grade||'' };
   };
   const safePhoto = u => /^https:\/\//i.test(u || '') ? esc(u) : '';
   const avatar = (name, photo) => safePhoto(photo)
@@ -196,17 +239,28 @@ export async function renderCommunity(ctx = {}) {
   <div class="comm5" id="comm5">
     <div class="comm5-hero"><div class="in">
       <div class="comm5-top">
-        <div class="comm5-brand"><img src="assets/logo.png" alt="يلا نتعلم"><div><small>نتعلم .. نتقدم .. نتميز</small><b>يلا نتعلم</b></div></div>
+        <div class="comm5-brand"><img src="assets/logo.png" alt="يلا نتعلم"><div><small>نتعلم .. نرتقي .. نلهم</small><b>أكاديمية يلا نتعلم</b></div></div>
         <div style="display:flex;gap:10px">
           <a class="comm5-icbtn" href="#/notifications" title="الإشعارات" aria-label="الإشعارات">🔔<span class="dot" id="c5bell" hidden></span></a>
           <button class="comm5-icbtn" data-act="searchtoggle" title="بحث" aria-label="بحث">🔍</button>
         </div>
       </div>
-      <h1><u>مجتمع يلا نتعلم</u></h1>
-      <p class="sub">مساحة للتعلم .. للنقاش .. ولدعم بعضنا البعض</p>
-      <p class="members" id="c5members">👥 مجتمع آمن بإشراف إدارة الأكاديمية</p>
-      <div class="comm5-searchbar" id="c5searchbar"><input id="c5search" type="search" placeholder="🔎 ابحث في المنشورات والأسئلة والأعضاء..."></div>
+      <div class="comm5-sunset">
+        <div class="txt">
+          <span class="pill">👥 مجتمع</span>
+          <h1>✨ مجتمع يلا نتعلم</h1>
+          <p>مساحة للتعلم، المشاركة، والدعم.. معاً نصل لأهدافنا</p>
+          <p class="members" id="c5members">🟢 مجتمع آمن بإشراف إدارة الأكاديمية</p>
+          <div class="row">
+            <button class="followed" data-act="tab" data-v="people">✓ الناس والمتابعة</button>
+            <a class="bell" href="#/notifications" style="text-decoration:none">🔔 الإشعارات</a>
+          </div>
+          <div class="comm5-searchbar" id="c5searchbar"><input id="c5search" type="search" placeholder="🔎 ابحث في المنشورات والأسئلة والأعضاء..."></div>
+        </div>
+        <img class="sun" src="assets/community-sunset.jpg" alt="غروب مجتمع يلا نتعلم">
+      </div>
     </div></div>
+    <section class="comm5-stories"><h3>قصص المجتمع <span style="float:left;color:#ea580c;font-size:15px">عرض الكل ‹</span></h3><div class="row" id="c5stories"></div></section>
     <main class="comm5-wrap">
       <div class="comm5-subjects" id="c5chips"></div>
       <div id="c5composer"></div>
@@ -223,11 +277,12 @@ export async function renderCommunity(ctx = {}) {
         <div class="comm5-card comm5-empty"><span class="big">⏳</span>جارٍ تحميل منشورات المجتمع...</div>
       </div>
     </main>
+    <section class="comm5-suggest" id="c5suggest"></section>
     <nav class="comm5-bottom">
       <a href="#/"><span class="bi">🏠</span>الرئيسية</a>
-      <a href="#/community" class="on"><span class="bi">👥</span>مجتمع</a>
-      <a href="#/community" class="ask" data-act="ask"><span class="bi">؟＋</span>اسأل</a>
-      <a href="#/free-lessons"><span class="bi">▶️</span>دروسي</a>
+      <a href="#/community" class="on"><span class="bi">👥</span>المجتمع</a>
+      <a href="#/free-lessons"><span class="bi">▶️</span>الدروس</a>
+      <a href="#/notifications"><span class="bi">🔔</span>الإشعارات</a>
       <a href="#/dashboard"><span class="bi">👤</span>حسابي</a>
     </nav>
   </div>`;
@@ -510,10 +565,10 @@ export async function renderCommunity(ctx = {}) {
     loadError = ''; feedNote = '';
     // 1) المنشورات المعتمدة من communityPosts
     try {
-      posts = await fetchCol('communityPosts', [where('status', '==', 'approved')]);
+      posts = [...await fetchCol('communityPosts', [where('status', '==', 'published')]), ...await fetchCol('communityPosts', [where('status', '==', 'approved')])];
       if (!posts.length) { // منشورات قديمة بلا حقل status تُعامل كمعتمدة، والباقي يُخفى
         const all = await fetchCol('communityPosts');
-        posts = all.filter(p => p.status === 'approved');
+        posts = all.filter(p => p.status === 'approved'); // norm يحوّل published إلى approved
       }
     } catch (e) {
       posts = [];
@@ -580,6 +635,15 @@ export async function renderCommunity(ctx = {}) {
         if (bell && ns.size) { bell.hidden = false; bell.textContent = ns.size; }
       } catch {}
     }
+    const st = $('#c5stories');
+    if (st) st.innerHTML = (user ? `<button class="comm5-story" data-act="ask"><span class="ring">${avatar(myName, myPhoto)}<span class="plus">+</span></span>قصتك</button>` : '')
+      + people.slice(0, 12).map(x => `<button class="comm5-story" data-act="followperson" data-uid="${esc(x.id)}" data-name="${esc(x.name)}" data-role="${esc(x.role||'')}"><span class="ring">${avatar(x.name, x.photo)}</span>${esc(x.name)}</button>`).join('');
+    const sg = $('#c5suggest');
+    const sugg = people.filter(x => !user || (x.id !== user.uid && !following.has(x.id))).slice(0, 6);
+    if (sg) sg.innerHTML = sugg.length ? `<h3>👥 أشخاص قد يعجبونك <span style="float:left;color:#ea580c;font-size:15px">عرض الكل ‹</span></h3><div class="grid">`
+      + sugg.map(x => `<div class="card">${avatar(x.name, x.photo)}<div style="flex:1;min-width:0"><div class="comm5-name">${esc(x.name)}</div><div class="comm5-meta">${esc(ROLE_AR[x.role] || x.role || 'عضو')}${x.subject ? ' • ' + esc(x.subject) : ''}</div>`
+        + (user ? `<button class="comm5-act" data-act="followperson" data-uid="${esc(x.id)}" data-name="${esc(x.name)}" data-role="${esc(x.role||'')}" style="margin-top:8px">＋ متابعة</button>` : '<a class="comm5-btn ghost" href="#/login">سجّل دخولك</a>')
+        + `</div></div>`).join('') + '</div>' : '';
     renderFeed();
   }
 
@@ -617,15 +681,14 @@ export async function renderCommunity(ctx = {}) {
       return fail('🚫 الروابط غير مسموحة في منشورات الأعضاء لحماية الطلاب. احذف الرابط وحاول تاني، أو تواصل مع الإدارة لو الرابط تعليمي مهم.');
     btn.disabled = true; btn.textContent = 'جارٍ النشر...';
     try {
-      const ref = await addDoc(collection(db, 'communityPosts'), {
-        title, body, subject: subj, type: ctype === 'challenge' ? 'post' : ctype, category: ctype === 'challenge' ? 'challenge' : '', pollOptions, pollVotes: {}, videoUrl, pinned: false,
-        authorId: user.uid, authorName: myName, authorRole: profile?.role || '',
-        authorPhoto: myPhoto || '', status: isAdmin ? 'approved' : 'pending',
-        imageData: photoData || '', imageStatus: photoData ? (isAdmin ? 'approved' : 'pending') : '',
-        likes: [], reactions: {}, savedBy: [], reports: [], acceptedCommentId: '',
-        commentsCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      const res = await api('/community/post', {
+        kind: ctype === 'question' ? 'question' : 'post',
+        category: ctype === 'challenge' ? 'challenge' : '',
+        title, body, subject: subj, audienceType: 'all',
+        pollOptions, videoUrl, imageData: photoData || ''
       });
-      const local = { id: ref.id, _col: 'communityPosts', title, body, subject: subj, type: ctype === 'challenge' ? 'post' : ctype, category: ctype === 'challenge' ? 'challenge' : '', pollOptions, pollVotes: {}, videoUrl, pinned: false,
+      const srv = res.post || {};
+      const local = { id: srv.id, _col: 'communityPosts', title, body, subject: subj, type: ctype === 'question' ? 'question' : 'post', category: ctype === 'challenge' ? 'challenge' : '', pollOptions, pollVotes: {}, videoUrl, pinned: false,
         authorId: user.uid, authorName: myName, authorRole: profile?.role || '', authorPhoto: myPhoto || '',
         status: isAdmin ? 'approved' : 'pending', imageData: photoData || '', imageStatus: photoData ? (isAdmin ? 'approved' : 'pending') : '', likes: [], reactions: {}, savedBy: [], reports: [],
         acceptedCommentId: '', createdAt: new Date(), commentsCount: 0 };
@@ -648,8 +711,10 @@ export async function renderCommunity(ctx = {}) {
   // ---------- التعليقات ----------
   async function loadComments(p) {
     try {
-      const s = await getDocs(query(collection(db, p._col, p.id, 'comments'), limit(200)));
-      commentsCache[key(p)] = s.docs.map(d => ({ id: d.id, likes: [], ...d.data() }));
+      const s = await getDocs(query(collection(db, 'communityComments'), where('postId', '==', p.id), limit(200)));
+      commentsCache[key(p)] = s.docs.map(d => ({ id: d.id, likes: [], ...d.data(),
+        authorPhoto: d.data().authorPhoto || d.data().authorPhotoUrl || '' }))
+        .filter(c => c.status === 'published' || c.status === 'approved' || isAdmin || (user && c.authorId === user.uid));
     } catch {
       commentsCache[key(p)] = [];
       toast('⚠️ تعذّر تحميل التعليقات حالياً');
@@ -664,14 +729,13 @@ export async function renderCommunity(ctx = {}) {
     if (!isAdmin && hasLink(body)) { toast('🚫 الروابط غير مسموحة في التعليقات لحماية الطلاب'); return; }
     const btn = e.target.querySelector('button'); btn.disabled = true;
     try {
-      const ref = await addDoc(collection(db, p._col, p.id, 'comments'), {
-        body, authorId: user.uid, authorName: myName, authorRole: profile?.role || '',
-        authorPhoto: myPhoto || '', likes: [], createdAt: serverTimestamp()
-      });
-      (commentsCache[key(p)] ||= []).push({ id: ref.id, body, authorId: user.uid, authorName: myName,
-        authorRole: profile?.role || '', authorPhoto: myPhoto || '', likes: [], createdAt: new Date() });
+      const res = await api('/community/comment', { postId: p.id, body });
+      const cid = res.comment?.id || ('c' + Date.now());
+      (commentsCache[key(p)] ||= []).push({ id: cid, body, authorId: user.uid, authorName: myName,
+        authorRole: profile?.role || '', authorPhoto: myPhoto || '', likes: [], createdAt: new Date(),
+        status: isAdmin ? 'published' : 'pending' });
+      if (!isAdmin) toast('✅ أُرسل تعليقك لمراجعة الإدارة ويظهر بعد الاعتماد');
       p.commentsCount = (p.commentsCount || 0) + 1;
-      updateDoc(doc(db, p._col, p.id), { commentsCount: p.commentsCount }).catch(() => {});
       renderFeed();
     } catch (err) {
       toast('تعذّر إرسال التعليق (' + (err?.code || 'خطأ اتصال') + ') — حاول تاني');
@@ -742,7 +806,6 @@ export async function renderCommunity(ctx = {}) {
       if (!user) return needLogin();
       const targetId = el.dataset.uid, targetName = el.dataset.name || 'عضو', targetRole = el.dataset.role || '';
       if (!targetId || targetId === user.uid) return;
-      const ref = doc(db, 'socialFollows', user.uid + '_' + targetId);
       const was = following.has(targetId);
       was ? following.delete(targetId) : following.add(targetId);
       if (followCounts[targetId] !== undefined && followCounts[targetId] !== '—')
@@ -751,15 +814,7 @@ export async function renderCommunity(ctx = {}) {
         : [...followingList, { id: targetId, name: targetName, role: targetRole, photo: '' }];
       renderFeed();
       try {
-        if (was) await deleteDoc(ref);
-        else {
-          await setDoc(ref, { followerId: user.uid, followingId: targetId,
-            followerName: myName, followerRole: profile?.role || '', followerPhoto: myPhoto || '',
-            followingName: targetName, followingRole: targetRole, createdAt: serverTimestamp() });
-          addDoc(collection(db, 'notifications'), { userId: targetId, title: 'متابِع جديد 👥',
-            body: myName + ' بدأ يتابعك في مجتمع يلا نتعلم', type: 'follow', read: false,
-            createdAt: serverTimestamp() }).catch(() => {});
-        }
+        await api('/social/follow', { targetId, follow: !was, targetName, targetRole });
         toast(was ? 'ألغيت متابعة ' + targetName : '✅ بتتابع ' + targetName + ' دلوقتي');
       } catch (err) {
         was ? following.add(targetId) : following.delete(targetId);
@@ -824,14 +879,11 @@ export async function renderCommunity(ctx = {}) {
     if (act === 'save') return toggleArray(p, 'savedBy', uid, '🔖 اتحفظ في «المحفوظة»', 'اتشال من المحفوظة');
     if (act === 'follow') {
       if (!p.authorId || p.authorId === uid) return;
-      const ref = doc(db, 'socialFollows', uid + '_' + p.authorId);
       const was = following.has(p.authorId);
       was ? following.delete(p.authorId) : following.add(p.authorId);
       renderFeed();
       try {
-        if (was) await deleteDoc(ref);
-        else await setDoc(ref, { followerId: uid, followingId: p.authorId,
-          followerName: myName, followerRole: profile?.role || '', followerPhoto: myPhoto || '', followingName: p.authorName, followingRole: p.authorRole || '', followingPhoto: p.authorPhoto || '', createdAt: serverTimestamp() });
+        await api('/social/follow', { targetId: p.authorId, follow: !was, targetName: p.authorName, targetRole: p.authorRole || '' });
         toast(was ? 'ألغيت متابعة ' + p.authorName : '✅ بتتابع ' + p.authorName + ' دلوقتي');
       } catch (err) {
         was ? following.add(p.authorId) : following.delete(p.authorId);
@@ -861,8 +913,7 @@ export async function renderCommunity(ctx = {}) {
       if (!isAdmin) return;
       const status = act === 'approve' ? 'approved' : 'rejected';
       try {
-        await updateDoc(doc(db, 'communityPosts', p.id), {
-          status, imageStatus: p.imageData ? status : '', reviewedBy: uid, reviewedAt: serverTimestamp() });
+        await api('/community/moderate', { action: act, targetType: 'post', targetId: p.id });
         p.status = status; if (p.imageData) p.imageStatus = status;
         pending = pending.filter(x => x.id !== p.id);
         if (status === 'approved' && !posts.some(x => x.id === p.id)) posts.unshift(p);
@@ -875,7 +926,10 @@ export async function renderCommunity(ctx = {}) {
       if (!isAdmin && p.authorId !== uid) return;
       if (!confirm('حذف المنشور نهائياً؟ لا يمكن التراجع.')) return;
       try {
-        await deleteDoc(doc(db, p._col, p.id));
+        if (p._col === 'communityPosts') {
+          if (isAdmin) await api('/community/moderate', { action: 'remove', targetType: 'post', targetId: p.id });
+          else await api('/community/delete', { targetType: 'post', targetId: p.id });
+        } else await deleteDoc(doc(db, p._col, p.id));
         posts = posts.filter(x => key(x) !== key(p));
         mine = mine.filter(x => key(x) !== key(p));
         pending = pending.filter(x => key(x) !== key(p));
