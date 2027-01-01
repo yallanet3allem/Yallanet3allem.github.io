@@ -118,3 +118,34 @@ header.top .btn{white-space:nowrap;flex:0 0 auto}
  .wrap{padding:12px}
 }
 @media(max-width:420px){header.top .logo{font-size:14px}header.top .btn{padding:8px 11px;font-size:13px}.d8txt h1{font-size:32px}}
+
+/* teacherfix1 coordinated teacher page */
+.dhead{gap:10px;padding:10px 14px}
+.dhead img{width:auto!important;height:46px;object-fit:contain;flex:0 0 auto}
+.dhead b{white-space:nowrap;font-size:19px}
+.dhead .muted{white-space:nowrap;font-size:13px}
+.dhead .btn{white-space:nowrap;flex:0 0 auto;padding:10px 18px}
+.tprofile{align-items:center;padding:20px}
+.tphoto{flex:0 0 152px}
+.tphoto img{width:152px;height:152px;display:block}
+.tstamp{position:absolute;bottom:16px;inset-inline-start:-6px;transform:rotate(-8deg);background:#15803d;color:#fff;font-weight:900;font-size:13px;padding:5px 12px;border:2px dashed #bbf7d0;border-radius:8px;box-shadow:0 4px 12px #0004;white-space:nowrap;z-index:2}
+.tmain h1{font-size:28px;line-height:1.4;overflow-wrap:anywhere}
+.tbio p{margin:6px 0 10px}
+.pendnote{display:inline-block;background:#fef3c7;border:1px solid #fcd34d;color:#92400e!important;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;margin:8px 4px 0!important}
+.banner.lightorange{padding:22px;overflow:visible}
+.banner.lightorange h2{font-size:28px;line-height:1.4}
+.banner.lightorange p{line-height:1.9;margin:6px 0 14px}
+@media(max-width:560px){
+ .dhead{padding:8px 10px;gap:7px;border-radius:20px}
+ .dhead img{height:36px}
+ .dhead b{font-size:16px}
+ .dhead .muted{font-size:11px}
+ .dhead .btn{padding:8px 14px;font-size:14px}
+ .tprofile{padding:16px 14px;gap:12px}
+ .tphoto{flex-basis:132px}
+ .tphoto img{width:132px;height:132px}
+ .tstamp{font-size:11px;padding:4px 9px;bottom:12px}
+ .tmain h1{font-size:23px}
+ .banner.lightorange{padding:20px 18px}
+ .banner.lightorange h2{font-size:25px}
+}
