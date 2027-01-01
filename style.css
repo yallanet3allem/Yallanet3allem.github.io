@@ -376,7 +376,7 @@ header.top .logo-txt{white-space:nowrap}
 @media(max-width:480px){.sp-banner{padding:16px 14px;gap:9px}.sp-banner b{font-size:19px}.sp-banner small{font-size:13px}.sp-banner em{padding:8px 12px;font-size:14px}.sp-banner-icon{font-size:34px}}
 @media(min-width:760px){.sp-grid{grid-template-columns:repeat(3,1fr)}}
 
-/* 20270102-perf1: سلاسة التنقل والتحميل */
+/* 20270102-scrollfix1: سلاسة التنقل والتحميل */
 html{scroll-behavior:smooth;scroll-padding-top:92px}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 a,button,input,select,textarea,label{touch-action:manipulation}
 .btn,.card,.sp-card,.uni-subs a,.bottomnav a,.pbottom a{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
@@ -388,3 +388,10 @@ img{content-visibility:auto}
 body.yn-navigating:before{content:"";position:fixed;top:0;inset-inline:0;height:3px;z-index:999;background:linear-gradient(90deg,#f97316,#fbbf24,#f97316);background-size:200% 100%;animation:ynNav .8s linear infinite}
 @keyframes ynNav{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.yn-skel,body.yn-navigating:before{animation:none}}
+
+/* 20270102-scrollfix1: إصلاح قفل تمرير الصفحة الرئيسية على الهاتف */
+html{height:auto!important;min-height:100%;overflow-x:clip!important;overflow-y:visible!important;scroll-behavior:auto}
+body{height:auto!important;min-height:100%;max-height:none!important;overflow-x:clip!important;overflow-y:visible!important;position:static!important;overscroll-behavior-y:auto!important;touch-action:pan-x pan-y pinch-zoom;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#app,main,.wrap,.d8{height:auto!important;max-height:none!important;overflow:visible!important;touch-action:pan-x pan-y pinch-zoom}
+.sec,.yn-footer,img{content-visibility:visible!important;contain:none!important}
+.bottomnav,.pbottom,.comm5-bottom{pointer-events:auto;touch-action:manipulation}
