@@ -69,32 +69,6 @@ function tag(){
  }catch(err){}
 }
 
-/* Splash failsafe: never let the loading splash cover the page buttons.
-   The app splash ("جارٍ تحميل حسابك") can linger several seconds on first
-   load / slow auth; after 1.6s fade it out and stop it intercepting clicks. */
-function dismissSplash(){
- try{
-  var leaves=[].slice.call(document.querySelectorAll("#root div,#root span")).filter(function(e){
-    return e.children.length===0&&/تحميل حسابك/.test(e.textContent||"")});
-  leaves.forEach(function(leaf){
-    var node=leaf;
-    for(var i=0;i<12&&node&&node.id!=="root";i++){
-      var r=node.getBoundingClientRect();
-      if(r.width>=Math.min(innerWidth,300)&&r.height>=innerHeight*0.6){
-        node.style.transition="opacity .45s ease";
-        node.style.opacity="0";
-        node.style.pointerEvents="none";
-        (function(n){setTimeout(function(){n.style.display="none"},500)})(node);
-        return;
-      }
-      node=node.parentElement;
-    }
-    leaf.style.display="none";
-  });
- }catch(err){}
-}
-setTimeout(dismissSplash,1600);
-setTimeout(dismissSplash,3500);
 var KNOWN=["/","/home","/learning","/community","/payment","/profile","/login","/register","/pricing","/services","/complete-profile","/chat","/notifications","/exams","/competitions","/attendance","/packages","/admin","/admin-dashboard","/lessons","/schedule","/assignments","/results","/subscriptions","/support","/settings","/announcements","/leaderboard","/users","/trust"];
 function routeState(){
  var path=location.pathname.replace(/\/+$/,"")||"/";
