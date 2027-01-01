@@ -555,6 +555,15 @@ function initBoard(ctx) {
 /* ============================================================
    ٢) الجداول والمجموعات والدروس المجانية
 ============================================================ */
+function dbErrText(err){
+  const raw = String((err && err.message) || err || '');
+  try { console.error('[yn] فشل تحميل بيانات من قاعدة البيانات:', err); } catch {}
+  if (/insufficient permissions|permission[-_ ]denied|PERMISSION_DENIED/i.test(raw))
+    return 'مش قادرين نعرض لك الجداول دلوقتي، صلاحية حسابك مش كافية. لو المشكلة استمرت، كلّم إدارة الأكاديمية.';
+  if (/network|unavailable|offline|failed to fetch|timeout/i.test(raw))
+    return 'مش قادرين نوصل للسيرفر دلوقتي. اتأكد من اتصال الإنترنت وجرّب تحدّث الصفحة.';
+  return 'تعذر تحميل الجداول دلوقتي. جرّب تحدّث الصفحة، ولو المشكلة استمرت كلّم إدارة الأكاديمية.';
+}
 export async function renderSchedule(ctx) {
   if (!guard(ctx, null, 'الجداول والمجموعات')) return;
   const esc = escOf(ctx), role = roleOf(ctx), uid = uidOf(ctx);
@@ -568,7 +577,7 @@ export async function renderSchedule(ctx) {
   page(ctx, 'الجداول والمجموعات 📅', canManage
     ? 'أنشئ مجموعاتك وحصصك المجانية والخاصة، وعدّلها أو احذفها من هنا.'
     : 'تصفح المجموعات والدروس المجانية واطلب الانضمام، وشاهد أسبوعك كاملاً.', `
-    ${loadErr ? `<div class="card svc-err">تعذر تحميل بعض الجداول: ${esc(loadErr)}</div>` : ''}
+    ${loadErr ? `<div class="card svc-err">${esc(dbErrText(loadErr))}</div>` : ''}
     <div class="tabs" id="sch-tabs">
       <button class="tab sel" data-tab="groups">المجموعات</button>
       <button class="tab" data-tab="private">البرايفت 1:1</button>
