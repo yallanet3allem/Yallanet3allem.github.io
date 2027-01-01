@@ -1,11 +1,11 @@
-// نسخة الموقع 20270101-phase1
+// نسخة الموقع 20270101-phase2
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
 // api (اختياري): دالة api(path,{method,body}) أو كائن فيه get/post/put/patch/delete/request
 // وتتولى هي إرفاق توكن تسجيل دخول الإدارة عند مناداة نقاط /admin/* على الـ Worker.
 import {
-  collection, getDocs,
+  collection, getDocs, doc, getDoc,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const ROLE_LABELS = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
@@ -105,6 +105,11 @@ export async function renderAdmin(ctx = {}) {
     try { return await fn(); } catch (e) { errors.push(`${label}: ${e.message || e}`); return fallback; }
   };
 
+  let trials = [], deletions = [];
+  try {
+    const q = await apiCall('/admin/queues', 'POST', {});
+    trials = q.trials || []; deletions = q.deletions || [];
+  } catch (e) { errors.push('طلبات الحصص التجريبية وحذف الحساب: ' + (e.message || e)); }
   const [users, announcements, communityPosts, fsPackages, coupons, content, siteSettings] = await Promise.all([
     grab('المستخدمون', () => loadCollection('users')),
     grab('منشورات المجتمع', () => loadCollection('announcements')),
@@ -254,7 +259,8 @@ export async function renderAdmin(ctx = {}) {
     <span class="badge">${esc(CONTENT_TYPES[it.type] || CONTENT_TYPES[it.category] || it.type || 'محتوى')}</span>
     <span class="badge">${it.active === false ? '⛔ مخفي' : '✅ ظاهر'}</span>
     ${it.description ? `<p class="muted">${esc(it.description)}</p>` : ''}
-    <p class="muted" style="font-size:13px">${it.subject ? esc(it.subject) + ' • ' : ''}${it.grade ? esc(it.grade) + ' • ' : ''}${it.price ? esc(it.price) + ' ' + esc(it.currency || '') : ''}</p>
+    <p class="muted" style="font-size:13px">${it.subject ? esc(it.subject) + ' • ' : ''}${it.grade ? esc(it.grade) + ' • ' : ''}${it.teacherName ? esc(it.teacherName) + ' • ' : ''}${it.price ? esc(it.price) + ' ' + esc(it.currency || '') : ''}</p>
+    ${it.scheduleText || it.startsAt ? `<p class="muted" style="font-size:13px">🕐 ${esc(it.scheduleText || '')} ${it.startsAt ? esc(String(it.startsAt).slice(0, 16).replace('T', ' ')) : ''} ${esc(it.timezone || '')}</p>` : ''}
     <div class="row">
       ${safeUrl(it.url || it.link) ? `<a class="btn sm ghost" href="${esc(safeUrl(it.url || it.link))}" target="_blank" rel="noopener">فتح الرابط</a>` : ''}
       <button class="btn sm" data-action="edit-content" data-id="${esc(it.id)}">✏️ تعديل</button>
@@ -285,6 +291,7 @@ export async function renderAdmin(ctx = {}) {
     <nav class="adm-nav">
       ${[['📊 الأرقام', 'adm-numbers'], ['👥 المستخدمون', 'adm-users'], ['✅ الاعتمادات', 'adm-approvals'],
          ['🎁 الباقات', 'adm-packages'], ['🏷️ الكوبونات', 'adm-coupons'], ['📚 المحتوى', 'adm-content'],
+         ['🎓 الحصص التجريبية', 'adm-trials'], ['🗑️ حذف الحساب', 'adm-deletions'],
          ['📣 نشر منشور', 'adm-publish'], ['⚙️ إعدادات الموقع والأيقونات', 'adm-settings'], ['💾 النسخة الاحتياطية', 'adm-backup'], ['🤖 الخدمات', 'adm-services']]
         .map(([t, id]) => `<a class="chip" href="javascript:void(0)" data-action="scroll" data-target="${id}">${t}</a>`).join('')}
       <button class="btn sm ghost" data-action="refresh">🔄 تحديث البيانات</button>
@@ -352,6 +359,8 @@ export async function renderAdmin(ctx = {}) {
         ${stat('✅', num(pendingPeople.length + pendingPhotos.length), 'طلبات اعتماد معلّقة', `${num(pendingPeople.length)} معلم/وكيل • ${num(pendingPhotos.length)} صورة`)}
         ${stat('🏷️', num(coupons.length), 'الكوبونات')}
         ${stat('📚', num(content.length), 'عناصر المحتوى')}
+        ${stat('🎓', num(trials.filter((t) => (t.status || 'pending') === 'pending').length), 'حصص تجريبية جديدة', `من إجمالي ${num(trials.length)} طلب`)}
+        ${stat('🗑️', num(deletions.filter((d) => (d.status || 'pending') === 'pending').length), 'طلبات حذف حساب معلّقة')}
       </div>
     </section>
 
@@ -406,6 +415,9 @@ export async function renderAdmin(ctx = {}) {
           <label>شارة العرض (badge)<input id="pkg-badge" placeholder="مثال: الأكثر مبيعاً"></label>
           <label class="full">رابط صورة الباقة (imageUrl)<input id="pkg-imageUrl" type="url" placeholder="https://..."></label>
           <label class="full">رابط الدفع EasyKash — اتركه فارغاً حتى تجهّزه بنفسك<input id="pkg-easykashUrl" type="url" placeholder="فارغ = الدفع غير مفعّل لهذه الباقة"></label>
+          <label>المعلم المرتبط (اختياري — تظهر في بروفايله)<select id="pkg-teacherId"><option value="">باقة عامة للأكاديمية</option>${users.filter((u) => u.role === 'teacher' && u.status === 'active').map((u) => `<option value="${esc(u.id)}">${esc(u.name || u.email || u.id)}${u.subject ? ' — ' + esc(u.subject) : ''}</option>`).join('')}</select></label>
+          <label>المادة (اختياري)<input id="pkg-subject"></label>
+          <label>الصف / المرحلة (اختياري)<input id="pkg-grade"></label>
           <label class="full">وصف الباقة<textarea id="pkg-description" rows="2"></textarea></label>
           <label class="adm-check"><input type="checkbox" id="pkg-active" checked> باقة مفعّلة وظاهرة للطلاب</label>
         </div>
@@ -452,6 +464,10 @@ export async function renderAdmin(ctx = {}) {
           <label>العملة<select id="cnt-currency">${CURRENCIES.map((c) => `<option>${c}</option>`).join('')}</select></label>
           <label class="full">رابط المحتوى (فيديو / لعبة / ملف)<input id="cnt-url" type="url" placeholder="https://..."></label>
           <label class="full">رابط الصورة<input id="cnt-imageUrl" type="url" placeholder="https://..."></label>
+          <label>اسم المعلم (للدرس المجاني)<input id="cnt-teacherName"></label>
+          <label>موعد الدرس (نصاً)<input id="cnt-scheduleText" placeholder="مثال: كل سبت 7 مساءً بتوقيت الرياض"></label>
+          <label>تاريخ ووقت الدرس<input id="cnt-startsAt" type="datetime-local"></label>
+          <label>المنطقة الزمنية<select id="cnt-timezone"><option value="">—</option><option value="Asia/Riyadh">السعودية</option><option value="Asia/Qatar">قطر</option><option value="Asia/Dubai">الإمارات</option><option value="Asia/Kuwait">الكويت</option><option value="Asia/Muscat">عُمان</option><option value="Asia/Bahrain">البحرين</option><option value="Africa/Cairo">مصر</option></select></label>
           <label class="full">الوصف<textarea id="cnt-description" rows="2"></textarea></label>
           <label class="adm-check"><input type="checkbox" id="cnt-active" checked> ظاهر للطلاب</label>
         </div>
@@ -465,6 +481,32 @@ export async function renderAdmin(ctx = {}) {
         ${Object.entries(CONTENT_TYPES).map(([k, v]) => `<button class="tab" data-action="filter-content" data-type="${k}">${v}</button>`).join('')}
       </div>
       <div class="grid">${content.length ? content.map(contentCard).join('') : empty('لا محتوى منشور بعد — أضف دروساً مجانية وألعاباً وملازم وكتباً من النموذج بالأعلى.')}</div>
+    </section>
+
+    <section class="adm-sec" id="adm-trials"><h2>🎓 طلبات الحصص التجريبية (${num(trials.length)})</h2>
+      <div class="grid">${trials.length ? trials.map((t) => `<div class="card">
+        <b>${esc(t.studentName || 'طالب')}</b> <span class="badge">${esc({pending:'جديد',contacted:'تم التواصل',approved:'مؤكد',rejected:'مرفوض',completed:'تمت الحصة',cancelled:'ملغي'}[t.status] || t.status || 'جديد')}</span>
+        <p class="muted">ولي الأمر: ${esc(t.parentName || '')} • واتساب: <span dir="ltr">${esc(t.phone || '')}</span><br>
+        ${esc(t.subject || '')} • ${esc(t.grade || '')} • ${esc(t.country || '')} (${esc(t.timezone || '')})<br>
+        ${t.teacherName ? 'المعلم المطلوب: ' + esc(t.teacherName) + '<br>' : ''}
+        الموعد: ${t.preferredAt ? esc(new Date(t.preferredAt).toLocaleString('ar-EG-u-nu-latn', { timeZone: t.timezone || undefined })) : esc(t.preferredText || '—')}
+        ${t.note ? '<br>ملاحظات: ' + esc(t.note) : ''}<br>وصل: ${esc(when(t.createdAt))}</p>
+        <label>الحالة<select id="trial-status-${esc(t.id)}">${[['pending','جديد'],['contacted','تم التواصل'],['approved','مؤكد'],['completed','تمت الحصة'],['rejected','مرفوض'],['cancelled','ملغي']].map(([v,l]) => `<option value="${v}" ${(t.status || 'pending') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <div class="row"><button class="btn sm" data-action="save-trial" data-id="${esc(t.id)}">💾 حفظ الحالة</button>
+        ${t.phone ? `<a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/${esc(String(t.phone).replace(/\D/g, ''))}?text=${encodeURIComponent('أهلاً ' + (t.parentName || '') + '، معك إدارة أكاديمية يلا نتعلم بخصوص الحصة التجريبية المجانية لـ' + (t.studentName || 'ابنك') + ' في ' + (t.subject || '') + '.')}">واتساب ولي الأمر</a>` : ''}</div>
+      </div>`).join('') : empty('لا طلبات حصص تجريبية بعد — ستظهر هنا فور حجز ولي أمر من صفحة الحصة التجريبية.')}</div>
+    </section>
+
+    <section class="adm-sec" id="adm-deletions"><h2>🗑️ طلبات حذف الحساب (${num(deletions.length)})</h2>
+      <p class="muted">راجع الطلب وتواصل مع صاحبه للتحقق من هويته قبل التنفيذ. اختيار «تم الحذف» يحذف ملف المستخدم وبروفايله العام من قاعدة البيانات؛ حساب تسجيل الدخول نفسه يُحذف أيضاً من Firebase Console.</p>
+      <div class="grid">${deletions.length ? deletions.map((d) => `<div class="card">
+        <b>${esc(d.name || 'مستخدم')}</b> <span class="badge">${esc({pending:'بانتظار المراجعة',approved:'مقبول',rejected:'مرفوض',completed:'تم الحذف'}[d.status] || d.status || 'بانتظار المراجعة')}</span>
+        <p class="muted">${esc(ROLE_LABELS[d.role] || d.role || '')} • ${esc(d.email || '')} • <span dir="ltr">${esc(d.phone || '')}</span>
+        ${d.reason ? '<br>السبب: ' + esc(d.reason) : ''}<br>وصل: ${esc(when(d.createdAt))}</p>
+        <label>الحالة<select id="del-status-${esc(d.id)}">${[['pending','بانتظار المراجعة'],['approved','مقبول'],['completed','تم الحذف'],['rejected','مرفوض']].map(([v,l]) => `<option value="${v}" ${(d.status || 'pending') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <div class="row"><button class="btn sm" data-action="save-deletion" data-id="${esc(d.id)}">💾 حفظ الحالة</button>
+        ${d.phone ? `<a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/${esc(String(d.phone).replace(/\D/g, ''))}?text=${encodeURIComponent('أهلاً، معك إدارة أكاديمية يلا نتعلم بخصوص طلب حذف حسابك.')}">واتساب صاحب الطلب</a>` : ''}</div>
+      </div>`).join('') : empty('لا طلبات حذف حساب بعد.')}</div>
     </section>
 
     <section class="adm-sec" id="adm-backup"><h2>💾 النسخة الاحتياطية</h2>
@@ -602,6 +644,7 @@ export async function renderAdmin(ctx = {}) {
       $('#pkg-sessions').value = p.sessions ?? ''; $('#pkg-compareAt').value = p.compareAt ?? p.compareAtPrice ?? '';
       $('#pkg-badge').value = p.badge || ''; $('#pkg-imageUrl').value = p.imageUrl || '';
       $('#pkg-easykashUrl').value = p.easykashUrl || ''; $('#pkg-description').value = p.description || '';
+      $('#pkg-teacherId').value = p.teacherId || ''; $('#pkg-subject').value = p.subject || ''; $('#pkg-grade').value = p.grade || '';
       $('#pkg-active').checked = p.active !== false;
       $('#adm-package-form-title').textContent = '✏️ تعديل باقة: ' + (p.title || '');
       document.getElementById('adm-packages').scrollIntoView({ behavior: 'smooth' });
@@ -658,6 +701,8 @@ export async function renderAdmin(ctx = {}) {
       $('#cnt-grade').value = it.grade || ''; $('#cnt-price').value = it.price ?? '';
       $('#cnt-currency').value = it.currency || 'SAR'; $('#cnt-url').value = it.url || it.link || '';
       $('#cnt-imageUrl').value = it.imageUrl || ''; $('#cnt-description').value = it.description || '';
+      $('#cnt-teacherName').value = it.teacherName || ''; $('#cnt-scheduleText').value = it.scheduleText || '';
+      $('#cnt-startsAt').value = it.startsAt ? String(it.startsAt).slice(0, 16) : ''; $('#cnt-timezone').value = it.timezone || '';
       $('#cnt-active').checked = it.active !== false;
       $('#adm-content-form-title').textContent = '✏️ تعديل: ' + (it.title || '');
       document.getElementById('adm-content').scrollIntoView({ behavior: 'smooth' });
@@ -682,6 +727,17 @@ export async function renderAdmin(ctx = {}) {
     'pin-post': async (el) => {
       await apiCall('/admin/data', 'POST', { action: 'moderate-post', collection: el.dataset.col, id: el.dataset.id, decision: 'pin' });
       await refresh(el.dataset.pinned ? 'أُلغي تثبيت المنشور.' : '📌 ثُبّت المنشور أعلى المجتمع.');
+    },
+    'save-trial': async (el) => {
+      const status = val('#trial-status-' + CSS.escape(el.dataset.id));
+      await apiCall('/admin/data', 'POST', { action: 'trial-status', id: el.dataset.id, status });
+      await refresh('✅ حُدّثت حالة طلب الحصة التجريبية.');
+    },
+    'save-deletion': async (el) => {
+      const status = val('#del-status-' + CSS.escape(el.dataset.id));
+      if (status === 'completed' && !confirm('إتمام حذف هذا الحساب نهائياً من قاعدة البيانات؟ تأكد أنك تحققت من هوية صاحبه أولاً.')) return;
+      await apiCall('/admin/data', 'POST', { action: 'deletion-status', id: el.dataset.id, status });
+      await refresh(status === 'completed' ? '🗑️ تم حذف الحساب من قاعدة البيانات — احذف حساب الدخول أيضاً من Firebase Console.' : '✅ حُدّثت حالة طلب حذف الحساب.');
     },
     backup: async () => {
       const names = ['users', 'announcements', 'communityPosts', 'packages', 'coupons', 'round3Items', 'publicProfiles'];
@@ -742,6 +798,10 @@ export async function renderAdmin(ctx = {}) {
           badge: val('#pkg-badge'),
           easykashUrl: val('#pkg-easykashUrl'), // فارغ مسموح حتى يجهّزه صاحب الأكاديمية
           description: val('#pkg-description'),
+          teacherId: val('#pkg-teacherId') || null,
+          teacherName: (users.find((u) => u.id === val('#pkg-teacherId'))?.name) || '',
+          subject: val('#pkg-subject'), grade: val('#pkg-grade'),
+          sessionsCount: val('#pkg-sessions') === '' ? null : Number(val('#pkg-sessions')),
           active: $('#pkg-active').checked,
         };
         if (!payload.title || isNaN(payload.price)) throw new Error('عنوان الباقة وسعرها مطلوبان');
@@ -773,6 +833,10 @@ export async function renderAdmin(ctx = {}) {
           url: val('#cnt-url'), link: val('#cnt-url'),
           imageUrl: val('#cnt-imageUrl'),
           description: val('#cnt-description'),
+          teacherName: val('#cnt-teacherName'),
+          scheduleText: val('#cnt-scheduleText'),
+          startsAt: val('#cnt-startsAt') ? new Date(val('#cnt-startsAt')).toISOString() : null,
+          timezone: val('#cnt-timezone'),
           active: $('#cnt-active').checked,
         };
         if (!payload.title) throw new Error('عنوان المحتوى مطلوب');

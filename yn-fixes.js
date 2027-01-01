@@ -1,4 +1,4 @@
-// نسخة 20270101-phase1
+// نسخة 20270101-phase2
 (function(){
 "use strict";
 var WA="https://wa.me/201020423446";

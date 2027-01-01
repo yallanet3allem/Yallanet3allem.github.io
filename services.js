@@ -3,7 +3,7 @@
 import {
   collection, doc, getDoc, getDocs, query, where, limit
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { qrSvg } from './qr.js?v=20270101-phase1';
+import { qrSvg } from './qr.js?v=20270101-phase2';
 
 const ROLE_AR = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1538,6 +1538,8 @@ export async function renderProfile(ctx) {
       ${pendingNote(p.bioStatus, 'نبذتك الجديدة')}
       ${isTeacherLike ? `<label>رابط فيديو التعريف (يوتيوب أو غيره — يظهر بعد الاعتماد)
         <input id="pf-video" value="${esc(p.pendingVideoUrl || p.videoUrl || '')}" placeholder="https://"></label>
+      <label>جدولك ومواعيدك المتاحة (تظهر في بروفايلك العام بعد الاعتماد)
+        <textarea id="pf-schedule" rows="2" placeholder="مثال: الأحد والثلاثاء من 5 إلى 9 مساءً بتوقيت السعودية">${esc(p.scheduleText || p.availability || '')}</textarea></label>
         ${pendingNote(p.videoStatus, 'فيديو التعريف')}` : ''}
       <button class="btn" id="pf-save">حفظ بياناتي</button><p class="svc-msg" id="pf-msg"></p></section>
 
@@ -1603,7 +1605,7 @@ export async function renderProfile(ctx) {
     const data = {
       name: val(ctx, 'pf-name'), phone: val(ctx, 'pf-phone'), country: val(ctx, 'pf-country'),
       ...(role === 'teacher'
-        ? { subject: val(ctx, 'pf-subject'), experience: num(val(ctx, 'pf-experience')), curricula: val(ctx, 'pf-curricula') }
+        ? { subject: val(ctx, 'pf-subject'), experience: num(val(ctx, 'pf-experience')), curricula: val(ctx, 'pf-curricula'), scheduleText: val(ctx, 'pf-schedule') }
         : { grade: val(ctx, 'pf-grade') })
     };
     const bioChanged = bio && bio !== (p.bio || '') && bio !== (p.pendingBio || '');

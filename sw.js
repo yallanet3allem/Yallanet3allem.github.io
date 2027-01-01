@@ -1,5 +1,5 @@
 // أكاديمية يلا نتعلم — Service Worker — نسخة موحدة مع الموقع كله
-const VERSION = '20270101-phase1';
+const VERSION = '20270101-phase2';
 const C = 'yalla-' + VERSION;
 const ASSETS = [
   './', 'index.html', 'manifest.json',
