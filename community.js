@@ -1,4 +1,4 @@
-// نسخة الموقع 20270101-phase3
+// نسخة الموقع 20270101-dev1
 // مجتمع يلا نتعلم — تصميم «مجتمع 5» (زمردي × بيج)
 // يُستدعى من app.js:  import { renderCommunity } from './community.js';
 //                     await renderCommunity({ app, header, footer, user, profile, db, auth, WORKER, esc, api });
