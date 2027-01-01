@@ -299,7 +299,7 @@ export async function renderServices(ctx) {
       <button class="btn" id="rate-send">إرسال التقييم</button><p class="svc-msg" id="rate-msg"></p>` : ''}</section>
 
     <section class="svc-sec card" id="svc-wallet"><h2>👛 المحفظة والنقاط</h2>
-      <div class="stats"><div class="stat"><b>${esc(ctx.profile?.walletBalance ?? 0)}</b>رصيد المحفظة</div>
+      <div class="stats"><div class="stat"><b>${esc(ctx.profile?.walletBalance ?? '—')}</b>رصيد المحفظة</div>
       <div class="stat"><b>${esc(ctx.profile?.points ?? '—')}</b>نقاطي ⭐</div>
       <div class="stat"><b>${esc(ctx.profile?.studentCode || ctx.profile?.referralCode || '—')}</b>كودي</div></div>
       <div id="wallet-list" class="mt"><p class="muted">جارٍ تحميل الحركات…</p></div>
