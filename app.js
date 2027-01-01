@@ -7,7 +7,11 @@ const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
 const $=s=>document.querySelector(s),app=$('#app');
 let user=null,profile=null,roleSel='student';
 const roles={student:['طالب','أتعلم وأطوّر مهاراتي','assets/student.jpg'],teacher:['معلم','أعلّم وألهم الطلاب','assets/teacher.jpg'],parent:['ولي أمر','أتابع تقدم أبنائي','assets/parent.jpg'],agent:['وكيل تعليمي','أساعد الطلاب على التعلم','assets/agent.jpg']};
-async function api(path,body){const h={'Content-Type':'application/json'};if(user){try{h.Authorization='Bearer '+await user.getIdToken()}catch{}}const r=await fetch(WORKER+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||d.message||('HTTP '+r.status));return d}
+async function api(path,body){let method=body?'POST':'GET',payload=body;
+if(body&&typeof body==='object'&&('method'in body||'body'in body)){method=body.method||method;payload=body.body}
+const h={'Content-Type':'application/json'};if(user){try{h.Authorization='Bearer '+await user.getIdToken()}catch{}}
+const r=await fetch(WORKER+path,{method,headers:h,body:payload?JSON.stringify(payload):undefined});
+let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||d.message||('HTTP '+r.status));return d}
 const ctx=()=>({app,header,footer,user,profile,db,auth,WORKER,esc,api,roles});
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)};
 window.toast=toast;
@@ -44,9 +48,66 @@ function bottom(items){return `<nav class="bottomnav">${items.map(i=>`<a href="$
 function invite(){return `<div class="grid"><div class="card"><b>بطاقة الدعوة</b><p class="muted">شارك كودك مع طلابك</p><div id="qr"></div><button class="btn" onclick="copyInvite()">نسخ الرابط</button></div><div class="card" style="background:#f5f3ff"><b>شاراتي 🏅</b><p>معلم معتمد • عضو مؤسس • سفير يلا نتعلم</p><p class="muted">الشارات المكتسبة تظهر من حسابك الحقيقي</p></div></div><p><button class="btn ghost" onclick="logout()">⇄ تبديل الحساب</button></p>`}
 window.copyInvite=()=>navigator.clipboard?.writeText(location.origin+location.pathname+'#/register?ref='+(profile?.referralCode||user.uid));
 
-window.changeTeacherPhoto=async input=>{const f=input.files[0];if(!f)return;if(f.size>1500000){alert('الصورة كبيرة — اختر صورة أصغر من 1.5 ميجا');return}const r=new FileReader();r.onload=async()=>{try{await setDoc(doc(db,'users',user.uid),{pendingPhotoUrl:r.result,photoStatus:'pending'},{merge:true});profile={...profile,pendingPhotoUrl:r.result,photoStatus:'pending'};alert('أُرسلت صورتك للإدارة، وستظهر بعد الموافقة ✓');dashboard()}catch{alert('تعذر رفع الصورة الآن')}};r.readAsDataURL(f)};
+// ضغط الصورة في المتصفح قبل الرفع: أقصى بعد 640px وJPEG حتى تصغر
+// تحت حد الرفع، فلا تفشل صور كاميرا الموبايل الكبيرة.
+async function compressPhoto(file){
+  const bmp=await createImageBitmap(file).catch(()=>null);
+  let w,h,src;
+  if(bmp){w=bmp.width;h=bmp.height;src=bmp}
+  else{src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});w=src.naturalWidth;h=src.naturalHeight}
+  const scale=Math.min(1,640/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  for(const q of [0.85,0.75,0.65,0.55]){
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+    if(blob&&(blob.size<300000||q===0.55))return blob;
+  }
+  throw new Error('compress_failed');
+}
+window.changeTeacherPhoto=async input=>{
+  const f=input.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){alert('اختر ملف صورة من فضلك');return}
+  try{
+    const blob=await compressPhoto(f);
+    const preview=URL.createObjectURL(blob);
+    const img=document.querySelector('.tphoto img');if(img)img.src=preview;
+    // الرفع الرسمي عبر Worker: يحفظ الملف ويربطه معلّقاً بانتظار اعتماد الإدارة
+    const form=new FormData();
+    form.append('file',blob,'profile.jpg');form.append('fileName','profile.jpg');
+    form.append('contentType','image/jpeg');form.append('purpose','profile');
+    const token=await user.getIdToken();
+    const r=await fetch(WORKER+'/files/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+    profile={...profile,pendingPhotoFileId:d.metadata?.fileId||d.fileId||null,pendingPhotoUrl:preview,photoStatus:'pending'};
+    alert('أُرسلت صورتك للإدارة، وستظهر للطلاب بعد الموافقة ✓');
+    dashboard();
+  }catch(e){console.error(e);alert('تعذر رفع الصورة الآن — تأكد من الإنترنت وجرّب صورة أخرى')}
+};
+// المعاينة تبقى بعد تحديث الصفحة: تنزيل الصورة المعلّقة/المعتمدة من Worker
+async function loadOwnPhoto(){
+  const fileId=profile?.pendingPhotoFileId||profile?.photoFileId;
+  const img=document.querySelector('.tphoto img');
+  if(!fileId||!img||profile?.pendingPhotoUrl?.startsWith('blob:'))return;
+  try{
+    const token=await user.getIdToken();
+    const r=await fetch(WORKER+'/files/download',{method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({fileId})});
+    if(r.ok)img.src=URL.createObjectURL(await r.blob());
+  }catch{}
+}
 window.editBio=()=>{$('#bioEdit').hidden=false;$('#bioInput').focus()};
-window.saveBio=async()=>{const v=$('#bioInput').value.trim();if(!v)return;try{await setDoc(doc(db,'users',user.uid),{pendingBio:v,bioStatus:'pending'},{merge:true});profile={...profile,pendingBio:v,bioStatus:'pending'};alert('أُرسلت نبذتك للإدارة، وستظهر بعد الموافقة ✓');dashboard()}catch{alert('تعذر حفظ النبذة الآن')}};
+window.saveBio=async()=>{
+  const v=$('#bioInput').value.trim();
+  if(!v){alert('اكتب نبذة مختصرة أولاً');return}
+  try{
+    await api('/profile/bio',{bio:v});
+    profile={...profile,pendingBio:v,bioStatus:'pending'};
+    alert('أُرسلت نبذتك للإدارة، وستظهر للطلاب بعد الموافقة ✓');
+    dashboard();
+  }catch(e){console.error(e);alert('تعذر حفظ النبذة الآن — تأكد من الإنترنت وحاول مرة أخرى')}
+};
 async function dashboard(){if(!user){location.hash='#/login';return}const role=profile?.role||roleSel;let body='';
 if(role==='admin'){body=dashHead('لوحة الإدارة — جميع الصلاحيات')+`<section class="banner" style="background:#3d2110"><h2>إدارة أكاديمية يلا نتعلم</h2><p>المستخدمون والاعتمادات والباقات والمحتوى والأرقام والنسخ الاحتياطي</p><a class="btn" href="#/admin">فتح لوحة الإدارة الكاملة</a></section><div class="tiles">${[['👥 المستخدمون والاعتمادات','معلمون ووكلاء وصور ومنشورات','#/admin'],['🎁 الباقات والعروض','أسعار وصور وEasyKash وكوبونات','#/admin'],['👥 المجتمع','إشراف ونشر وإعلانات ممولة','#/community'],['📊 الأرقام والتقارير','أرقام حقيقية ونسخ احتياطي','#/admin']].map(t=>`<a class="tile" href="${t[2]}"><div style="font-size:42px">${t[0].split(' ')[0]}</div><b>${t[0]}</b><p>${t[1]}</p></a>`).join('')}</div>`}
 else if(role==='student'){body=dashHead('جاهز نكمل رحلة التعلم اليوم؟')+`<div class="card"><b>طالب</b> • كودي: ${esc(profile?.studentCode||'يظهر بعد التفعيل')} • ⭐ نقاطي ${profile?.points??100}</div><section class="banner orange"><small>⭐ ابدأ رحلة التعلم ✈️</small><h2>احجز حصة تجريبية مجانية</h2><p>اكتشف أسلوبنا في التعلم وابدأ الآن</p><a class="btn ghost" href="#/trial">احجز الآن ←</a><img src="assets/banner.jpg" style="width:150px;border-radius:18px;float:left"></section><div class="tiles">${[['دروسي','دروسك وموادك التعليمية','assets/lessons.jpg','#/free-lessons'],['معلموني','معلموك المتابعون','assets/teachers.jpg','#/teachers'],['جدول حصصي','مواعيد الحصص القادمة','assets/schedule.jpg','#/schedule'],['المجتمع','تواصل وشارك مع زملائك','assets/community.jpg','#/community']].map(t=>`<a class="tile" href="${t[3]}"><img src="${t[2]}"><b>${t[0]}</b><p>${t[1]}</p></a>`).join('')}</div><a class="wide" href="#/services"><img src="assets/homework.jpg"><div><b style="font-size:22px">واجباتي</b><p>الواجبات والتسليم والتصحيح</p></div><span class="btn">عرض الكل</span></a>`}
@@ -60,7 +121,7 @@ if(exp>=10||lessons>=300){badge='معلم كبير';badgeNote='خبرة 10+ سن
 else if(exp>=5||lessons>=150){badge='معلم خبير';badgeNote='خبرة 5+ سنوات أو 150+ حصة'}
 else if(exp>=3||lessons>=50){badge='معلم أول';badgeNote='خبرة 3+ سنوات أو 50+ حصة'}
 const pct=Math.min(100,Math.round(lessons/8*100)), remain=Math.max(0,8-lessons);
-const photo=profile?.photoUrl||profile?.pendingPhotoUrl||'assets/teacher.jpg';
+const photo=profile?.pendingPhotoUrl||profile?.photoUrl||profile?.photoURL||'assets/teacher.jpg';
 const bio=profile?.bio||profile?.pendingBio||'أضف نبذة مختصرة عن خبرتك وأسلوبك في التدريس لتظهر لطلابك بعد موافقة الإدارة.';
 const complete=profile?.profilePercent??75;
 body=`<div class="dhead"><img src="assets/logo.png"><div><b>يلا نتعلم</b><div class="muted">أكاديمية للتعليم عن بعد</div></div><span style="flex:1"></span><a class="iconbtn" href="#/notifications">🔔</a><button class="btn ghost" onclick="logout()">خروج ⎋</button></div>
@@ -81,7 +142,7 @@ body=`<div class="dhead"><img src="assets/logo.png"><div><b>يلا نتعلم</b
 <div class="grid"><div class="card invite-card"><b>🎁 بطاقة الدعوة</b><p class="muted">شارك رابطك وادعُ طلابك للانضمام إليك</p><div class="qrbox">▦</div><p class="muted">امسح الرمز للدعوة</p><button class="btn" onclick="copyInvite()">نسخ الرابط 🔗</button></div>
 <div class="card"><b>شاراتي</b><div class="badges"><div>🏅<b>معلم معتمد</b></div><div>🏆<b>${badge}</b></div></div><p class="muted">المعتمد باعتماد الإدارة • أول: 3+ سنوات أو 50 حصة • خبير: 5+ سنوات أو 150 حصة • كبير: 10+ سنوات أو 300 حصة</p><a href="#/achievements">شهاداتك وإنجازاتك ‹</a></div></div>
 <p><button class="btn ghost" onclick="logout()">⇄ تبديل الحساب</button></p>`;
-app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📅 الحصص','#/schedule'],['＋','#/schedule'],['👥 الطلاب','#/community'],['👤 حسابي','#/profile']]);return}
+app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📅 الحصص','#/schedule'],['＋','#/schedule'],['👥 الطلاب','#/community'],['👤 حسابي','#/profile']]);loadOwnPhoto();return}
 else if(role==='parent'){body=dashHead('لوحة ولي الأمر')+`<section class="banner orange"><h2>تابع تقدم أبنائك</h2><p>تقارير وحضور ودرجات ومتابعة مستمرة</p></section><div class="tiles">${[['أبنائي','الأبناء المرتبطون','👨‍👩‍👧','#/dashboard'],['تقارير التقدم','بالمخططات','📈','#/services'],['جدول الحصص','مواعيد الأبناء','📅','#/schedule'],['المجتمع','مجتمع الأكاديمية','👥','#/community']].map(t=>`<a class="tile" href="${t[3]}"><div style="font-size:42px">${t[2]}</div><b>${t[0]}</b><p>${t[1]}</p></a>`).join('')}</div>`}
 else{body=dashHead('لوحة الوكيل التعليمي')+`<section class="banner orange"><h2>شارك رابط الإحالة واكسب عمولة</h2><p>تابع معلميك وعمولاتك</p></section><div class="tiles">${[['معلموني المحالون','حالة الاعتماد','🧑‍🏫','#/teachers'],['عمولاتي','الأرباح والسحب','💰','#/pricing'],['المجتمع','مجتمع الأكاديمية','👥','#/community'],['أدوات التسويق','روابط وQR','📣','#/teacher-tools']].map(t=>`<a class="tile" href="${t[3]}"><div style="font-size:42px">${t[2]}</div><b>${t[0]}</b><p>${t[1]}</p></a>`).join('')}</div>`}
 body+=`<div class="card" style="margin:14px 0"><b>ملفك مكتمل ${profile?.profilePercent??75}%</b><div class="progress"><i style="width:${profile?.profilePercent??75}%"></i></div><p class="muted">المتبقي: صورة البروفايل • فيديو الشرح التعريفي</p><a class="btn" href="#/profile">استكمال الملف ←</a></div><div class="stats"><div class="stat"><b>${profile?.teachersCount??'—'}</b>معلموني/طلابي</div><div class="stat"><b>—</b>حصص قادمة</div><div class="stat"><b>—</b>مجموعاتي النشطة</div></div><section class="card" style="margin:14px 0;text-align:center"><img src="assets/upcoming.jpg" style="width:110px;border-radius:18px"><h3>حصصك القادمة</h3><p class="muted">لا توجد حصص قادمة حالياً</p><a class="btn ghost" href="#/trial">احجز حصة</a></section><h3>اختصارات أدواتي</h3><div class="grid">${['الاختبارات 📝','ملفاتي 📁','نتائجي 📊','المحادثات 💬','الدعم 🎧','الإعدادات ⚙️'].map(x=>`<a class="card" href="#/services" style="text-align:center"><b>${x}</b></a>`).join('')}</div>`+invite();
