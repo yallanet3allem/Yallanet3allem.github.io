@@ -4,7 +4,7 @@
 // api (اختياري): دالة api(path,{method,body}) أو كائن فيه get/post/put/patch/delete/request
 // وتتولى هي إرفاق توكن تسجيل دخول الإدارة عند مناداة نقاط /admin/* على الـ Worker.
 import {
-  collection, getDocs, doc, addDoc, setDoc, updateDoc, deleteDoc, serverTimestamp,
+  collection, getDocs, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const ROLE_LABELS = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
@@ -104,13 +104,14 @@ export async function renderAdmin(ctx = {}) {
     try { return await fn(); } catch (e) { errors.push(`${label}: ${e.message || e}`); return fallback; }
   };
 
-  const [users, announcements, communityPosts, fsPackages, coupons, content] = await Promise.all([
+  const [users, announcements, communityPosts, fsPackages, coupons, content, siteSettings] = await Promise.all([
     grab('المستخدمون', () => loadCollection('users')),
     grab('منشورات المجتمع', () => loadCollection('announcements')),
     grab('منشورات إضافية', () => loadCollection('communityPosts')),
     grab('باقات Firestore', () => loadCollection('packages')),
     grab('الكوبونات', () => loadCollection('coupons')),
     grab('المحتوى', () => loadCollection('round3Items')),
+    grab('إعدادات الموقع', async () => { const d = await getDoc(doc(db, 'siteSettings', 'main')); return d.exists() ? d.data() : {}; }, {}),
   ]);
 
   // الباقات: محاولة نقاط الـ Worker العامة أولاً ثم دمج نسخة Firestore فوقها
@@ -176,6 +177,7 @@ export async function renderAdmin(ctx = {}) {
       <label style="flex:1;min-width:140px">الدور<select id="role-${esc(u.id)}">${roleOptions(u.role)}</select></label>
       <label style="flex:1;min-width:140px">الحالة<select id="status-${esc(u.id)}">${statusOptions(u.status || 'active')}</select></label>
       <button class="btn sm" data-action="save-user" data-id="${esc(u.id)}">حفظ الدور والحالة</button>
+      <button class="btn sm red" data-action="delete-user" data-id="${esc(u.id)}">🗑️ حذف المستخدم</button>
     </div></div>`;
 
   const personApproval = (u) => `<div class="card">
@@ -282,10 +284,62 @@ export async function renderAdmin(ctx = {}) {
     <nav class="adm-nav">
       ${[['📊 الأرقام', 'adm-numbers'], ['👥 المستخدمون', 'adm-users'], ['✅ الاعتمادات', 'adm-approvals'],
          ['🎁 الباقات', 'adm-packages'], ['🏷️ الكوبونات', 'adm-coupons'], ['📚 المحتوى', 'adm-content'],
-         ['💾 النسخة الاحتياطية', 'adm-backup'], ['🤖 الخدمات', 'adm-services']]
+         ['📣 نشر منشور', 'adm-publish'], ['⚙️ إعدادات الموقع والأيقونات', 'adm-settings'], ['💾 النسخة الاحتياطية', 'adm-backup'], ['🤖 الخدمات', 'adm-services']]
         .map(([t, id]) => `<a class="chip" href="javascript:void(0)" data-action="scroll" data-target="${id}">${t}</a>`).join('')}
       <button class="btn sm ghost" data-action="refresh">🔄 تحديث البيانات</button>
     </nav>
+
+    
+    <section class="adm-sec" id="adm-identity"><div class="card" style="text-align:center;background:linear-gradient(135deg,#fff8ec,#f7ead2);border:2px solid #d9b36c">
+      <div style="position:relative;width:130px;margin:0 auto">
+        <img id="adm-photo" src="${esc(safeUrl(profile?.photoURL || profile?.avatarUrl || siteSettings.adminPhotoUrl) || 'assets/logo.png')}" style="width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #b8860b;background:#fff" alt="شعار أكاديمية يلا نتعلم">
+        <label for="adm-photo-file" title="تغيير صورة الإدارة" style="position:absolute;bottom:2px;inset-inline-end:2px;width:40px;height:40px;border-radius:50%;background:#b8860b;color:#fff;font-size:26px;line-height:38px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)">＋</label>
+        <input id="adm-photo-file" type="file" accept="image/*" style="display:none">
+      </div>
+      <h1 style="margin:10px 0 2px">أكاديمية يلا نتعلم</h1>
+      <div><span class="badge">🛡️ إدارة الأكاديمية — جميع الصلاحيات</span></div>
+      <p class="muted" id="adm-bio-view">${esc(profile?.bio || siteSettings.adminBio || 'أكاديمية للتعليم عن بعد لجميع المواد والمناهج ودول الخليج')}</p>
+      <form data-form="admin-bio" style="max-width:640px;margin:0 auto;text-align:right">
+        <label>نبذة عن إدارة الأكاديمية<textarea id="adm-bio" rows="2" placeholder="اكتب نبذة مختصرة تظهر باسم أكاديمية يلا نتعلم">${esc(profile?.bio || siteSettings.adminBio || '')}</textarea></label>
+        <button class="btn" type="submit">💾 حفظ النبذة</button>
+      </form>
+      <p class="muted" style="font-size:13px">اضغط علامة ＋ على الشعار لتغيير صورة بروفايل الإدارة — تُنشر فوراً باسم الأكاديمية.</p>
+    </div></section>
+
+    <section class="adm-sec" id="adm-publish"><h2>📣 نشر منشور باسم أكاديمية يلا نتعلم</h2>
+      <form class="card" data-form="admin-post">
+        <div class="adm-form">
+          <label>عنوان المنشور<input id="post-title" placeholder="إعلان من إدارة الأكاديمية"></label>
+          <label>التصنيف<select id="post-category"><option value="announcements">📣 إعلان</option><option value="posts">منشور</option><option value="challenges">🏆 تحدي / مسابقة</option><option value="questions">سؤال</option></select></label>
+          <label class="full">نص المنشور *<textarea id="post-body" rows="3" required placeholder="اكتب منشور الإدارة هنا..."></textarea></label>
+          <label class="adm-check"><input type="checkbox" id="post-pinned"> 📌 تثبيت المنشور أعلى المجتمع</label>
+        </div>
+        <button class="btn" type="submit">📣 نشر الآن في المجتمع</button>
+        <a class="btn ghost" href="#/community">فتح المجتمع والإشراف</a>
+      </form>
+      <h3>أحدث منشورات المجتمع (${num(posts.length)})</h3>
+      <div class="grid">${posts.length ? posts.slice(0, 20).map((p) => `<div class="card">
+        <b>${esc(p.title || p.authorName || 'منشور')}</b> <span class="badge">${esc(p.authorName || '')}</span>
+        <span class="badge">${esc(STATUS_LABELS[p.status] || p.status || 'منشور')}</span>${p.pinned ? ' <span class="badge">📌 مثبت</span>' : ''}
+        <p>${esc(String(p.body || p.text || '').slice(0, 300))}</p>
+        <div class="row">
+          <button class="btn sm ghost" data-action="pin-post" data-id="${esc(p.id)}" data-col="${esc(p._collection)}" data-pinned="${p.pinned ? '1' : ''}">${p.pinned ? 'إلغاء التثبيت' : '📌 تثبيت'}</button>
+          <button class="btn sm red" data-action="delete-post" data-id="${esc(p.id)}" data-col="${esc(p._collection)}">حذف</button>
+        </div></div>`).join('') : empty('لا منشورات بعد.')}</div>
+    </section>
+
+    <section class="adm-sec" id="adm-settings"><h2>⚙️ إعدادات الموقع والأيقونات والمزايا</h2>
+      <form class="card" data-form="site-settings">
+        <p class="muted">تحكّم في ظهور أيقونات ومزايا الموقع للزوار والطلاب — التغيير يسري فور الحفظ.</p>
+        <div class="adm-form">
+          ${[['community','👥 المجتمع'],['teachers','🧑‍🏫 المعلمون'],['pricing','🎁 الباقات والأسعار'],['freeLessons','🎬 الدروس المجانية'],['games','🎮 الألعاب'],['store','📖 متجر الملازم'],['assistant','🤖 المساعد الذكي'],['trial','🎓 الحصة التجريبية'],['installPopup','📱 نافذة تثبيت التطبيق']].map(([k,t])=>`<label class="adm-check"><input type="checkbox" id="set-${k}" ${siteSettings.features?.[k]===false?'':'checked'}> ${t}</label>`).join('')}
+          <label class="full">شريط إعلان أعلى الموقع (فارغ = لا يظهر)<input id="set-banner" value="${esc(siteSettings.bannerText || '')}" placeholder="مثال: التسجيل مفتوح للفصل الجديد"></label>
+          <label>رقم واتساب الأكاديمية<input id="set-whatsapp" value="${esc(siteSettings.whatsapp || '201020423446')}"></label>
+          <label>اسم الأكاديمية<input id="set-name" value="${esc(siteSettings.academyName || 'أكاديمية يلا نتعلم')}"></label>
+        </div>
+        <button class="btn" type="submit">💾 حفظ إعدادات الموقع</button>
+      </form>
+    </section>
 
     <section class="adm-sec" id="adm-numbers"><h2>📊 الأرقام</h2>
       <div class="grid">
@@ -301,6 +355,23 @@ export async function renderAdmin(ctx = {}) {
     </section>
 
     <section class="adm-sec" id="adm-users"><h2>👥 المستخدمون (${num(users.length)})</h2>
+      
+      <form class="card" data-form="add-user">
+        <h3>➕ إضافة معلم / طالب / ولي أمر / وكيل</h3>
+        <div class="adm-form">
+          <label>الاسم *<input id="nu-name" required></label>
+          <label>الإيميل *<input id="nu-email" type="email" required></label>
+          <label>كلمة سر مؤقتة *<input id="nu-pass" type="text" required minlength="6" placeholder="يسلّمها للمستخدم ويغيّرها"></label>
+          <label>الصفة<select id="nu-role"><option value="teacher">معلم</option><option value="student">طالب</option><option value="parent">ولي أمر</option><option value="agent">وكيل تعليمي</option></select></label>
+          <label>رقم واتساب<input id="nu-phone"></label>
+          <label>المادة (للمعلم)<input id="nu-subject"></label>
+          <label>الدولة<input id="nu-country"></label>
+          <label>الصف (للطالب)<input id="nu-grade"></label>
+          <label>الحالة<select id="nu-status"><option value="active">نشط فوراً</option><option value="pending">بانتظار الاعتماد</option></select></label>
+        </div>
+        <button class="btn" type="submit">➕ إنشاء الحساب وإضافته</button>
+        <p class="muted" style="font-size:13px">يُنشأ حساب دخول حقيقي بالإيميل وكلمة السر المؤقتة، ويظهر فوراً في قائمة المستخدمين.</p>
+      </form>
       <input id="adm-user-search" type="search" placeholder="ابحث بالاسم أو الإيميل أو رقم الواتساب أو الدور...">
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
         ${users.length ? users.slice(0, 300).map(userCard).join('') : empty('لا مستخدمون محمّلون بعد — تأكد من قواعد Firestore وصلاحية حساب الإدارة.')}
@@ -661,6 +732,20 @@ export async function renderAdmin(ctx = {}) {
       await deleteDoc(doc(db, 'round3Items', el.dataset.id));
       await refresh('🗑️ حُذف عنصر المحتوى.');
     },
+    'delete-user': async (el) => {
+      const u = users.find((x) => x.id === el.dataset.id);
+      if (!u) return;
+      if (u.id === user.uid) throw new Error('لا يمكنك حذف حساب الإدارة الخاص بك');
+      if (!confirm(`حذف ${ROLE_LABELS[u.role] || ''} «${u.name || u.email || ''}» نهائياً من الأكاديمية؟`)) return;
+      await deleteDoc(doc(db, 'users', u.id));
+      try { await deleteDoc(doc(db, 'publicProfiles', u.id)); } catch { /* لا بروفايل عام */ }
+      try { await apiCall('/admin/user-delete', 'POST', { uid: u.id }); } catch { /* حساب الدخول قد يبقى بلا صلاحيات */ }
+      await refresh(`🗑️ حُذف ${u.name || ''} من الأكاديمية.`);
+    },
+    'pin-post': async (el) => {
+      await updateDoc(doc(db, el.dataset.col, el.dataset.id), { pinned: !el.dataset.pinned, updatedAt: serverTimestamp() });
+      await refresh(el.dataset.pinned ? 'أُلغي تثبيت المنشور.' : '📌 ثُبّت المنشور أعلى المجتمع.');
+    },
     backup: async () => {
       const names = ['users', 'announcements', 'communityPosts', 'packages', 'coupons', 'round3Items', 'publicProfiles'];
       const backup = { academy: 'يلا نتعلم', exportedAt: new Date().toISOString(), exportedBy: user.uid, collections: {}, errors: {} };
@@ -760,8 +845,85 @@ export async function renderAdmin(ctx = {}) {
         if (id) await updateDoc(doc(db, 'round3Items', id), payload);
         else await addDoc(collection(db, 'round3Items'), { ...payload, createdAt: serverTimestamp() });
         await refresh('✅ حُفظ عنصر المحتوى.');
+      } else if (kind === 'admin-bio') {
+        const bio = val('#adm-bio');
+        await setDoc(doc(db, 'users', user.uid), { name: 'أكاديمية يلا نتعلم', bio, updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(doc(db, 'publicProfiles', user.uid), { name: 'أكاديمية يلا نتعلم', role: 'admin', bio, status: 'active', updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(doc(db, 'siteSettings', 'main'), { adminBio: bio, updatedAt: serverTimestamp(), updatedBy: user.uid }, { merge: true });
+        await refresh('✅ حُفظت نبذة إدارة الأكاديمية.');
+      } else if (kind === 'admin-post') {
+        const body = val('#post-body');
+        if (!body) throw new Error('نص المنشور مطلوب');
+        await addDoc(collection(db, 'announcements'), {
+          title: val('#post-title') || 'إعلان من إدارة الأكاديمية', body, text: body,
+          category: val('#post-category') || 'announcements', pinned: $('#post-pinned').checked,
+          status: 'approved', authorId: user.uid, authorName: 'أكاديمية يلا نتعلم', authorRole: 'admin',
+          createdAt: serverTimestamp(), approvedAt: serverTimestamp(), approvedBy: user.uid,
+        });
+        await refresh('📣 نُشر منشور الإدارة في المجتمع فوراً.');
+      } else if (kind === 'site-settings') {
+        const features = {};
+        for (const k of ['community','teachers','pricing','freeLessons','games','store','assistant','trial','installPopup'])
+          features[k] = $('#set-' + k).checked;
+        await setDoc(doc(db, 'siteSettings', 'main'), {
+          features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'),
+          academyName: val('#set-name') || 'أكاديمية يلا نتعلم',
+          updatedAt: serverTimestamp(), updatedBy: user.uid,
+        }, { merge: true });
+        await refresh('✅ حُفظت إعدادات الموقع والأيقونات والمزايا.');
+      } else if (kind === 'add-user') {
+        const name = val('#nu-name'), email = val('#nu-email'), pass = val('#nu-pass'), role = val('#nu-role');
+        if (!name || !email || pass.length < 6) throw new Error('الاسم والإيميل وكلمة سر 6 أحرف على الأقل مطلوبة');
+        const { initializeApp, deleteApp } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+        const { getAuth, createUserWithEmailAndPassword, signOut } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+        const secondary = initializeApp(ctx.auth.app.options, 'admin-create-' + Date.now());
+        try {
+          const cred = await createUserWithEmailAndPassword(getAuth(secondary), email, pass);
+          await setDoc(doc(db, 'users', cred.user.uid), {
+            name, email, role, phone: val('#nu-phone'), subject: val('#nu-subject'),
+            country: val('#nu-country'), grade: val('#nu-grade'), status: val('#nu-status') || 'active',
+            createdAt: serverTimestamp(), createdBy: user.uid,
+          });
+          if (['teacher','agent'].includes(role) && val('#nu-status') === 'active')
+            await setDoc(doc(db, 'publicProfiles', cred.user.uid), { name, role, subject: val('#nu-subject'), country: val('#nu-country'), status: 'active', updatedAt: serverTimestamp() }, { merge: true });
+          await signOut(getAuth(secondary)).catch(() => {});
+          await refresh(`✅ أُنشئ حساب ${ROLE_LABELS[role]} «${name}» — سلّمه الإيميل وكلمة السر المؤقتة.`);
+        } finally { await deleteApp(secondary).catch(() => {}); }
       }
     } catch (err) { fail(err); }
+  });
+
+  // تغيير صورة بروفايل الإدارة (الشعار) — ضغط ثم رفع عبر Worker ونشر فوري
+  const photoInput = root.querySelector('#adm-photo-file');
+  photoInput?.addEventListener('change', async () => {
+    const file = photoInput.files?.[0];
+    if (!file) return;
+    try {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 640 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      let blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.85));
+      if (blob.size > 300000) blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.6));
+      const preview = root.querySelector('#adm-photo');
+      if (preview) preview.src = URL.createObjectURL(blob);
+      const form = new FormData();
+      form.append('file', blob, 'admin-photo.jpg'); form.append('purpose', 'profile');
+      const token = await user.getIdToken(true);
+      const r = await fetch(String(WORKER).replace(/\/$/, '') + '/files/upload',
+        { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || d.message || ('HTTP ' + r.status));
+      const fileId = d.fileId || d.id || d.file?.id || '';
+      const patch = { name: 'أكاديمية يلا نتعلم', photoStatus: 'approved', updatedAt: serverTimestamp() };
+      if (fileId) patch.photoFileId = fileId;
+      if (d.url) { patch.photoURL = d.url; patch.avatarUrl = d.url; }
+      await setDoc(doc(db, 'users', user.uid), patch, { merge: true });
+      await setDoc(doc(db, 'publicProfiles', user.uid), { name: 'أكاديمية يلا نتعلم', role: 'admin', status: 'active', ...patch }, { merge: true });
+      await setDoc(doc(db, 'siteSettings', 'main'), { adminPhotoFileId: fileId, adminPhotoUrl: d.url || '', updatedAt: serverTimestamp() }, { merge: true });
+      await refresh('✅ حُدّثت صورة بروفايل إدارة الأكاديمية ونُشرت فوراً.');
+    } catch (err) { fail(new Error('تعذر رفع صورة الإدارة الآن [' + (err.message || err) + ']')); }
   });
 }
 
