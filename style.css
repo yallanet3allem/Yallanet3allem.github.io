@@ -333,7 +333,7 @@ body{background:linear-gradient(#fffaf3,#fff3e2);color:#431407}
 .uni-nav a.on{box-shadow:0 16px 30px #f9731673,0 0 0 6px #fff3e2!important}
 @media(max-width:420px){.uni-nav .uni-center{width:auto;height:auto;flex-basis:0}.uni-nav .uni-center .yt-ic{width:36px;height:25px}.uni-nav .uni-center small{font-size:10px}}
 
-/* إصلاح تداخل الهيدر على الموبايل 20270102-headerfix1 */
+/* إصلاح تداخل الهيدر على الموبايل 20270102-headerfix2 */
 header.top .logo{flex:0 0 auto}
 header.top .logo-txt{white-space:nowrap}
 @media(max-width:640px){
@@ -350,3 +350,5 @@ header.top .logo-txt{white-space:nowrap}
  header.top .logo{font-size:13.5px;gap:5px}
  header.top .btn{padding:8px 10px;font-size:12.5px}
 }
+
+.uni-subs img{object-fit:contain!important;object-position:center}
