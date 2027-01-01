@@ -210,3 +210,15 @@ body:has(.teacher1){background:linear-gradient(180deg,#fff7ea,#fff1dd 45%,#fffaf
  .ttiles1{gap:10px}.ttile1{min-height:196px;padding:10px 7px 14px;border-radius:24px}.ttile1 .tic3d{height:96px;border-radius:19px}.ttile1 b{font-size:17px}.ttile1 p{font-size:13px}
 }
 @media(max-width:380px){.tphoto1{flex-basis:122px}.tphoto1 img{width:122px;height:122px}.tgreet1{font-size:22px}.tmain1 .tname-orange{font-size:27px}.tfree1 h2{font-size:24px}.ttile1 b{font-size:15px}}
+
+/* teacherfix4: name fallback, full-width bio, small rectangular pending chips */
+.tprofile1{flex-wrap:wrap}
+.tmain1{flex:1 1 190px;min-width:0}
+.tmain1 .tname-orange{overflow-wrap:anywhere;line-height:1.25}
+.tnamefix{display:block;width:fit-content;margin:0 0 10px;font-size:13px;font-weight:800;color:#c2410c;background:#fff;border:1px dashed #fdba74;border-radius:10px;padding:6px 10px}
+.tbio1{flex:1 1 100%;box-sizing:border-box;z-index:1}
+.tbio1 p{overflow-wrap:anywhere;line-height:1.8}
+.pendrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pendrow:empty{display:none}
+.pendnote{display:inline-flex;align-items:center;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:700;line-height:1.5;margin:0!important;white-space:normal}
+@media(max-width:620px){.tmain1{flex-basis:150px}.pendnote{font-size:12px}}
