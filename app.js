@@ -5,7 +5,9 @@ const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "auth
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
 const $=s=>document.querySelector(s),app=$('#app');
-let user=null,profile=null,roleSel='student';
+let user=null,profile=null,roleSel='student',siteSet=null;
+const feat=k=>siteSet?.features?.[k]!==false;
+async function loadSettings(){try{const d=await getDoc(doc(db,'siteSettings','main'));if(d.exists())siteSet=d.data()}catch{} if(siteSet?.bannerText&&!document.querySelector('.sitebanner')){const b=document.createElement('div');b.className='sitebanner';b.style.cssText='background:#8a5a12;color:#fff;text-align:center;padding:10px;font-weight:700';b.textContent=siteSet.bannerText;document.body.prepend(b)} if(!feat('installPopup')){const p=document.querySelector('#installPopup');if(p)p.remove()}}
 const roles={student:['طالب','أتعلم وأطوّر مهاراتي','assets/student.jpg'],teacher:['معلم','أعلّم وألهم الطلاب','assets/teacher.jpg'],parent:['ولي أمر','أتابع تقدم أبنائي','assets/parent.jpg'],agent:['وكيل تعليمي','أساعد الطلاب على التعلم','assets/agent.jpg']};
 async function api(path,body){let method=body?'POST':'GET',payload=body;
 if(body&&typeof body==='object'&&('method'in body||'body'in body)){method=body.method||method;payload=body.body}
@@ -16,7 +18,7 @@ const ctx=()=>({app,header,footer,user,profile,db,auth,WORKER,esc,api,roles});
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)};
 window.toast=toast;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function header(){return `<header class="top"><a class="logo" href="#/"><img src="assets/logo.png"> أكاديمية <span>يلا نتعلم</span></a><nav><a href="#/teachers">المعلمون</a><a href="#/free-lessons">دروس مجانية</a><a href="#/games">الألعاب</a><a href="#/store">متجر الملازم</a><a href="#/community">المجتمع</a><a href="#/pricing">الباقات</a></nav><span style="flex:1"></span>${user?`<a class="btn" href="#/dashboard">حسابي</a>`:`<a class="btn ghost" href="#/login">تسجيل الدخول</a><a class="btn" href="#/register">إنشاء حساب</a>`}</header>`}
+function header(){return `<header class="top"><a class="logo" href="#/"><img src="assets/logo.png"> أكاديمية <span>يلا نتعلم</span></a><nav>${[['teachers','#/teachers','المعلمون'],['freeLessons','#/free-lessons','دروس مجانية'],['games','#/games','الألعاب'],['store','#/store','متجر الملازم'],['community','#/community','المجتمع'],['pricing','#/pricing','الباقات']].filter(x=>feat(x[0])).map(x=>`<a href="${x[1]}">${x[2]}</a>`).join('')}</nav><span style="flex:1"></span>${user?`<a class="btn" href="#/dashboard">حسابي</a>`:`<a class="btn ghost" href="#/login">تسجيل الدخول</a><a class="btn" href="#/register">إنشاء حساب</a>`}</header>`}
 function footer(){return `<footer><div class="cols"><div><b>أكاديمية يلا نتعلم</b><p>أكاديمية للتعليم عن بعد • جميع المواد والمناهج ودول الخليج</p><p>واتساب +201020423446</p></div><div><b>الأكاديمية</b><p><a href="#/about">من نحن</a><br><a href="#/teachers">المعلمون</a><br><a href="#/pricing">الباقات</a><br><a href="#/trial">حصة تجريبية</a></p></div><div><b>خدماتنا</b><p><a href="#/free-lessons">دروس مجانية</a><br><a href="#/games">الألعاب</a><br><a href="#/store">متجر الملازم</a><br><a href="#/community">المجتمع</a></p></div><div><b>الدعم والقانون</b><p><a href="https://wa.me/201020423446">تواصل واتساب</a><br><a href="#/terms">الشروط والأحكام</a><br><a href="#/privacy">سياسة الخصوصية</a></p></div></div></footer>`}
 function landing(){const portals=[['المجتمع','👥','#/community'],['الدفع','💳','#/pricing'],['ملفي','👤','#/dashboard'],['تعليمي','📚','#/dashboard'],['المعلمون','🧑‍🏫','#/teachers'],['الباقات','🎁','#/pricing'],['المكتبة','📖','#/store'],['الألعاب','🎮','#/games'],['الامتحانات','📝','#/dashboard'],['الخدمات','🛠️','#/services']];
 const subs=[['الرياضيات','من الصف الأول للثانوي','÷×','design8-math'],['اللغة العربية','نحو • بلاغة • قراءة','📖','design8-arabic'],['اللغة الإنجليزية','محادثة • قواعد • كتابة','Aa','design8-english'],['العلوم','أحياء • كيمياء • فيزياء','⚗️','design8-science'],['القرآن الكريم','تلاوة • حفظ • تجويد','🕌','design8-quran'],['الحاسب والمهارات','برمجة • تفكير • إبداع','</>','design8-computer']];
@@ -24,7 +26,7 @@ app.innerHTML=header()+`<main class="wrap d8"><section class="d8hero"><div class
 <section class="d8why"><h2>ليه تختارنا؟</h2><p class="muted">لأننا نهتم بكل تفصيلة في رحلة التعلم</p><div class="d8whygrid">${[['🎓','معلمون متميزون','بأدوات حديثة وممتعة'],['👨‍👩‍👧','متابعة فردية','خطة مخصصة لكل طالب'],['📊','تقارير لأولياء الأمور','متابعة دورية للتقدم'],['💻','حصص تفاعلية','نخبة من المعلمين المعتمدين'],['🕐','مرونة في المواعيد','حسب توقيت دولتك'],['💰','أسعار مناسبة','تظهر بعد التسجيل'],['🎯','خطة لكل طالب','حسب مستواه وهدفه'],['🛡️','مجتمع آمن','إشراف وحماية للأطفال']].map(x=>`<div class="d8whyitem"><div class="d8ic">${x[0]}</div><b>${x[1]}</b><p class="muted">${x[2]}</p></div>`).join('')}</div></section>
 <section class="sec"><div class="row" style="justify-content:space-between"><div><h2>موادنا الدراسية</h2><p class="muted">اختر المادة وابدأ رحلة التعلم</p></div><a href="#/teachers">عرض الكل ←</a></div><div class="d8subs">${subs.map(x=>`<a class="d8sub" href="#/teachers"><img src="assets/${x[3]}.jpg"><span class="d8badge">${x[2]}</span><b>${x[0]}</b><p class="muted">${x[1]}</p><span class="btn sm d8gold">ابدأ الآن ←</span></a>`).join('')}</div></section>
 <section class="sec"><h2>إزاي بنشتغل؟</h2><div class="grid">${['سجّل الآن','اختر المادة والمنهج','احضر الحصص','تابع وتفوّق'].map((x,i)=>`<div class="card"><div class="d8ic">${i+1}</div><b>${x}</b></div>`).join('')}</div></section>
-<section class="sec"><h2>بوابات الأكاديمية</h2><div class="grid">${portals.map(p=>`<a class="portal d8portal" href="${p[2]}"><span class="ic">${p[1]}</span>${p[0]}</a>`).join('')}</div></section>
+<section class="sec"><h2>بوابات الأكاديمية</h2><div class="grid">${portals.filter(p=>feat({'#/community':'community','#/pricing':'pricing','#/teachers':'teachers','#/store':'store','#/games':'games','#/services':'assistant'}[p[2]]||'x')).map(p=>`<a class="portal d8portal" href="${p[2]}"><span class="ic">${p[1]}</span>${p[0]}</a>`).join('')}</div></section>
 <section class="sec"><h2>إنجازات طلابنا</h2><div class="grid">${[['🏆','مسابقات شهرية'],['🎖️','شهادات إنجاز بتحقق QR'],['⭐','نقاط وشارات'],['📈','تقارير تقدم']].map(x=>`<div class="card"><div class="d8ic">${x[0]}</div><b>${x[1]}</b></div>`).join('')}</div></section>
 <section class="sec"><div class="grid">${[['🎮','الألعاب التعليمية','#/games'],['👥','مجتمع يلا نتعلم','#/community'],['🎬','دروس مجانية','#/free-lessons'],['🏅','الشارات والإنجازات','#/achievements'],['📖','متجر الملازم','#/store'],['🤖','المساعد الذكي','#/assistant']].map(x=>`<a class="card" href="${x[2]}"><div class="d8ic">${x[0]}</div><b>${x[1]}</b><p><span class="btn sm d8gold">اكتشف الآن</span></p></a>`).join('')}</div></section>
 <section class="sec"><h2>أدوات لكل صفة</h2><div class="grid">${[['🎓','للطالب','دروس وواجبات ونقاط وشارات'],['👨‍👩‍👧','لولي الأمر','تقارير وحضور ومتابعة'],['📚','للمعلم','جداول وأدوات ذكية ومستحقات'],['🤝','للوكيل','إحالات وعمولات وتسويق']].map(x=>`<div class="card"><div class="d8ic">${x[0]}</div><b>${x[1]}</b><p class="muted">${x[2]}</p></div>`).join('')}</div></section>
@@ -143,7 +145,7 @@ body=`<div class="dhead"><img src="assets/logo.png"><div><b>يلا نتعلم</b
 <div class="card"><b>شاراتي</b><div class="badges"><div>🏅<b>معلم معتمد</b></div><div>🏆<b>${badge}</b></div></div><p class="muted">المعتمد باعتماد الإدارة • أول: 3+ سنوات أو 50 حصة • خبير: 5+ سنوات أو 150 حصة • كبير: 10+ سنوات أو 300 حصة</p><a href="#/achievements">شهاداتك وإنجازاتك ‹</a></div></div>
 <p><button class="btn ghost" onclick="logout()">⇄ تبديل الحساب</button></p>`;
 app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📅 الحصص','#/schedule'],['＋','#/schedule'],['👥 الطلاب','#/community'],['👤 حسابي','#/profile']]);loadOwnPhoto();return}
-else if(role==='parent'){return import('./parent.js?v=20270101-community1').then(m=>m.renderParent(ctx()))}
+else if(role==='parent'){return import('./parent.js?v=20270101-admin1').then(m=>m.renderParent(ctx()))}
 else{body=dashHead('لوحة الوكيل التعليمي')+`<section class="banner orange"><h2>شارك رابط الإحالة واكسب عمولة</h2><p>تابع معلميك وعمولاتك</p></section><div class="tiles">${[['معلموني المحالون','حالة الاعتماد','🧑‍🏫','#/teachers'],['عمولاتي','الأرباح والسحب','💰','#/pricing'],['المجتمع','مجتمع الأكاديمية','👥','#/community'],['أدوات التسويق','روابط وQR','📣','#/teacher-tools']].map(t=>`<a class="tile" href="${t[3]}"><div style="font-size:42px">${t[2]}</div><b>${t[0]}</b><p>${t[1]}</p></a>`).join('')}</div>`}
 body+=`<div class="card" style="margin:14px 0"><b>ملفك مكتمل ${profile?.profilePercent??75}%</b><div class="progress"><i style="width:${profile?.profilePercent??75}%"></i></div><p class="muted">المتبقي: صورة البروفايل • فيديو الشرح التعريفي</p><a class="btn" href="#/profile">استكمال الملف ←</a></div><div class="stats"><div class="stat"><b>${profile?.teachersCount??'—'}</b>معلموني/طلابي</div><div class="stat"><b>—</b>حصص قادمة</div><div class="stat"><b>—</b>مجموعاتي النشطة</div></div><section class="card" style="margin:14px 0;text-align:center"><img src="assets/upcoming.jpg" style="width:110px;border-radius:18px"><h3>حصصك القادمة</h3><p class="muted">لا توجد حصص قادمة حالياً</p><a class="btn ghost" href="#/trial">احجز حصة</a></section><h3>اختصارات أدواتي</h3><div class="grid">${['الاختبارات 📝','ملفاتي 📁','نتائجي 📊','المحادثات 💬','الدعم 🎧','الإعدادات ⚙️'].map(x=>`<a class="card" href="#/services" style="text-align:center"><b>${x}</b></a>`).join('')}</div>`+invite();
 app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📚 دروسي','#/free-lessons'],['👥 المجتمع','#/community'],['📝 واجباتي','#/services'],['👤 حسابي','#/profile']])}
@@ -177,14 +179,14 @@ window.askAI=async()=>{const q=$('#q').value;$('#chatlog').innerHTML+=`<p><b>أ�
 function route(){const h=location.hash||'#/';const p=h.split('?')[0];
 if(p==='#/'||p==='#')return user?dashboard():landing();
 if(p.startsWith('#/login'))return login();if(p.startsWith('#/register'))return register();
-if(p.startsWith('#/dashboard'))return dashboard();if(p.startsWith('#/community'))return import('./community.js?v=20270101-community1').then(m=>m.renderCommunity(ctx())).catch(()=>community());
+if(p.startsWith('#/dashboard'))return dashboard();if(p.startsWith('#/community'))return import('./community.js?v=20270101-admin1').then(m=>m.renderCommunity(ctx())).catch(()=>community());
 if(p.startsWith('#/pricing'))return pricing();if(p.startsWith('#/teachers'))return teachers();
 if(p.startsWith('#/teacher/'))return simple('بروفايل المعلم','<p>معلم معتمد ✓ — التخصصات وفيديو التعريف والجدول والباقات وتقييمات أولياء الأمور تظهر من بياناته الحقيقية بعد الاعتماد.</p><a class="btn" href="#/trial">احجز حصة تجريبية</a>');
-if(p.startsWith('#/admin'))return profile?.role==='admin'?import('./admin.js?v=20270101-community1').then(m=>m.renderAdmin(ctx())):simple('الإدارة','هذه الصفحة للإدارة فقط.');
-if(p.startsWith('#/schedule'))return import('./services.js?v=20270101-community1').then(m=>m.renderSchedule(ctx())).catch(()=>schedule());
-if(p.startsWith('#/teacher-tools'))return import('./services.js?v=20270101-community1').then(m=>m.renderTools(ctx())).catch(()=>tools());
-if(p.startsWith('#/homework'))return import('./services.js?v=20270101-community1').then(m=>m.renderHomework(ctx()));
-if(p.startsWith('#/exams'))return import('./services.js?v=20270101-community1').then(m=>m.renderExams(ctx()));
+if(p.startsWith('#/admin'))return profile?.role==='admin'?import('./admin.js?v=20270101-admin1').then(m=>m.renderAdmin(ctx())):simple('الإدارة','هذه الصفحة للإدارة فقط.');
+if(p.startsWith('#/schedule'))return import('./services.js?v=20270101-admin1').then(m=>m.renderSchedule(ctx())).catch(()=>schedule());
+if(p.startsWith('#/teacher-tools'))return import('./services.js?v=20270101-admin1').then(m=>m.renderTools(ctx())).catch(()=>tools());
+if(p.startsWith('#/homework'))return import('./services.js?v=20270101-admin1').then(m=>m.renderHomework(ctx()));
+if(p.startsWith('#/exams'))return import('./services.js?v=20270101-admin1').then(m=>m.renderExams(ctx()));
 if(p.startsWith('#/notifications'))return notifications();
 if(p.startsWith('#/wallet'))return wallet();
 if(p.startsWith('#/placement'))return placement();
@@ -194,8 +196,8 @@ if(p.startsWith('#/free-lessons'))return simple('دروس مجانية','لا د
 if(p.startsWith('#/games'))return simple('الألعاب التعليمية','لا ألعاب منشورة بعد — ستظهر هنا فور إضافتها من الإدارة.');
 if(p.startsWith('#/store'))return simple('متجر الملازم','لا ملازم منشورة بعد — ستظهر هنا فور إضافتها من الإدارة.');
 if(p.startsWith('#/trial'))return simple('حصة تجريبية','<label>المادة<input id="ts"></label><label>الصف<input id="tg"></label><label>الدولة<select><option>السعودية</option><option>قطر</option><option>الإمارات</option><option>الكويت</option><option>عُمان</option><option>البحرين</option></select></label><a class="btn" href="https://wa.me/201020423446">تأكيد عبر واتساب</a>');
-if(p.startsWith('#/profile'))return import('./services.js?v=20270101-community1').then(m=>m.renderProfile(ctx())).catch(()=>simple('ملفي','صورتك وبطاقتك وبياناتك تُرفع من حسابك وتظهر للطلاب بعد موافقة الإدارة. بطاقة الهوية للإدارة فقط ولا تُنشر أبداً.'));
-if(p.startsWith('#/services'))return import('./services.js?v=20270101-community1').then(m=>m.renderServices(ctx())).catch(()=>simple('خدمات الأكاديمية','الفصل الافتراضي والسبورة والواجبات والمكتبة وبنك الأسئلة والمساعد الذكي وكل خدمات يلا نتعلم من حسابك بعد تسجيل الدخول.'));
+if(p.startsWith('#/profile'))return import('./services.js?v=20270101-admin1').then(m=>m.renderProfile(ctx())).catch(()=>simple('ملفي','صورتك وبطاقتك وبياناتك تُرفع من حسابك وتظهر للطلاب بعد موافقة الإدارة. بطاقة الهوية للإدارة فقط ولا تُنشر أبداً.'));
+if(p.startsWith('#/services'))return import('./services.js?v=20270101-admin1').then(m=>m.renderServices(ctx())).catch(()=>simple('خدمات الأكاديمية','الفصل الافتراضي والسبورة والواجبات والمكتبة وبنك الأسئلة والمساعد الذكي وكل خدمات يلا نتعلم من حسابك بعد تسجيل الدخول.'));
 if(p.startsWith('#/assistant'))return assistant();
 if(p.startsWith('#/achievements'))return simple('الشارات والإنجازات','نقاط وشارات ومسابقات شهرية وشهادات بتحقق QR تظهر من حسابك الحقيقي بعد تسجيل الدخول.');
 if(p.startsWith('#/trust'))return simple('الثقة والسلامة','مجتمع مراقب، روابط غير الإدارة مرفوضة، بطاقة هوية المعلم للإدارة فقط، ولا إعلانات موجهة للأطفال ولا بيع لبيانات الطلاب.');
@@ -204,6 +206,7 @@ if(p.startsWith('#/terms'))return simple('الشروط والأحكام','باس
 if(p.startsWith('#/privacy'))return simple('سياسة الخصوصية','نحفظ بيانات الحساب والتعلم لتشغيل المنصة فقط، ولا نبيع بيانات الطلاب، وبطاقة هوية المعلم للإدارة فقط.');
 landing()}
 addEventListener('hashchange',route);
+loadSettings().then(()=>route());
 onAuthStateChanged(auth,async u=>{user=u;profile=null;if(u){try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists())profile=s.data()}catch{}}route()});
 window.closeInstall=()=>{$('#installPopup').classList.add('hidden')};
 window.installApp=async()=>{if(window.__deferredInstall){window.__deferredInstall.prompt();await window.__deferredInstall.userChoice;window.__deferredInstall=null;closeInstall()}else alert('جارٍ تجهيز التثبيت… اضغط الزر مرة أخرى بعد لحظات')};
