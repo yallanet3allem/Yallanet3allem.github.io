@@ -1,6 +1,6 @@
 // صفحة ولي الأمر — تصميم 1 البيج الرملي الذهبي بحذافيره، صلاحيات ولي الأمر فقط
 import{collection,query,where,limit,getDocs}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270101-phase3';
+import{qrSvg}from'./qr.js?v=20270101-dev1';
 
 const CSS=`
 .pdash{max-width:760px;margin:0 auto;padding:14px 14px 110px;background:linear-gradient(#fffaf0,#fdf3df);min-height:100vh}
