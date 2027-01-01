@@ -1,12 +1,11 @@
 // أكاديمية يلا نتعلم — Service Worker — نسخة موحدة مع الموقع كله
-const VERSION = '20270101-bottombar-yt1';
+const VERSION = '20270101-nosplash-final1';
 const C = 'yalla-' + VERSION;
 // مرحلة 3: التخزين المسبق للحرج فقط؛ الوحدات الثقيلة (إدارة/مجتمع/خدمات/ولي أمر) تُخزّن عند أول استخدام
 const ASSETS = [
   './', 'index.html', 'manifest.json',
   'style.css?v=' + VERSION, 'app.js?v=' + VERSION, 'qr.js?v=' + VERSION,
   'yn-phase3.js?v=' + VERSION, 'dev.js?v=' + VERSION,
-  'icons/icon-192.png', 'assets/logo.png'
 ];
 self.addEventListener('install', e => {
   self.skipWaiting();
