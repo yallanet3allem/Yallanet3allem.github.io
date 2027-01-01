@@ -1,4 +1,4 @@
-// yalla-sw-v5-pwa-install
+// yalla-sw-v6-pwa-install
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(
