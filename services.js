@@ -565,7 +565,7 @@ function dbErrText(err){
   return 'تعذر تحميل الجداول دلوقتي. جرّب تحدّث الصفحة، ولو المشكلة استمرت كلّم إدارة الأكاديمية.';
 }
 export async function renderSchedule(ctx) {
-  if (!guard(ctx, null, 'الجداول والمجموعات')) return;
+  if (!guard(ctx, ['student','teacher','parent'], 'الجداول والمجموعات')) return;
   const esc = escOf(ctx), role = roleOf(ctx), uid = uidOf(ctx);
   const canManage = role === 'teacher' || role === 'admin';
   let tab = 'groups', weekOffset = 0, editing = null; // editing = {col, id}
@@ -1417,7 +1417,7 @@ function normalizeExams(items) {
   return [...exams, ...groups.values()].filter(e => e.questions.length && e.status !== 'draft' && e.status !== 'pending');
 }
 export async function renderExams(ctx) {
-  if (!guard(ctx, null, 'الامتحانات')) return;
+  if (!guard(ctx, ['student','teacher','parent'], 'الامتحانات')) return;
   const esc = escOf(ctx), role = roleOf(ctx), uid = uidOf(ctx);
   const [round3, examsCol, attempts] = await Promise.all([
     fetchCol(ctx, 'round3Items', { max: 300 }),
