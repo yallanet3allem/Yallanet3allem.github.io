@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270101-teacherfix2';
-const VERSION='20270101-teacherfix2';
+import{qrSvg}from'./qr.js?v=20270101-teacherfix3';
+const VERSION='20270101-teacherfix3';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -228,15 +228,15 @@ const photo=profile?.pendingPhotoUrl||profile?.photoUrl||profile?.photoURL||'ass
 const bio=profile?.bio||profile?.pendingBio||'أضف نبذة مختصرة عن خبرتك وأسلوبك في التدريس لتظهر لطلابك بعد موافقة الإدارة.';
 const complete=profilePercent();
 body=`<div class="dhead"><img src="assets/logo.png" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async" width="256" height="335"><div><b>يلا نتعلم</b><div class="muted">أكاديمية للتعليم عن بعد</div></div><span style="flex:1"></span><a class="iconbtn" href="#/notifications">🔔</a><button class="btn ghost" onclick="logout()">خروج ⎋</button></div>
-<section class="tprofile"><div class="tphoto"><img src="${esc(photo)}" alt="صورة المعلم" loading="lazy" decoding="async"><span class="tstamp" title="${badgeNote}"><b>${badge}</b><i>✓</i></span><label class="plus" title="غيّر صورتك — تظهر بعد موافقة الإدارة">＋<input type="file" accept="image/*" hidden onchange="changeTeacherPhoto(this)"></label></div>
-<div class="tmain"><h1>أهلاً أستاذ ${esc(tname)} 👋</h1><div class="tbio"><b>نبذة مختصرة</b><p id="bioText">${esc(bio)}</p><button class="editbio" onclick="editBio()">✎ تعديل النبذة</button><div id="bioEdit" hidden><textarea id="bioInput" rows="3">${esc(profile?.pendingBio||profile?.bio||'')}</textarea><button class="btn sm" onclick="saveBio()">حفظ — بانتظار موافقة الإدارة</button></div>${profile?.photoStatus==='pending'?'<p class="pendnote">📷 صورتك الجديدة بانتظار موافقة الإدارة</p>':''}${profile?.bioStatus==='pending'?'<p class="pendnote">✎ نبذتك الجديدة بانتظار موافقة الإدارة</p>':''}</div></div></section>
+<section class="tprofile"><div class="tphoto"><img src="${esc(photo)}" alt="صورة المعلم" loading="lazy" decoding="async"><label class="plus" title="غيّر صورتك — تظهر بعد موافقة الإدارة">＋<input type="file" accept="image/*" hidden onchange="changeTeacherPhoto(this)"></label></div>
+<div class="tmain"><h1>أهلاً أستاذ / <span class="tname-orange">${esc(tname)}</span> 👋</h1><span class="tbadge" title="${badgeNote}"><i>✓</i>${badge}</span><div class="tbio"><b>نبذة مختصرة</b><p id="bioText">${esc(bio)}</p><button class="editbio" onclick="editBio()">✎ تعديل النبذة</button><div id="bioEdit" hidden><textarea id="bioInput" rows="3">${esc(profile?.pendingBio||profile?.bio||'')}</textarea><button class="btn sm" onclick="saveBio()">حفظ — بانتظار موافقة الإدارة</button></div>${profile?.photoStatus==='pending'?'<p class="pendnote">📷 صورتك الجديدة بانتظار موافقة الإدارة</p>':''}${profile?.bioStatus==='pending'?'<p class="pendnote">✎ نبذتك الجديدة بانتظار موافقة الإدارة</p>':''}</div></div></section>
 <section class="banner lightorange"><div><h2>＋ إنشاء حصة مجانية</h2><p>ادعُ طلابك لتجربة حصة تعريفية وابدأ رحلة تعليمية مميزة</p><a class="btn ghost" href="#/schedule">ابدأ الآن ←</a></div><img class="free3d" src="assets/icon3d-lesson.webp" alt="أيقونة حصة مجانية" loading="lazy" decoding="async" width="320" height="320"></section>
 <div class="tiles">
-<a class="tile" href="#/schedule"><img class="tic3d" src="assets/icon3d-schedule.webp" alt="أيقونة الجداول والمجموعات ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>الجداول والمجموعات</b><p>تنظيم حصصك ومجموعاتك</p><small>● ${profile?.activeGroups??'—'} مجموعة نشطة</small></a>
-<a class="tile" href="#/community"><img class="tic3d" src="assets/icon3d-community.webp" alt="أيقونة المجتمع ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>المجتمع</b><p>تواصل مع المعلمين والطلاب</p><small>● أجب عن أسئلة الطلاب</small></a>
-<a class="tile" href="#/commissions"><img class="tic3d" src="assets/icon3d-wallet.webp" alt="أيقونة المستحقات ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>المستحقات</b><p>تابع أرباحك وعمولاتك</p><div class="earn">عدد الحصص ${lessons} × سعر الحصة ${price||'—'} ${cur} = <b>${price?total:'—'} ${cur}</b></div><div class="earnbar"><span>للسحب أكمل 8 حصص</span><b>${lessons} / 8</b></div><div class="progress"><i style="width:${pct}%"></i></div><small>${remain?`✓ تبقّى ${remain} ${remain===1?'حصة':'حصص'} للسحب`:'✓ يمكنك طلب السحب الآن'}</small></a>
-<a class="tile" href="#/teacher-tools"><img class="tic3d" src="assets/icon3d-tools.webp" alt="أيقونة أدواتي ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>أدواتي</b><p>الأدوات الذكية للمعلم</p><small>سبورة واختبارات وتقارير</small></a>
-<a class="tile" href="#/store"><img class="tic3d" src="assets/icon3d-books.webp" alt="أيقونة الملازم ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>الملازم</b><p>ملازمك ووسائلك التعليمية</p><small>رفع وعرض الملازم</small></a></div>
+<a class="tile frame-blue" href="#/schedule"><img class="tic3d" src="assets/icon3d-schedule.webp" alt="أيقونة الجداول والمجموعات ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>الجداول والمجموعات</b><p>تنظيم حصصك ومجموعاتك</p><small>● ${profile?.activeGroups??'—'} مجموعة نشطة</small></a>
+<a class="tile frame-green" href="#/community"><img class="tic3d" src="assets/icon3d-community.webp" alt="أيقونة المجتمع ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>المجتمع</b><p>تواصل مع المعلمين والطلاب</p><small>● أجب عن أسئلة الطلاب</small></a>
+<a class="tile frame-gold" href="#/commissions"><img class="tic3d" src="assets/icon3d-wallet.webp" alt="أيقونة المستحقات ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>المستحقات</b><p>تابع أرباحك وعمولاتك</p><div class="earn">عدد الحصص ${lessons} × سعر الحصة ${price||'—'} ${cur} = <b>${price?total:'—'} ${cur}</b></div><div class="earnbar"><span>للسحب أكمل 8 حصص</span><b>${lessons} / 8</b></div><div class="progress"><i style="width:${pct}%"></i></div><small>${remain?`✓ تبقّى ${remain} ${remain===1?'حصة':'حصص'} للسحب`:'✓ يمكنك طلب السحب الآن'}</small></a>
+<a class="tile frame-purple" href="#/teacher-tools"><img class="tic3d" src="assets/icon3d-tools.webp" alt="أيقونة أدواتي ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>أدواتي</b><p>الأدوات الذكية للمعلم</p><small>سبورة واختبارات وتقارير</small></a>
+<a class="tile frame-orange" href="#/store"><img class="tic3d" src="assets/icon3d-books.webp" alt="أيقونة الملازم ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>الملازم</b><p>ملازمك ووسائلك التعليمية</p><small>رفع وعرض الملازم</small></a></div>
 <div class="tstats"><div class="card tcomplete"><div class="ring" style="--p:${complete}"><b>${complete}%</b><small>مكتمل</small></div><div><b>ملفك مكتمل</b><p class="muted">أكمل ملفك لزيادة ثقة الطلاب وفرص ظهورك</p><a class="btn ghost sm" href="#/profile">أكمل ملفك ‹</a></div></div>
 <div class="card tnum"><span class="tic gold">👥</span><b>${profile?.activeStudents??profile?.studentsCount??'—'}</b><p>الطلاب النشطون</p></div>
 <div class="card tnum"><span class="tic mint">📅</span><b>${profile?.upcomingLessons??'—'}</b><p>حصص قادمة</p><small>هذا الأسبوع</small></div></div>
@@ -246,7 +246,7 @@ body=`<div class="dhead"><img src="assets/logo.png" alt="شعار أكاديمي
 <div class="card"><b>شاراتي</b><div class="badges"><div>🏅<b>معلم معتمد</b></div><div>🏆<b>${badge}</b></div></div><p class="muted">المعتمد باعتماد الإدارة • أول: 3+ سنوات أو 50 حصة • خبير: 5+ سنوات أو 150 حصة • كبير: 10+ سنوات أو 300 حصة</p><a href="#/achievements">شهاداتك وإنجازاتك ‹</a></div></div>
 <p><button class="btn ghost" onclick="logout()">⇄ تبديل الحساب</button></p>`;
 app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📅 الحصص','#/schedule'],['＋','#/schedule'],['👥 الطلاب','#/community'],['👤 حسابي','#/profile']]);loadOwnPhoto();return}
-else if(role==='parent'){return import('./parent.js?v=20270101-teacherfix2').then(m=>m.renderParent(ctx()))}
+else if(role==='parent'){return import('./parent.js?v=20270101-teacherfix3').then(m=>m.renderParent(ctx()))}
 else{body=dashHead('لوحة الوكيل التعليمي')+`<section class="banner orange"><h2>شارك رابط الإحالة واكسب عمولة</h2><p>تابع معلميك وعمولاتك</p></section><div class="tiles">${[['معلموني المحالون','حالة الاعتماد','🧑‍🏫','#/teachers'],['عمولاتي','الأرباح والسحب','💰','#/commissions'],['المجتمع','مجتمع الأكاديمية','👥','#/community'],['أدوات التسويق','روابط وQR','📣','#/agent-marketing']].map(t=>`<a class="tile" href="${t[3]}"><div style="font-size:42px">${t[2]}</div><b>${t[0]}</b><p>${t[1]}</p></a>`).join('')}</div>`}
 body+=`<div class="card" style="margin:14px 0"><b>ملفك مكتمل ${profilePercent()}%</b><div class="progress"><i style="width:${profilePercent()}%"></i></div><p class="muted">المتبقي: صورة البروفايل • فيديو الشرح التعريفي</p><a class="btn" href="#/profile">استكمال الملف ←</a></div><div class="stats"><div class="stat"><b>${profile?.teachersCount??'—'}</b>معلموني/طلابي</div><div class="stat"><b>—</b>حصص قادمة</div><div class="stat"><b>—</b>مجموعاتي النشطة</div></div><section class="card" style="margin:14px 0;text-align:center"><img src="assets/upcoming.jpg" style="width:110px;border-radius:18px" alt="حصص قادمة في أكاديمية يلا نتعلم" loading="lazy" decoding="async" width="202" height="152"><h3>حصصك القادمة</h3><p class="muted">لا توجد حصص قادمة حالياً</p><a class="btn ghost" href="#/trial">احجز حصة</a></section><h3>اختصارات أدواتي</h3><div class="grid">${[['الاختبارات 📝','#/exams'],['ملفاتي 📁','#/services'],['نتائجي 📊','#/achievements'],['المحادثات 💬','#/community'],['الدعم 🎧','https://wa.me/201020423446'],['الإعدادات ⚙️','#/profile']].map(x=>`<a class="card" href="${x[1]}" style="text-align:center"><b>${x[0]}</b></a>`).join('')}</div>`+invite();
 app.innerHTML=`<main class="dash">${body}</main>`+bottom([['🏠 الرئيسية','#/dashboard'],['📚 دروسي','#/free-lessons'],['👥 المجتمع','#/community'],['📝 واجباتي','#/services'],['👤 حسابي','#/profile']])}
@@ -381,29 +381,29 @@ if(p==='#/'||p==='#')return user?dashboard():landing();
 if(p.startsWith('#/login'))return login();if(p.startsWith('#/register'))return register();
 if(p.startsWith('#/complete-profile'))return completeProfile();
 if(p.startsWith('#/agent-marketing'))return agentMarketing();
-if(p.startsWith('#/dashboard'))return dashboard();if(p.startsWith('#/community'))return import('./community.js?v=20270101-teacherfix2').then(m=>m.renderCommunity(ctx())).catch(()=>community());
+if(p.startsWith('#/dashboard'))return dashboard();if(p.startsWith('#/community'))return import('./community.js?v=20270101-teacherfix3').then(m=>m.renderCommunity(ctx())).catch(()=>community());
 if(p.startsWith('#/pricing'))return pricing();if(p.startsWith('#/teachers'))return teachers();
 if(p.startsWith('#/teacher/'))return teacherProfile(decodeURIComponent(p.slice('#/teacher/'.length)));
-if(p.startsWith('#/admin'))return profile?.role==='admin'?import('./admin.js?v=20270101-teacherfix2').then(m=>m.renderAdmin(ctx())):simple('الإدارة','هذه الصفحة للإدارة فقط.');
-if(p.startsWith('#/schedule'))return import('./services.js?v=20270101-teacherfix2').then(m=>m.renderSchedule(ctx())).catch(()=>schedule());
-if(p.startsWith('#/teacher-tools'))return import('./services.js?v=20270101-teacherfix2').then(m=>m.renderTools(ctx())).catch(()=>tools());
-if(p.startsWith('#/homework'))return import('./services.js?v=20270101-teacherfix2').then(m=>m.renderHomework(ctx()));
-if(p.startsWith('#/exams'))return import('./services.js?v=20270101-teacherfix2').then(m=>m.renderExams(ctx()));
+if(p.startsWith('#/admin'))return profile?.role==='admin'?import('./admin.js?v=20270101-teacherfix3').then(m=>m.renderAdmin(ctx())):simple('الإدارة','هذه الصفحة للإدارة فقط.');
+if(p.startsWith('#/schedule'))return import('./services.js?v=20270101-teacherfix3').then(m=>m.renderSchedule(ctx())).catch(()=>schedule());
+if(p.startsWith('#/teacher-tools'))return import('./services.js?v=20270101-teacherfix3').then(m=>m.renderTools(ctx())).catch(()=>tools());
+if(p.startsWith('#/homework'))return import('./services.js?v=20270101-teacherfix3').then(m=>m.renderHomework(ctx()));
+if(p.startsWith('#/exams'))return import('./services.js?v=20270101-teacherfix3').then(m=>m.renderExams(ctx()));
 if(p.startsWith('#/notifications'))return notifications();
 if(p.startsWith('#/wallet'))return wallet();
 if(p.startsWith('#/placement'))return placement();
-if(p.startsWith('#/country/'))return import('./dev.js?v=20270101-teacherfix2').then(m=>m.renderCountry(ctx(),p.slice('#/country/'.length)||'sa'));
-if(p.startsWith('#/push'))return import('./dev.js?v=20270101-teacherfix2').then(m=>m.renderPush(ctx()));
-if(p.startsWith('#/parent-reports'))return import('./dev.js?v=20270101-teacherfix2').then(m=>m.renderParentReports(ctx()));
-if(p.startsWith('#/test-center'))return import('./dev.js?v=20270101-teacherfix2').then(m=>m.renderTestCenter(ctx()));
+if(p.startsWith('#/country/'))return import('./dev.js?v=20270101-teacherfix3').then(m=>m.renderCountry(ctx(),p.slice('#/country/'.length)||'sa'));
+if(p.startsWith('#/push'))return import('./dev.js?v=20270101-teacherfix3').then(m=>m.renderPush(ctx()));
+if(p.startsWith('#/parent-reports'))return import('./dev.js?v=20270101-teacherfix3').then(m=>m.renderParentReports(ctx()));
+if(p.startsWith('#/test-center'))return import('./dev.js?v=20270101-teacherfix3').then(m=>m.renderTestCenter(ctx()));
 if(p.startsWith('#/parent-report'))return parentReport();
 if(p.startsWith('#/commissions'))return commissions();
 if(p.startsWith('#/free-lessons'))return contentPage('freeLesson','دروس مجانية 🎬','لا دروس مجانية منشورة بعد — ستظهر هنا فور إضافتها من الإدارة بمواعيدها وروابطها.','▶ شاهد الدرس / انضم');
 if(p.startsWith('#/games'))return contentPage('game','الألعاب التعليمية 🎮','لا ألعاب منشورة بعد — ستظهر هنا فور إضافتها من الإدارة.','🎮 العب الآن');
 if(p.startsWith('#/store'))return contentPage('store','متجر الملازم 📖','لا ملازم منشورة بعد — ستظهر هنا فور إضافتها من الإدارة بصورها وأسعارها بعد تسجيل الدخول.','فتح الملزمة');
 if(p.startsWith('#/trial'))return trial();
-if(p.startsWith('#/profile'))return import('./services.js?v=20270101-teacherfix2').then(m=>m.renderProfile(ctx())).catch(()=>simple('ملفي','صورتك وبطاقتك وبياناتك تُرفع من حسابك وتظهر للطلاب بعد موافقة الإدارة. بطاقة الهوية للإدارة فقط ولا تُنشر أبداً.'));
-if(p.startsWith('#/services'))return import('./services.js?v=20270101-teacherfix2').then(m=>m.renderServices(ctx())).catch(()=>simple('خدمات الأكاديمية','الفصل الافتراضي والسبورة والواجبات والمكتبة وبنك الأسئلة والمساعد الذكي وكل خدمات يلا نتعلم من حسابك بعد تسجيل الدخول.'));
+if(p.startsWith('#/profile'))return import('./services.js?v=20270101-teacherfix3').then(m=>m.renderProfile(ctx())).catch(()=>simple('ملفي','صورتك وبطاقتك وبياناتك تُرفع من حسابك وتظهر للطلاب بعد موافقة الإدارة. بطاقة الهوية للإدارة فقط ولا تُنشر أبداً.'));
+if(p.startsWith('#/services'))return import('./services.js?v=20270101-teacherfix3').then(m=>m.renderServices(ctx())).catch(()=>simple('خدمات الأكاديمية','الفصل الافتراضي والسبورة والواجبات والمكتبة وبنك الأسئلة والمساعد الذكي وكل خدمات يلا نتعلم من حسابك بعد تسجيل الدخول.'));
 if(p.startsWith('#/assistant'))return assistant();
 if(p.startsWith('#/achievements'))return simple('الشارات والإنجازات','نقاط وشارات ومسابقات شهرية وشهادات بتحقق QR تظهر من حسابك الحقيقي بعد تسجيل الدخول.');
 if(p.startsWith('#/trust'))return simple('الثقة والسلامة','مجتمع مراقب، روابط غير الإدارة مرفوضة، بطاقة هوية المعلم للإدارة فقط، ولا إعلانات موجهة للأطفال ولا بيع لبيانات الطلاب.');
