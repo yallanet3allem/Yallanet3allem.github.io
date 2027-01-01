@@ -183,9 +183,20 @@
       e.preventDefault(); el.click();
     }
   });
-  var timer = null;
-  function scheduleFix() { clearTimeout(timer); timer = setTimeout(function () { fix(document); }, 60); }
+  var timer = null, fixing = false, observer = null;
+  function scheduleFix() {
+    if (fixing) return;
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      fixing = true;
+      if (observer) observer.disconnect();
+      try { fix(document); } catch (e) {}
+      fixing = false;
+      if (observer) observer.observe(document.documentElement, { childList: true, subtree: true });
+    }, 300);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleFix);
   else scheduleFix();
-  new MutationObserver(scheduleFix).observe(document.documentElement, { childList: true, subtree: true });
+  observer = new MutationObserver(scheduleFix);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 })();

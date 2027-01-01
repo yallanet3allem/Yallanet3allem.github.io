@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-scrollfix1';
-const VERSION='20270102-scrollfix1';
+import{qrSvg}from'./qr.js?v=20270102-scrollfix2';
+const VERSION='20270102-scrollfix2';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -28,7 +28,6 @@ const routeModule=h=>h.startsWith('#/community')?'community':h.startsWith('#/adm
 function prefetchRoute(h){const name=routeModule(h||'');if(name&&!navigator.connection?.saveData)loadModule(name).catch(()=>{})}
 document.addEventListener('pointerover',e=>{const a=e.target.closest?.('a[href^="#/"]');if(a)prefetchRoute(a.getAttribute('href'))},{passive:true});
 document.addEventListener('focusin',e=>{const a=e.target.closest?.('a[href^="#/"]');if(a)prefetchRoute(a.getAttribute('href'))});
-document.addEventListener('touchstart',e=>{const a=e.target.closest?.('a[href^="#/"]');if(a)prefetchRoute(a.getAttribute('href'))},{passive:true});
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)};
 window.toast=toast;if(!window.ynToast)window.ynToast=toast;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -493,7 +492,7 @@ function loadFail(name){app.innerHTML=header()+`<main class="wrap"><section clas
 function route(force=false){const h=location.hash||'#/';const p=h.split('?')[0];
 const sig=[h,user?.uid||'',profile?.role||'',profile?.status||'',JSON.stringify(siteSet?.features||{})].join('|');
 if(!force&&sig===lastRouteSig)return;lastRouteSig=sig;navSeq++;scrollMemory.set(currentHash,scrollY);currentHash=h;
-document.body.classList.add('yn-navigating');requestAnimationFrame(()=>{const y=restoreScroll?(scrollMemory.get(h)||0):0;restoreScroll=false;scrollTo({top:y,behavior:'instant'});setTimeout(()=>document.body.classList.remove('yn-navigating'),180)});
+document.body.classList.add('yn-navigating');const hashChanged=window.__ynLastScrolledHash!==h;window.__ynLastScrolledHash=h;if(hashChanged)requestAnimationFrame(()=>{const y=restoreScroll?(scrollMemory.get(h)||0):0;restoreScroll=false;scrollTo({top:y,behavior:'instant'})});setTimeout(()=>document.body.classList.remove('yn-navigating'),180);
 if(user&&profile&&profile.role!=='admin'&&profile.status&&profile.status!=='active'&&!p.startsWith('#/profile')&&!p.startsWith('#/delete-account')&&!p.startsWith('#/terms')&&!p.startsWith('#/privacy')&&!p.startsWith('#/login-policy'))return accountStatusScreen();
 if(p==='#/'||p==='#')return user?dashboard():landing();
 if(p.startsWith('#/login'))return login();if(p.startsWith('#/register'))return register();

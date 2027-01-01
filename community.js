@@ -1,4 +1,4 @@
-// نسخة الموقع 20270102-perf1
+// نسخة الموقع 20270102-scrollfix2
 // مجتمع يلا نتعلم — تصميم «مجتمع 4» (برتقالي فاتح × كريمي، أيقونات 3D)
 // يُستدعى من app.js:  import { renderCommunity } from './community.js';
 //                     await renderCommunity({ app, header, footer, user, profile, db, auth, WORKER, esc, api });
