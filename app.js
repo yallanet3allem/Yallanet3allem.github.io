@@ -1,7 +1,7 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-loginsoft3d1';
+import{qrSvg}from'./qr.js?v=20270102-teacherlogin2';
 const VERSION='20270102-loginsoft3d1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb);let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fb)}
@@ -62,15 +62,27 @@ publicGet('/public/teachers').then(d=>{const el=document.querySelector('#uniTeac
 publicGet('/public/packages').then(d=>{const el=document.querySelector('#uniPacks');if(!el)return;const p=d.packages||[];el.innerHTML=p.length?p.slice(0,2).map(x=>packageCard(x)).join(''):'<div class="card">لا باقات منشورة بعد — ستظهر هنا فور نشرها من الإدارة، والأسعار تظهر بعد تسجيل الدخول.</div>'}).catch(()=>{});
 }
 let regRef='',regDraft={},authBusy=false;
-const authMsg=t=>{const m=$('#msg');if(m){m.textContent=t;m.style.cssText='color:#b91c1c;font-weight:800;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;text-align:center'}};
+const authMsg=t=>{const m=$('#msg');if(m){m.textContent=t;m.style.cssText='color:#b91c1c;font-weight:800;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;text-align:center';try{m.scrollIntoView({behavior:'smooth',block:'center'})}catch{}}try{toast(t)}catch{}};
 const validPhone=v=>/^\+?[0-9\s-]{7,18}$/.test(String(v||'').trim());
 const validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim());
-function loginForm(){return `<div class="card" style="margin-top:14px"><label>الإيميل<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="الإيميل" onkeydown="if(event.key==='Enter')doLogin()"></label><label>كلمة السر<input id="pass" type="password" autocomplete="current-password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter')doLogin()"></label><button id="loginBtn" class="btn" style="width:100%" onclick="doLogin()">دخول</button><p style="text-align:center">أو</p><button class="btn ghost google-btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px" onclick="doGoogle('login')"><span aria-hidden="true" style="font-weight:900;font-size:20px;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent">G</span>المتابعة بحساب جوجل</button><p><a href="#" onclick="forgot(event)">نسيت كلمة السر؟</a> • ليس لديك حساب؟ <a href="#/register">إنشاء حساب جديد</a></p><p>أو ادخل برقم واتساب: <a href="https://wa.me/201020423446">طلب تأكيد الهوية من الإدارة</a></p><p class="muted">بدخولك توافق على <a href="#/login-policy">سياسة تسجيل الدخول والأمان</a> و<a href="#/privacy">سياسة الخصوصية</a> و<a href="#/terms">الشروط والأحكام</a>.</p><p id="msg" class="muted"></p></div>`}
+function loginForm(){return `<div class="card" style="margin-top:14px"><label>الإيميل<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="الإيميل" onkeydown="if(event.key==='Enter')doLogin()"></label><label>كلمة السر<input id="pass" type="password" autocomplete="current-password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter')doLogin()"></label><button id="loginBtn" class="btn" style="width:100%" onclick="doLogin()">تسجيل الدخول</button><p id="msg" class="muted" aria-live="polite"></p><p style="text-align:center">أو</p><button class="btn ghost google-btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px" onclick="doGoogle('login')"><span aria-hidden="true" style="font-weight:900;font-size:20px;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent">G</span>المتابعة بحساب جوجل</button><p><a href="#" onclick="forgot(event)">نسيت كلمة السر؟</a> • ليس لديك حساب؟ <a href="#/register">إنشاء حساب جديد</a></p><p>أو ادخل برقم واتساب: <a href="https://wa.me/201020423446">طلب تأكيد الهوية من الإدارة</a></p><p class="muted">بدخولك توافق على <a href="#/login-policy">سياسة تسجيل الدخول والأمان</a> و<a href="#/privacy">سياسة الخصوصية</a> و<a href="#/terms">الشروط والأحكام</a>.</p><p id="msg" class="muted"></p></div>`}
 function login(){app.innerHTML=header()+`<main class="wrap" style="max-width:760px"><h1>تسجيل الدخول</h1><p>مرحباً بعودتك! اختر نوع حسابك وسجل دخولك لمتابعة التعلم</p><h3 style="color:#b8860b">اختر نوع الحساب</h3><div class="roles">${Object.entries(roles).map(([k,v])=>`<div class="role ${roleSel===k?'sel':''}" onclick="pickRole('${k}')"><img src="assets/login-role-${k}-soft3d-v1.jpg" alt="أيقونة ${v[0]} في أكاديمية يلا نتعلم" loading="lazy" decoding="async"><b>${v[0]} ${roleSel===k?'✓':''}</b><div class="muted">${v[1]}</div></div>`).join('')}</div>${loginForm()}</main>`}
 window.pickRole=k=>{const e=$('#email')?.value||'',pw=$('#pass')?.value||'';roleSel=k;login();if($('#email'))$('#email').value=e;if($('#pass'))$('#pass').value=pw};
-async function loadProfile(u){profile=null;if(!u)return null;const cached=cachedProfile(u.uid);const fresh=(async()=>{try{const s=await getDoc(doc(db,'users',u.uid));return s.exists()?s.data():null}catch{return undefined}})();if(cached){const r=await Promise.race([fresh,new Promise(res=>setTimeout(()=>res('slow'),900))]);if(r==='slow'){profile=cached;fresh.then(p=>{if(p!==undefined&&user?.uid===u.uid){const before=JSON.stringify(profile);profile=p;cacheProfile();if(authReady&&JSON.stringify(profile)!==before)route(true)}});return profile}profile=r}else{const r=await fresh;profile=r===undefined?null:r}if(profile)cacheProfile();return profile}
+let profileLoadFailed=false;
+async function loadProfile(u){profile=null;profileLoadFailed=false;if(!u)return null;user=u;const cached=cachedProfile(u.uid);
+const fromWorker=(async()=>{try{const d=await api('/auth/me',{});return d&&'profile'in d?d.profile:undefined}catch{return undefined}})();
+const fromDb=(async()=>{try{const s=await getDoc(doc(db,'users',u.uid));return s.exists()?s.data():null}catch{return undefined}})();
+const first=await Promise.race([fromWorker,fromDb,new Promise(res=>setTimeout(()=>res('slow'),9000))]);
+if(first==='slow'||first===undefined){
+  const second=await Promise.race([Promise.allSettled([fromWorker,fromDb]).then(rs=>{for(const r of rs)if(r.status==='fulfilled'&&r.value!==undefined)return r.value;return undefined}),new Promise(res=>setTimeout(()=>res('slow'),6000))]);
+  if(second==='slow'||second===undefined){profileLoadFailed=true;profile=cached||null;if(profile)cacheProfile();return profile}
+  profile=second;
+}else profile=first;
+if(profile)cacheProfile();return profile}
 async function afterAuth(u,expectedRole){
   authReady=true;user=u;await loadProfile(u);
+  if(!profile&&profileLoadFailed){await loadProfile(u)}
+  if(!profile&&profileLoadFailed){authMsg('تم تسجيل دخولك، لكن تعذر تحميل ملفك الآن بسبب الاتصال. اضغط «تسجيل الدخول» مرة أخرى.');return}
   if(!profile){location.hash='#/complete-profile';route();return}
   if(expectedRole&&profile.role!=='admin'&&profile.role!==expectedRole){
     roleSel=profile.role;
@@ -87,7 +99,8 @@ window.doLogin=async()=>{
   if(!pass)return authMsg('اكتب كلمة السر.');
   authBusy=true;
   const btn=$('#loginBtn');if(btn){btn.disabled=true;btn.textContent='جارٍ تسجيل الدخول…';btn.style.opacity='.65'}
-  try{const c=await signInWithEmailAndPassword(auth,email,pass);await afterAuth(c.user,roleSel)}
+  const m0=$('#msg');if(m0){m0.textContent='جارٍ تسجيل الدخول وتحميل صفحتك…';m0.style.cssText='color:#9a3412;font-weight:800;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;text-align:center'}
+  try{const c=await Promise.race([signInWithEmailAndPassword(auth,email,pass),new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'auth/network-request-failed'})),25000))]);await afterAuth(c.user,roleSel)}
   catch(e){
     const code=String(e?.code||'');
     authMsg(code.includes('invalid-credential')||code.includes('wrong-password')||code.includes('user-not-found')?'الإيميل أو كلمة السر غير صحيحة. تأكد منهما، أو اضغط «نسيت كلمة السر؟» لاستعادتها.'
@@ -98,7 +111,7 @@ window.doLogin=async()=>{
       :code.includes('operation-not-allowed')?'الدخول بالإيميل غير مفعّل من إعدادات Firebase. أخبر الإدارة.'
       :'تعذر الدخول الآن. تأكد من الإيميل وكلمة السر وحاول مرة أخرى.');
   }
-  finally{authBusy=false;const b=$('#loginBtn');if(b){b.disabled=false;b.textContent='دخول';b.style.opacity=''}}
+  finally{authBusy=false;const b=$('#loginBtn');if(b){b.disabled=false;b.textContent='تسجيل الدخول';b.style.opacity=''}}
 };
 const googleErr=e=>{
   const c=String(e?.code||'');
