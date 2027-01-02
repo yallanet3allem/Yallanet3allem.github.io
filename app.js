@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-fulltest1';
-const VERSION='20270102-fulltest1';
+import{qrSvg}from'./qr.js?v=20270102-walletwithdraw1';
+const VERSION='20270102-walletwithdraw1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb);let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fb)}
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -408,16 +408,16 @@ async function commissions(){if(!user)return login();
 app.innerHTML=header()+`<main class="wrap wal-wrap"><h1 class="wal-title">محفظتي والأرباح</h1><div class="card">جارٍ تحميل محفظتك…</div></main>`+footer();
 let d=null;try{d=await api('/wallet/me',{})}catch(e){}
 if(!d){const lessons=Number(profile?.completedLessons??profile?.lessonsGiven??profile?.lessonsCount??0),price=Number(profile?.lessonPrice??profile?.pricePerLesson??0),total=profile?.role==='teacher'?lessons*price:Number(profile?.earnings||0),rel=profile?.role!=='teacher'||lessons>=8;
-d={role:profile?.role,currency:profile?.currency||'ر.س',lessons,price,total,released:rel?total:0,pendingBalance:rel?0:total,withdrawn:0,pendingRequests:0,available:rel?total:0,releasable:rel,methods:Array.isArray(profile?.payoutMethods)?profile.payoutMethods:[],requests:[]}}
-walData=d;const cur=esc(d.currency||'ر.س'),isT=d.role==='teacher';
+d={role:profile?.role,currency:'ج.م',lessons,price,total,released:rel?total:0,pendingBalance:rel?0:total,withdrawn:0,pendingRequests:0,available:rel?total:0,releasable:rel,methods:Array.isArray(profile?.payoutMethods)?profile.payoutMethods:[],requests:[]}}
+walData=d;const cur=esc(d.currency||'ج.م'),isT=d.role==='teacher';
 const canWithdraw=d.available>0&&d.releasable;
 const statusAr={pending:'قيد المراجعة',approved:'معتمد',processing:'جارٍ التحويل',paid:'تم التحويل',completed:'تم التحويل',transferred:'تم التحويل',rejected:'مرفوض'};
 app.innerHTML=header()+`<main class="wrap wal-wrap">
 <h1 class="wal-title">محفظتي والأرباح</h1>
 <p class="wal-sub">تابع أرباحك المعلّقة والمتاحة للسحب بكل شفافية.</p>
-<button class="wal-reqbtn" ${canWithdraw?'':'disabled'} onclick="walWithdraw()">طلب سحب</button>
+<button class="wal-reqbtn" onclick="walWithdraw()">طلب سحب</button>
 <p id="wmsg" class="wal-msg"></p>
-<section class="wal-navy"><span>المتاح للسحب</span><b>${cur} ${walFmt(d.available)}</b><small>${isT?(d.releasable?'يمكنك طلب سحب مستحقاتك الآن':'للسحب أكمل 8 حصص — أكملت '+walFmt(d.lessons)+' من 8'):'طلبات السحب تراجعها الإدارة قبل التحويل'}</small></section>
+<section class="wal-navy"><span>المتاح للسحب</span><b>${cur} ${walFmt(d.available)}</b><small>${isT?(d.releasable?'يمكنك طلب سحب مستحقاتك الآن — أقل قيمة للسحب 500 جنيه':'للسحب أكمل 8 حصص — أكملت '+walFmt(d.lessons)+' من 8 — أقل قيمة للسحب 500 جنيه'):'طلبات السحب تراجعها الإدارة قبل التحويل'}</small></section>
 <section class="wal-card"><span>الرصيد المعلّق</span><b>${cur} ${walFmt(d.pendingBalance)}</b><small>${isT?'يُحرَّر تلقائياً بعد إتمام الحصة الثامنة':'أرباح لم تُحرَّر بعد'}</small></section>
 <section class="wal-card"><span>إجمالي الأرباح المحرَّرة</span><b class="green">${cur} ${walFmt(d.released)}</b><small>${isT?('مجموع المستحقات المكتملة: '+walFmt(d.lessons)+' حصة × '+(d.price?walFmt(d.price)+' '+cur:'سعر الحصة لم يُحدد من الإدارة بعد')):'مجموع العمولات المكتملة'}</small></section>
 <section class="wal-card"><span>إجمالي المسحوب</span><b>${cur} ${walFmt(d.withdrawn)}</b><small>ما تم تحويله لحسابك بالفعل${d.pendingRequests?' — وطلبات قيد المراجعة: '+cur+' '+walFmt(d.pendingRequests):''}</small></section>
@@ -434,7 +434,9 @@ app.innerHTML=header()+`<main class="wrap wal-wrap">
 <section class="wal-card wal-statement"><div class="wal-tabs"><span class="on">كشف الحساب التفصيلي (${d.requests.length})</span><span>طلبات السحب (${d.requests.length})</span></div>
 ${d.requests.length?d.requests.map(r=>`<div class="wal-row"><div><b>طلب سحب ${cur} ${walFmt(r.amount)}</b><small>${esc(r.methodLabel||'')} ${r.createdAt?esc(String(r.createdAt).slice(0,10)):''}</small></div><span class="wal-status">${statusAr[r.status]||esc(r.status)}</span></div>`).join(''):'<p class="wal-empty">لا توجد حركات مالية مسجلة حتى الآن.</p>'}
 </section></main>`+footer()}
-window.walWithdraw=async()=>{const m=$('#wmsg');if(!walData?.methods?.length){m.textContent='أضف وسيلة استلام أولاً من قسم «وسائل استلام الأرباح» تحت، عشان نحوّل مستحقاتك عليها.';document.querySelector('.wal-methods')?.scrollIntoView({behavior:'smooth'});return}
+window.walWithdraw=async()=>{const m=$('#wmsg');const avail=Number(walData?.available||0);
+if(avail<500){m.textContent='عفواً، الرصيد غير كافي للسحب. أقل قيمة للسحب 500 جنيه.'+(walData?.role==='teacher'&&Number(walData.lessons||0)<8?' وللسحب أكمل 8 حصص — أكملت '+walFmt(walData.lessons)+' من 8.':'');m.scrollIntoView({behavior:'smooth',block:'center'});return}
+if(!walData?.methods?.length){m.textContent='أضف وسيلة استلام أولاً من قسم «وسائل استلام الأرباح» تحت، عشان نحوّل مستحقاتك عليها.';document.querySelector('.wal-methods')?.scrollIntoView({behavior:'smooth'});return}
 try{m.textContent='جارٍ إرسال طلب السحب…';const def=walData.methods.find(x=>x.isDefault)||walData.methods[0];
 await api('/data/create',{collection:'payoutRequests',data:{amount:Number(walData.available),methodId:def.id}});
 m.textContent='أُرسل طلب سحب مستحقاتك للإدارة ✓';setTimeout(()=>commissions(),900)}catch(e){m.textContent=e.message||'تعذر إرسال الطلب'}};
