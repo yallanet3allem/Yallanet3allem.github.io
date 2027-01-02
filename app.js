@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-entitlements1';
-const VERSION='20270102-entitlements1';
+import{qrSvg}from'./qr.js?v=20270102-walletdesign1';
+const VERSION='20270102-walletdesign1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb);let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fb)}
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -393,12 +393,55 @@ function placement(){app.innerHTML=header()+`<main class="wrap" style="max-width
 window.submitPlacement=async()=>{const rec=$('#pl').value==='مبتدئ'?'حصة تجريبية لتحديد نقطة البداية':$('#pl').value==='متوسط'?'خطة متابعة + حصة تجريبية':'محاكاة اختبارات + حصة تجريبية';try{await api('/public/placement-request',{subject:$('#ps').value,grade:$('#pg').value,level:$('#pl').value,goal:$('#pgoal').value,recommendation:rec});$('#pmsg').textContent='توصيتنا المبدئية: '+rec+' — وصل طلبك للإدارة ✓'}catch(e){$('#pmsg').textContent=e.message||'تعذر إرسال الطلب الآن'}};
 async function parentReport(){if(!user)return login();app.innerHTML=header()+`<main class="wrap"><h1>📈 تقرير ولي الأمر</h1><div class="grid">${['الحضور','الدرجات والواجبات','التقدم حسب المادة','آخر حصة'].map(x=>`<div class="card"><b>${x}</b><p class="muted">يظهر من بيانات أبنائك الحقيقية بعد ربطهم بكود الطالب.</p></div>`).join('')}</div><div class="card mt"><b>ربط ابن بكوده</b><input id="childCode" placeholder="كود الطالب"><button class="btn" onclick="linkChild()">ربط</button> <a class="btn green" href="https://wa.me/201020423446?text=${encodeURIComponent('أطلب تقرير تقدم ابني من أكاديمية يلا نتعلم')}">إرسال التقرير واتساب</a><p id="lmsg"></p></div></main>`+footer()}
 window.linkChild=async()=>{const code=$('#childCode').value.trim();if(!code){$('#lmsg').textContent='اكتب كود الطالب أولاً.';return}try{await api('/data/create',{collection:'parentLinkRequests',data:{studentCode:code}});$('#lmsg').textContent='أُرسل طلب الربط للإدارة للتأكيد ✓'}catch(e){$('#lmsg').textContent=e.message||'تعذر إرسال الطلب'}};
-async function commissions(){if(!user)return login();if(profile?.role==='teacher'){const lessons=Number(profile?.completedLessons??profile?.lessonsGiven??profile?.lessonsCount??0),price=Number(profile?.lessonPrice??profile?.pricePerLesson??0),cur=profile?.currency||'ر.س',total=lessons*price,remain=Math.max(0,8-lessons);app.innerHTML=header()+`<main class="wrap earn-wrap"><div class="earn-head"><img src="assets/earn-wallet-3d-v1.jpg" alt="" width="320" height="320"><div><h1>مستحقاتي</h1><p>أرباح حصصك وطلبات السحب</p></div></div><div class="earn-cards"><div class="earn-card"><span>حصص أعطيتها</span><b>${lessons}</b><small>حصة</small></div><div class="earn-card"><span>سعر الحصة</span><b>${price?price:'لم يُحدد'}</b><small>${price?cur:'من الإدارة بعد'}</small></div><div class="earn-card total"><span>إجمالي مستحقاتك</span><b>${price?total:0}</b><small>${cur}</small></div></div><div class="card earn-formula">${price?`<bdi>${lessons} حصة × ${price} ${cur} = ${total} ${cur}</bdi>`:'سعر الحصة لم يُحدد من الإدارة بعد، وستظهر مستحقاتك هنا فور تحديده.'}</div><div class="card earn-progress"><div class="earnbar"><span>للسحب أكمل 8 حصص</span><b>${lessons} / 8</b></div><div class="progress"><i style="width:${Math.min(100,lessons/8*100)}%"></i></div><p>${remain?`تبقّى ${remain} ${remain===1?'حصة':'حصص'} قبل إمكانية السحب`:'يمكنك طلب السحب الآن ✓'}</p><button class="btn earn-btn" ${remain?'disabled':''} onclick="withdrawTeacher(${total})">طلب سحب المستحقات</button><p id="wmsg" class="muted"></p></div></main>`+footer();return}app.innerHTML=header()+`<main class="wrap"><h1>💰 عمولاتي ومستحقاتي</h1><div class="stats"><div class="stat"><b>${profile?.earnings??'—'}</b>الأرباح</div><div class="stat"><b>${profile?.referralsCount??'—'}</b>الإحالات</div><div class="stat"><b>${profile?.pendingPayout??'—'}</b>طلبات سحب معلقة</div></div><div class="card mt"><b>طلب سحب</b><input id="amt" type="number" placeholder="المبلغ"><button class="btn" onclick="withdraw()">طلب سحب</button><p id="wmsg" class="muted"></p></div></main>`+footer()}
-window.withdrawTeacher=async total=>{try{await api('/data/create',{collection:'payoutRequests',data:{amount:Number(total)}});$('#wmsg').textContent='أُرسل طلب سحب مستحقاتك للإدارة ✓'}catch(e){$('#wmsg').textContent=e.message||'تعذر إرسال الطلب'}};
-window.withdraw=async()=>{const amount=Number($('#amt').value);if(!amount||amount<=0){$('#wmsg').textContent='اكتب مبلغ سحب صحيحاً أكبر من صفر.';return}try{await api('/data/create',{collection:'payoutRequests',data:{amount}});$('#wmsg').textContent='أُرسل طلب السحب للإدارة ✓'}catch(e){$('#wmsg').textContent=e.message||'تعذر إرسال الطلب'}};
-
-function assistant(){app.innerHTML=header()+`<main class="wrap" style="max-width:760px"><h1>🤖 المساعد الذكي</h1><div class="card"><div id="chatlog"><p class="muted">اسأل عن درس أو خطة مذاكرة أو أي سؤال تعليمي.</p></div><textarea id="q" placeholder="اكتب سؤالك..."></textarea><button class="btn" onclick="askAI()">اسأل</button></div></main>`+footer()}
-window.askAI=async()=>{const q=$('#q').value;$('#chatlog').innerHTML+=`<p><b>أنت:</b> ${esc(q)}</p><p id="ans" class="muted">جارٍ التفكير...</p>`;try{const d=await api('/ai/help',{message:q,prompt:q});$('#ans').textContent=d.answer||d.reply||d.text||'المساعد الذكي غير مفعّل بعد من الإدارة.'}catch{$('#ans').textContent='المساعد الذكي يحتاج مفتاح مزود من الإدارة لتفعيل الردود.'}};
+const WAL_KINDS={instapay:['إنستاباي مصر','تحويل لحظي','◉','#5b3df0'],vodafone:['فودافون كاش','محفظة إلكترونية','◉','#e60000'],orange:['أورانج كاش','محفظة إلكترونية','◉','#ff7900'],etisalat:['اتصالات كاش','محفظة إلكترونية','◉','#00843d'],bank:['حساب بنكي','تحويل بنكي','🏦','#0b2a4a'],stcpay:['STC Pay','محفظة إلكترونية','◉','#4f008c'],other:['وسيلة أخرى','استلام مباشر','◉','#64748b']};
+let walData=null;
+const walFmt=n=>Number(n||0).toLocaleString('ar-EG');
+function walMethodCard(m){const k=WAL_KINDS[m.kind]||WAL_KINDS.other;return `<div class="wal-method${m.isDefault?' def':''}">
+<div class="wal-mtop"><span class="wal-micon" style="color:${k[3]}">${k[2]}</span><b>${esc(m.label||k[0])}</b><span style="flex:1"></span>${m.isDefault?'':`<button class="wal-setdef" onclick="walMethodAction('default','${esc(m.id)}')">تعيين كافتراضية</button>`}</div>
+<div class="wal-chips">${m.isDefault?'<span class="wal-chip dark">الافتراضية</span>':''}<span class="wal-chip">🇪🇬 ${k[1]}</span></div>
+<div class="wal-mnum" dir="ltr">${esc(m.number)}</div>
+<div class="wal-mholder">${esc(m.holder||'')}</div>
+<button class="wal-del" onclick="walMethodAction('delete','${esc(m.id)}')">حذف</button></div>`}
+async function commissions(){if(!user)return login();
+app.innerHTML=header()+`<main class="wrap wal-wrap"><h1 class="wal-title">محفظتي والأرباح</h1><div class="card">جارٍ تحميل محفظتك…</div></main>`+footer();
+let d=null;try{d=await api('/wallet/me',{})}catch(e){}
+if(!d){const lessons=Number(profile?.completedLessons??profile?.lessonsGiven??profile?.lessonsCount??0),price=Number(profile?.lessonPrice??profile?.pricePerLesson??0),total=profile?.role==='teacher'?lessons*price:Number(profile?.earnings||0),rel=profile?.role!=='teacher'||lessons>=8;
+d={role:profile?.role,currency:profile?.currency||'ر.س',lessons,price,total,released:rel?total:0,pendingBalance:rel?0:total,withdrawn:0,pendingRequests:0,available:rel?total:0,releasable:rel,methods:Array.isArray(profile?.payoutMethods)?profile.payoutMethods:[],requests:[]}}
+walData=d;const cur=esc(d.currency||'ر.س'),isT=d.role==='teacher';
+const canWithdraw=d.available>0&&d.releasable;
+const statusAr={pending:'قيد المراجعة',approved:'معتمد',processing:'جارٍ التحويل',paid:'تم التحويل',completed:'تم التحويل',transferred:'تم التحويل',rejected:'مرفوض'};
+app.innerHTML=header()+`<main class="wrap wal-wrap">
+<h1 class="wal-title">محفظتي والأرباح</h1>
+<p class="wal-sub">تابع أرباحك المعلّقة والمتاحة للسحب بكل شفافية.</p>
+<button class="wal-reqbtn" ${canWithdraw?'':'disabled'} onclick="walWithdraw()">طلب سحب</button>
+<p id="wmsg" class="wal-msg"></p>
+<section class="wal-navy"><span>المتاح للسحب</span><b>${cur} ${walFmt(d.available)}</b><small>${isT?(d.releasable?'يمكنك طلب سحب مستحقاتك الآن':'للسحب أكمل 8 حصص — أكملت '+walFmt(d.lessons)+' من 8'):'طلبات السحب تراجعها الإدارة قبل التحويل'}</small></section>
+<section class="wal-card"><span>الرصيد المعلّق</span><b>${cur} ${walFmt(d.pendingBalance)}</b><small>${isT?'يُحرَّر تلقائياً بعد إتمام الحصة الثامنة':'أرباح لم تُحرَّر بعد'}</small></section>
+<section class="wal-card"><span>إجمالي الأرباح المحرَّرة</span><b class="green">${cur} ${walFmt(d.released)}</b><small>${isT?('مجموع المستحقات المكتملة: '+walFmt(d.lessons)+' حصة × '+(d.price?walFmt(d.price)+' '+cur:'سعر الحصة لم يُحدد من الإدارة بعد')):'مجموع العمولات المكتملة'}</small></section>
+<section class="wal-card"><span>إجمالي المسحوب</span><b>${cur} ${walFmt(d.withdrawn)}</b><small>ما تم تحويله لحسابك بالفعل${d.pendingRequests?' — وطلبات قيد المراجعة: '+cur+' '+walFmt(d.pendingRequests):''}</small></section>
+<section class="wal-card wal-methods"><h2>وسائل استلام الأرباح (البنوك والمحافظ)</h2>
+<p>احفظ حسابك البنكي أو محفظتك الإلكترونية (فودافون كاش، إنستاباي، STC Pay وغيرها) ليتم تحويل مستحقاتك عليها مباشرة.</p>
+<button class="wal-addbtn" onclick="document.getElementById('walForm').hidden=!document.getElementById('walForm').hidden">＋ إضافة وسيلة استلام</button>
+<form id="walForm" hidden onsubmit="return walAddMethod(event)">
+<label>وسيلة الاستلام<select id="walKind">${Object.entries(WAL_KINDS).map(([v,k])=>`<option value="${v}">${k[0]}</option>`).join('')}</select></label>
+<label>رقم المحفظة / الحساب<input id="walNumber" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" required></label>
+<label>اسم صاحب الحساب<input id="walHolder" placeholder="الاسم كما هو مسجل" required></label>
+<button class="wal-addbtn" type="submit">حفظ وسيلة الاستلام</button>
+<p id="walFormMsg" class="wal-msg"></p></form>
+<div id="walMethods">${d.methods.length?d.methods.map(walMethodCard).join(''):'<p class="wal-empty">لا توجد وسائل استلام محفوظة بعد. أضف وسيلتك الأولى لتستلم مستحقاتك عليها.</p>'}</div></section>
+<section class="wal-card wal-statement"><div class="wal-tabs"><span class="on">كشف الحساب التفصيلي (${d.requests.length})</span><span>طلبات السحب (${d.requests.length})</span></div>
+${d.requests.length?d.requests.map(r=>`<div class="wal-row"><div><b>طلب سحب ${cur} ${walFmt(r.amount)}</b><small>${esc(r.methodLabel||'')} ${r.createdAt?esc(String(r.createdAt).slice(0,10)):''}</small></div><span class="wal-status">${statusAr[r.status]||esc(r.status)}</span></div>`).join(''):'<p class="wal-empty">لا توجد حركات مالية مسجلة حتى الآن.</p>'}
+</section></main>`+footer()}
+window.walWithdraw=async()=>{const m=$('#wmsg');if(!walData?.methods?.length){m.textContent='أضف وسيلة استلام أولاً من قسم «وسائل استلام الأرباح» تحت، عشان نحوّل مستحقاتك عليها.';document.querySelector('.wal-methods')?.scrollIntoView({behavior:'smooth'});return}
+try{m.textContent='جارٍ إرسال طلب السحب…';const def=walData.methods.find(x=>x.isDefault)||walData.methods[0];
+await api('/data/create',{collection:'payoutRequests',data:{amount:Number(walData.available),methodId:def.id}});
+m.textContent='أُرسل طلب سحب مستحقاتك للإدارة ✓';setTimeout(()=>commissions(),900)}catch(e){m.textContent=e.message||'تعذر إرسال الطلب'}};
+window.walAddMethod=async ev=>{ev.preventDefault();const m=$('#walFormMsg');
+try{await api('/wallet/methods',{action:'add',kind:$('#walKind').value,number:$('#walNumber').value,holder:$('#walHolder').value});
+m.textContent='اتحفظت وسيلة الاستلام ✓';setTimeout(()=>commissions(),700)}catch(e){m.textContent=e.message||'تعذر حفظ وسيلة الاستلام'}return false};
+window.walMethodAction=async(action,id)=>{try{await api('/wallet/methods',{action,id});commissions()}catch(e){const m=$('#wmsg');if(m)m.textContent=e.message||'تعذر تنفيذ الإجراء'}};
+window.withdrawTeacher=async()=>{location.hash='#/commissions'};
+window.withdraw=async()=>{location.hash='#/commissions'};
 async function agentMarketing(){if(!user)return login();if(!profile)return completeProfile();await ensureReferral();const link=inviteLink();app.innerHTML=header()+`<main class="wrap"><h1>📣 أدوات التسويق للوكيل</h1><div class="grid"><div class="card" style="text-align:center"><b>بطاقة الدعوة وQR</b><p class="muted">كودك: <b>${esc(profile.referralCode||'—')}</b></p>${profile.referralCode?qrSvg(link,220):''}<p><input readonly value="${esc(link)}" style="width:100%"></p><button class="btn" onclick="copyInvite()">نسخ رابط الإحالة</button> <a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('انضم لأكاديمية يلا نتعلم من رابطي: '+link)}">مشاركة واتساب</a></div><div class="card"><b>عمولاتي</b><p class="muted">تابع عمولاتك واطلب سحبها من صفحتها الخاصة.</p><a class="btn" href="#/commissions">فتح عمولاتي</a><hr><b>إعلان ممول</b><p class="muted">اطلب إعلاناً داخل الأكاديمية يظهر بعد موافقة الإدارة.</p><a class="btn ghost" href="#/services">طلب إعلان من الخدمات</a></div></div></main>`+footer()}
 // ===== المرحلة 2: بروفايل معلم حقيقي + محتوى الإدارة + حجز تجريبي + قانوني =====
 const WA='201020423446';
