@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-startup1';
-const VERSION='20270102-startup1';
+import{qrSvg}from'./qr.js?v=20270102-pushparent1';
+const VERSION='20270102-pushparent1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb);let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fb)}
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -526,7 +526,7 @@ if(p.startsWith('#/country/'))return openModule('dev',m=>m.renderCountry(ctx(),p
 if(p.startsWith('#/push'))return openModule('dev',m=>m.renderPush(ctx()),'جارٍ فتح الإشعارات…',()=>loadFail('الإشعارات'));
 if(p.startsWith('#/parent-reports'))return roleGuard(['parent'],'تقارير أبنائي')&&openModule('dev',m=>m.renderParentReports(ctx()),'جارٍ فتح التقارير…',()=>loadFail('تقارير ولي الأمر'));
 if(p.startsWith('#/test-center'))return openModule('dev',m=>m.renderTestCenter(ctx()),'جارٍ فتح مركز الاختبار…',()=>loadFail('مركز الاختبار'));
-if(p.startsWith('#/parent-report'))return roleGuard(['parent'],'تقرير ولي الأمر')&&parentReport();
+if(p.startsWith('#/parent-report')){location.hash='#/parent-reports';return}
 if(p.startsWith('#/commissions'))return roleGuard(['teacher','agent'],'المستحقات والعمولات')&&commissions();
 if(p.startsWith('#/free-lessons'))return contentPage('freeLesson','دروس مجانية 🎬','لا دروس مجانية منشورة بعد — ستظهر هنا فور إضافتها من الإدارة بمواعيدها وروابطها.','▶ شاهد الدرس / انضم');
 if(p.startsWith('#/games'))return contentPage('game','الألعاب التعليمية 🎮','لا ألعاب منشورة بعد — ستظهر هنا فور إضافتها من الإدارة.','🎮 العب الآن');

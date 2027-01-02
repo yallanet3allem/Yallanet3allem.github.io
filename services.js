@@ -3,7 +3,7 @@
 import {
   collection, doc, getDoc, getDocs, query, where, limit
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { qrSvg } from './qr.js?v=20270102-startup1';
+import { qrSvg } from './qr.js?v=20270102-pushparent1';
 
 const ROLE_AR = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];

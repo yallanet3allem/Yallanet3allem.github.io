@@ -1,6 +1,6 @@
 // صفحة ولي الأمر — تصميم 1 البيج الرملي الذهبي بحذافيره، صلاحيات ولي الأمر فقط
 import{collection,query,where,limit,getDocs}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-startup1';
+import{qrSvg}from'./qr.js?v=20270102-pushparent1';
 
 const CSS=`
 .pdash{max-width:760px;margin:0 auto;padding:14px 14px 110px;background:linear-gradient(#fff7ed,#ffedd5);min-height:100vh}
@@ -122,13 +122,13 @@ export async function renderParent(ctx){
 
   <section class="pbanner">
     <div class="pt"><h2>تابع تقدم أبنائك</h2><p>اطّلع على تقاريرهم ودرجاتهم وملاحظات المعلمين لحظة بلحظة</p>
-    <a class="pbtn" href="#/parent-report">عرض التقارير ‹</a></div>
+    <a class="pbtn" href="#/parent-reports">عرض التقارير ‹</a></div>
     <img src="assets/par-hero.jpg" alt="أكاديمية يلا نتعلم للتعليم عن بعد" loading="lazy" decoding="async" width="403" height="256">
   </section>
 
   <nav class="pnav">
     <a href="javascript:void(0)" onclick="document.getElementById('children').scrollIntoView({behavior:'smooth'})"><div class="ic">👨‍👩‍👧</div><b>أبنائي</b><small>${children.length?esc(children.length)+' أبناء':'اربط ابنك'}</small></a>
-    <a href="#/parent-report"><div class="ic">📊</div><b>تقارير التقدم</b><small>آخر تحديث اليوم</small></a>
+    <a href="#/parent-reports"><div class="ic">📊</div><b>تقارير التقدم</b><small>آخر تحديث اليوم</small></a>
     <a href="#/schedule"><div class="ic">📅</div><b>جدول الحصص</b><small>الأسبوع الحالي</small></a>
     <a href="#/community"><div class="ic">👥</div><b>المجتمع</b><small>تواصل وتفاعل</small></a>
   </nav>
@@ -149,7 +149,7 @@ export async function renderParent(ctx){
   </div>
 
   <section class="pcard" style="margin-top:14px">
-    <div class="psec" style="margin:0 0 6px"><h3>📈 آخر تقرير</h3><a class="pbtn" style="background:#ffedd5" href="#/parent-report">عرض الكل ‹</a></div>
+    <div class="psec" style="margin:0 0 6px"><h3>📈 آخر تقرير</h3><a class="pbtn" style="background:#ffedd5" href="#/parent-reports">عرض الكل ‹</a></div>
     <p style="margin:0;color:#9a3412">أداء أبنائك حسب المواد ${avg!=null?`• <b style="color:#9a3412">المعدل العام ${esc(avg)}%</b>`:''}</p>
     ${subjects.length?`<div class="pchart">${subjects.slice(0,6).map(s=>`<div class="pcol"><b>${esc(s.score)}%</b><div class="bar" style="height:${Math.max(8,Math.min(100,Number(s.score)||0)*1.15)}px"></div><small>${esc(s.subject||s.name||'مادة')}</small></div>`).join('')}</div>`
       :'<p style="color:#9a3412;margin:16px 0 4px">لا تقارير مواد بعد — ستظهر هنا درجات أبنائك الحقيقية بعد ربطهم وحضور حصصهم.</p>'}
@@ -176,7 +176,7 @@ export async function renderParent(ctx){
 
   <section class="pcard" id="children" style="margin-top:14px">
     <b style="font-size:20px;color:#7c2d12">👨‍👩‍👧 أبنائي المرتبطون</b>
-    ${children.length?children.map(c=>`<div class="pchild"><img src="${esc(c.photoUrl||'assets/student.jpg')}" alt="طالب أكاديمية يلا نتعلم" loading="lazy" decoding="async"><div style="flex:1"><b>${esc(c.name||'ابني')}</b><div style="color:#9a3412">${esc(c.grade||'')}${c.code?' • كود '+esc(c.code):''}</div></div><a class="pbtn" style="background:#ffedd5" href="#/parent-report">التقرير</a></div>`).join('')
+    ${children.length?children.map(c=>`<div class="pchild"><img src="${esc(c.photoUrl||'assets/student.jpg')}" alt="طالب أكاديمية يلا نتعلم" loading="lazy" decoding="async"><div style="flex:1"><b>${esc(c.name||'ابني')}</b><div style="color:#9a3412">${esc(c.grade||'')}${c.code?' • كود '+esc(c.code):''}</div></div><a class="pbtn" style="background:#ffedd5" href="#/parent-reports">التقرير</a></div>`).join('')
       :'<p style="color:#9a3412">لا أبناء مرتبطون بعد. اربط ابنك بكوده الشخصي لتظهر تقاريره وجدوله هنا.</p>'}
     ${pendingLinks?`<p style="color:#f97316">⏳ ${pendingLinks} طلب ربط بانتظار تأكيد الإدارة</p>`:''}
     <input class="pinput" id="childCode" placeholder="كود الطالب الشخصي">

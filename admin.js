@@ -1,4 +1,4 @@
-// نسخة الموقع 20270102-student-profile1
+// نسخة الموقع 20270102-pushparent1
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
@@ -105,7 +105,7 @@ export async function renderAdmin(ctx = {}) {
     try { return await fn(); } catch (e) { errors.push(`${label}: ${e.message || e}`); return fallback; }
   };
 
-  const queuesP=apiCall('/admin/queues','POST',{}).then(q=>({trials:q.trials||[],deletions:q.deletions||[]})).catch(e=>{errors.push('طلبات الحصص التجريبية وحذف الحساب: '+(e.message||e));return{trials:[],deletions:[]}});
+  const queuesP=apiCall('/admin/queues','POST',{}).then(q=>({trials:q.trials||[],deletions:q.deletions||[],parentLinks:q.parentLinks||[]})).catch(e=>{errors.push('طلبات الحصص التجريبية وحذف الحساب وربط الأبناء: '+(e.message||e));return{trials:[],deletions:[],parentLinks:[]}});
   const clientErrorsP=apiCall('/admin/client-errors','POST',{action:'list'}).then(ce=>ce.errors||[]).catch(e=>{errors.push('سجل أخطاء الموقع: '+(e.message||e));return[]});
   const collectionsP=Promise.all([
     grab('المستخدمون', () => loadCollection('users')),
@@ -118,7 +118,7 @@ export async function renderAdmin(ctx = {}) {
   ]);
   const adminPackagesP=apiCall('/admin/packages','POST',{}).then(data=>({ok:true,data})).catch(e=>({ok:false,error:e}));
   const healthP=workerGet('/health').then(data=>({ok:true,data})).catch(()=>({ok:false,data:null}));
-  const [{trials,deletions},clientErrors,[users,announcements,communityPosts,fsPackages,coupons,content,siteSettings],adminPackagesResult,healthResult]=await Promise.all([queuesP,clientErrorsP,collectionsP,adminPackagesP,healthP]);
+  const [{trials,deletions,parentLinks},clientErrors,[users,announcements,communityPosts,fsPackages,coupons,content,siteSettings],adminPackagesResult,healthResult]=await Promise.all([queuesP,clientErrorsP,collectionsP,adminPackagesP,healthP]);
   let packages = [], workerReachable = false, workerPackagesError = '', packagesComplete = false;
   if(adminPackagesResult.ok){
     packages=(adminPackagesResult.data.packages||[]).map(p=>({...p,_source:'admin'}));
@@ -143,6 +143,7 @@ export async function renderAdmin(ctx = {}) {
     u.pendingPhotoFileId ||
     (['pending'].includes(u.photoStatus || u.photoApprovalStatus || u.avatarStatus || '') && pendingPhotoUrl(u)));
   const pendingBios = users.filter((u) => u.pendingBio && u.bioStatus === 'pending');
+  const pendingParentLinks = (parentLinks || []).filter((r) => (r.status || 'pending') === 'pending');
   const byRole = Object.keys(ROLE_LABELS).map((r) => [r, users.filter((u) => u.role === r).length]);
   const unknownRoles = users.filter((u) => !ROLE_LABELS[u.role]).length;
 
@@ -159,6 +160,8 @@ export async function renderAdmin(ctx = {}) {
   };
   const aiOn = flag('ai', 'aiEnabled', 'ai.enabled', 'features.ai', 'assistant', 'assistantEnabled');
   const waOn = flag('whatsapp', 'whatsappEnabled', 'whatsapp.enabled', 'features.whatsapp', 'whatsappAuto');
+  const webPushOn = flag('features.webPushConfigured', 'features.webPush', 'webPushConfigured');
+  const parentReportsOn = flag('features.parentAutoReports');
 
   // جاهزية الانطلاق من البيانات الحقيقية فقط، دون أي أرقام مخترعة
   let googleDomainOk = null, googleDomains = [];
@@ -186,7 +189,8 @@ export async function renderAdmin(ctx = {}) {
     [Boolean(siteSettings.metaPixelId), 'قياس Meta Pixel', siteSettings.metaPixelId ? 'معرّف Pixel مضاف' : 'فارغ — أضفه قبل حملة فيسبوك من إعدادات الموقع', 'adm-settings'],
     [aiOn === true, 'المساعد الذكي', aiOn === true ? 'مفعّل على الخادم' : 'يحتاج مفتاح مزوّد على الخادم فقط', 'adm-services'],
     [waOn === true, 'واتساب التلقائي', waOn === true ? 'مفعّل على الخادم' : 'اليدوي متاح؛ التلقائي يحتاج مزوّد رسائل على الخادم', 'adm-services'],
-    [Boolean(siteSettings.vapidPublicKey), 'إشعارات دفع المتصفح', siteSettings.vapidPublicKey ? 'مفتاح VAPID العام مضاف' : 'تحتاج توليد مفاتيح VAPID وضبط السري على الخادم', 'adm-settings'],
+    [webPushOn === true, 'إشعارات دفع المتصفح', webPushOn === true ? 'مفعّلة على الخادم بمفاتيح VAPID متطابقة' : 'غير مؤكدة على الخادم — لا يكفي وجود مفتاح عام وحده', 'adm-launch'],
+    [parentReportsOn === true, 'تقارير ولي الأمر التلقائية', parentReportsOn === true ? 'أسبوعية وبعد الحصة وعند انخفاض المستوى' : 'غير مؤكدة على الخادم', 'adm-approvals'],
     [clientErrors.length === 0, 'أخطاء الموقع المسجلة', clientErrors.length ? `${num(clientErrors.length)} خطأ يحتاج مراجعة` : 'لا أخطاء مسجلة', 'adm-client-errors'],
   ];
   const launchDone = launchItems.filter((x) => x[0]).length;
@@ -376,7 +380,7 @@ export async function renderAdmin(ctx = {}) {
           <label>معرّف Meta Pixel — فارغ = معطّل<input id="set-pixel" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="أرقام فقط" value="${esc(siteSettings.metaPixelId || '')}"></label><label>مزود المساعد الذكي (الاسم فقط — المفتاح على الخادم لا هنا)<input id="set-ai-provider" placeholder="مثال: OpenAI / Gemini" value="${esc(siteSettings.providers?.ai||'')}"></label>
 <label>مزود واتساب التلقائي (الاسم فقط)<input id="set-wa-provider" placeholder="اسم المزود عند التعاقد" value="${esc(siteSettings.providers?.whatsapp||'')}"></label>
 <label>مزود الفيديو المباشر (الاسم فقط)<input id="set-video-provider" placeholder="مثال: Zoom / Daily" value="${esc(siteSettings.providers?.video||'')}"></label>
-<label>مفتاح VAPID العام لإشعارات الدفع (عام، ليس سراً)<input id="set-vapid" dir="ltr" autocomplete="off" placeholder="يُترك فارغاً حتى توليده" value="${esc(siteSettings.vapidPublicKey||'')}"></label>
+<label>إشعارات دفع المتصفح (تُضبط مفاتيحها على الخادم فقط)<input id="set-vapid" dir="ltr" readonly value="${webPushOn===true?'مفعّلة على الخادم ✅':'غير مفعّلة بعد'}"></label>
           <p class="muted" style="font-size:13px">التحليلات لا تُحمّل للزوار إلا إذا أدخلت معرّفاً صحيحاً ووافق الزائر من شريط الموافقة. الأحداث: زيارة صفحة، تسجيل، طلب حصة تجريبية، ضغط واتساب — دون بيانات شخصية.</p>
         </div>
         <button class="btn" type="submit">💾 حفظ إعدادات الموقع</button>
@@ -433,6 +437,15 @@ export async function renderAdmin(ctx = {}) {
       <div class="grid">${pendingPhotos.length ? pendingPhotos.map(photoApproval).join('') : empty('لا صور معلّقة الآن.')}</div>
       <h3>✎ نبذات بانتظار الاعتماد (${num(pendingBios.length)})</h3>
       <div class="grid">${pendingBios.length ? pendingBios.map(bioApproval).join('') : empty('لا نبذات معلّقة الآن.')}</div>
+      <h3>👨‍👩‍👧 ربط أبناء بأولياء الأمور (${num(pendingParentLinks.length)})</h3>
+      <p class="muted">اعتماد الربط يفعّل تقارير ولي الأمر التلقائية لهذا الطالب.</p>
+      <div class="grid">${pendingParentLinks.length ? pendingParentLinks.map((r) => `<div class="card">
+        <b>${esc(r.studentName || 'طالب')}</b> <span class="badge">${esc(r.grade || '')}</span>
+        <div class="muted">ولي الأمر: ${esc(users.find((u) => u.id === r.parentId)?.name || r.parentName || r.parentId || '')} • كود الطالب: ${esc(r.studentCode || '')}${r.createdAt ? ' • وصل: ' + esc(when(r.createdAt)) : ''}</div>
+        <div class="row mt">
+          <button class="btn sm emerald" data-action="approve-parent-link" data-id="${esc(r.id)}">✅ اعتماد الربط</button>
+          <button class="btn sm red" data-action="reject-parent-link" data-id="${esc(r.id)}">رفض</button>
+        </div></div>`).join('') : empty('لا طلبات ربط أبناء معلّقة الآن.')}</div>
     </section>
 
     <section class="adm-sec" id="adm-packages"><h2>🎁 الباقات والأسعار (${num(packages.length)})</h2>
@@ -554,7 +567,7 @@ ${launchItems.map(([ok, title, detail, target]) => `<p>${ok ? '✅' : '⬜'} <b>
 <p class="muted">القائمة من بيانات الموقع الحقيقية فقط — لا أسعار أو معلمين أو آراء مخترعة.</p></div>
 <div class="card"><h3>صفحات دول الخليج</h3><p>${[['sa','السعودية'],['qa','قطر'],['ae','الإمارات'],['kw','الكويت'],['om','عُمان'],['bh','البحرين']].map(x=>`<a href="#/country/${x[0]}">${x[1]}</a>`).join(' • ')}</p><p class="muted">روابط الحملات: أضف ?utm_source=facebook&utm_campaign=sa-launch بعد رابط الدولة لقياس التسجيلات.</p></div>
 <div class="card"><h3>🧪 مركز اختبار الصفات</h3><p class="muted">قائمة اختبار شاملة طالب/معلم/ولي أمر/وكيل/إدارة قبل الإعلان.</p><a class="btn" href="#/test-center">فتح مركز الاختبار</a></div>
-<div class="card"><h3>🔔 الإشعارات والتقارير</h3><p><a href="#/push">إعداد إشعارات الجهاز</a> • <a href="#/parent-reports">تقارير ولي الأمر</a></p><p class="muted">مزودو الذكاء الاصطناعي وواتساب والفيديو ومفتاح VAPID العام تُضبط من إعدادات الموقع؛ المفاتيح السرية على الخادم فقط.</p></div>
+<div class="card"><h3>🔔 الإشعارات والتقارير</h3><p><a href="#/push">إعداد إشعارات الجهاز</a> • <a href="#/parent-reports">تقارير ولي الأمر</a></p><p class="muted">إشعارات المتصفح وتقارير ولي الأمر التلقائية تعمل من الخادم؛ مفاتيح VAPID السرية لا تظهر هنا أبداً.</p></div>
 </div></section>
 <section class="adm-sec" id="adm-client-errors"><h2>🧯 أخطاء الموقع والخادم (${num(clientErrors.length)})</h2>
       <p class="muted">أخطاء تقنية مختصرة من متصفحات الزوار ومن الخادم، مكررة الرسائل مجمعة بعدّاد، ودون بريد أو هاتف أو رموز دخول. راجعها بعد كل نشر ثم امسحها.</p>
@@ -691,6 +704,15 @@ ${launchItems.map(([ok, title, detail, target]) => `<p>${ok ? '✅' : '⬜'} <b>
     'reject-bio': async (el) => {
       await apiCall('/admin/bio/decide', 'POST', { userId: el.dataset.id, decision: 'reject' });
       await refresh('تم رفض النبذة ولن تظهر للطلاب.');
+    },
+    'approve-parent-link': async (el) => {
+      await apiCall('/admin/data', 'POST', { action: 'parent-link-decide', id: el.dataset.id, decision: 'approve' });
+      await refresh('✅ اعتُمد ربط الابن بولي أمره وستصله التقارير التلقائية.');
+    },
+    'reject-parent-link': async (el) => {
+      if (!confirm('رفض طلب ربط هذا الابن بولي الأمر؟')) return;
+      await apiCall('/admin/data', 'POST', { action: 'parent-link-decide', id: el.dataset.id, decision: 'reject' });
+      await refresh('تم رفض طلب الربط.');
     },
     'edit-package': (el) => {
       const p = packages.find((x) => String(x.id) === el.dataset.id);
@@ -944,7 +966,7 @@ ${launchItems.map(([ok, title, detail, target]) => `<p>${ok ? '✅' : '⬜'} <b>
         const ga4Id = val('#set-ga4').trim(), metaPixelId = val('#set-pixel').trim();
         if (ga4Id && !/^G-[A-Z0-9]{6,20}$/i.test(ga4Id)) throw new Error('صيغة معرّف GA4 غير صحيحة — يجب أن تبدأ بـ G- ثم أحرف وأرقام، أو اتركها فارغة للتعطيل');
         if (metaPixelId && !/^\d{10,20}$/.test(metaPixelId)) throw new Error('صيغة معرّف Meta Pixel غير صحيحة — أرقام فقط (10 إلى 20 رقماً)، أو اتركها فارغة للتعطيل');
-        await apiCall('/admin/data', 'POST', { action: 'site-settings', features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'), academyName: val('#set-name'), ga4Id, metaPixelId, providers:{ai:val('#set-ai-provider'),whatsapp:val('#set-wa-provider'),video:val('#set-video-provider')}, vapidPublicKey:val('#set-vapid') });
+        await apiCall('/admin/data', 'POST', { action: 'site-settings', features, bannerText: val('#set-banner'), whatsapp: val('#set-whatsapp'), academyName: val('#set-name'), ga4Id, metaPixelId, providers:{ai:val('#set-ai-provider'),whatsapp:val('#set-wa-provider'),video:val('#set-video-provider')} });
         await refresh('✅ حُفظت إعدادات الموقع والأيقونات والمزايا.');
       } else if (kind === 'add-user') {
         const name = val('#nu-name'), email = val('#nu-email'), pass = val('#nu-pass'), role = val('#nu-role');
