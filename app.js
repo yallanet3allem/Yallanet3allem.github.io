@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-bottombar-design1';
-const VERSION='20270102-bottombar-design1';
+import{qrSvg}from'./qr.js?v=20270102-postfix1';
+const VERSION='20270102-postfix1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -15,7 +15,7 @@ const apply=()=>{if(siteSet?.bannerText&&!document.querySelector('.sitebanner'))
 apply();
 try{const d=await Promise.race([getDoc(doc(db,'siteSettings','main')),new Promise((_,rej)=>setTimeout(()=>rej(new Error('settings-timeout')),2500))]);if(d.exists()){siteSet=d.data();try{sessionStorage.setItem('yn-site-settings',JSON.stringify({at:Date.now(),data:siteSet}))}catch{}apply()}}catch{}}
 async function api(path,body){let method=body?'POST':'GET',payload=body;
-if(body&&typeof body==='object'&&('method'in body||'body'in body)){method=body.method||method;payload=body.body}
+if(body&&typeof body==='object'&&'method'in body&&Object.keys(body).every(k=>k==='method'||k==='body')){method=body.method||method;payload=body.body}
 const send=async force=>{const h={'Content-Type':'application/json'};if(user){try{h.Authorization='Bearer '+await user.getIdToken(!!force)}catch{}}return fetch(WORKER+path,{method,headers:h,body:payload?JSON.stringify(payload):undefined})};
 let r=await send(false);if(r.status===401&&user)r=await send(true);
 let d={};try{d=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(d.message||d.error||('HTTP '+r.status)),{code:d.error,status:r.status});return d}
