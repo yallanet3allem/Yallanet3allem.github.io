@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-nosplashroot3';
-const VERSION='20270102-nosplashroot3';
+import{qrSvg}from'./qr.js?v=20270102-teachercards1';
+const VERSION='20270102-teachercards1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb);let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fb)}
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -358,7 +358,7 @@ body=`<div class="thead1"><div class="tbrand1"><img src="assets/logo.png" alt="�
 <a class="tile ttile1 tt-schedule" href="#/schedule"><img class="tic3d" src="assets/icon3d-schedule.webp" alt="أيقونة الجداول والمجموعات ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>الجداول والمجموعات</b><p>تنظيم حصصك</p></a>
 <a class="tile ttile1 tt-tools" href="#/teacher-tools"><img class="tic3d" src="assets/icon3d-tools.webp" alt="أيقونة أدواتي ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>أدواتي</b><p>أدوات تعليمية</p></a>
 <a class="tile ttile1 tt-books" href="#/store"><img class="tic3d" src="assets/icon3d-books.webp" alt="أيقونة الملازم ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>الملازم</b><p>ملفات وملخصات</p></a>
-<a class="tile ttile1 tt-wallet" href="#/commissions"><img class="tic3d" src="assets/icon3d-wallet.webp" alt="أيقونة المستحقات ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>المستحقات</b><p>أرباحك المالية</p><div class="earn">عدد الحصص ${lessons} × سعر الحصة ${price||'—'} ${cur} = <b>${price?total:'—'} ${cur}</b></div><div class="earnbar"><span>للسحب أكمل 8 حصص</span><b>${lessons} / 8</b></div><div class="progress"><i style="width:${pct}%" ></i></div><small>${remain?`✓ تبقّى ${remain} ${remain===1?'حصة':'حصص'} للسحب`:'✓ يمكنك طلب السحب الآن'}</small></a>
+<a class="tile ttile1 tt-wallet" href="#/commissions"><img class="tic3d" src="assets/icon3d-wallet.webp" alt="أيقونة المستحقات ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>المستحقات</b><p>أرباحك المالية</p></a>
 <a class="tile ttile1 tt-students" href="#/my-students"><img class="tic3d" src="assets/icon3d-students.webp" alt="أيقونة طلابي ثلاثية الأبعاد" loading="lazy" decoding="async" width="320" height="320"><b>طلابي</b><p>${profile?.activeStudents??profile?.studentsCount??'—'} طالب <i class="tdot"></i></p></a></div>
 <div class="tstats"><div class="card tcomplete"><div class="ring" style="--p:${complete}"><b>${complete}%</b><small>مكتمل</small></div><div><b>ملفك مكتمل</b><p class="muted">أكمل ملفك لزيادة ثقة الطلاب وفرص ظهورك</p><a class="btn ghost sm" href="#/profile">أكمل ملفك ‹</a></div></div>
 <div class="card tnum"><span class="tic t3d"><img src="assets/t3d-students-v1.jpg" alt="" loading="lazy" decoding="async" width="320" height="320"></span><b>${profile?.activeStudents??profile?.studentsCount??'—'}</b><p>الطلاب النشطون</p></div>
