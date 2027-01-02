@@ -1,4 +1,4 @@
-// نسخة الموقع 20270102-loginsoft3d1
+// نسخة الموقع 20270102-teacher3dicons1
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
