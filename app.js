@@ -1,7 +1,7 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-student-profile2';
+import{qrSvg}from'./qr.js?v=20270102-student-cards1';
 const VERSION='20270102-postfix1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
@@ -298,8 +298,8 @@ else if(role==='student'){const sraw=String(profile?.name||profile?.fullName||pr
 <div class="row uni-row"><h2>أقسام التعلم</h2><a href="#/services">عرض الكل ‹</a></div>
 <div class="uni-tiles">${[['الدروس','دروسك وموادك','assets/stu-lessons.jpg','#/free-lessons'],['الواجبات','واجباتك وتسليمها','assets/stu-homework.jpg','#/homework'],['الاختبارات','اختباراتك ونتائجك','assets/stu-exams.jpg','#/exams'],['الألعاب','العب وتعلم','assets/stu-games.jpg','#/games'],['المكتبة','قصص وكتب وملازم','assets/stu-library.jpg','#/store'],['المجتمع','تفاعل مع زملائك','assets/stu-community.jpg','#/community']].map(t=>`<a href="${t[3]}"><img src="${t[2]}" alt="أيقونة ${t[0]} ثلاثية الأبعاد" loading="lazy" decoding="async"><b>${t[0]}</b><small>${t[1]}</small></a>`).join('')}</div>
 <div class="row uni-row"><h2>متابعة التعلم</h2><a href="#/schedule">عرض الكل ‹</a></div>
-<a class="uni-next" href="#/schedule"><img src="assets/stu-clock.jpg" alt="أيقونة الحصة القادمة ثلاثية الأبعاد" loading="lazy" decoding="async"><div><b>حصصك القادمة</b><small>جدول حصصك ومواعيدك</small></div><span class="btn uni-btn sm">متابعة ‹</span></a>
-<a class="uni-next" href="#/trial"><div><b>احجز حصة تجريبية مجانية</b><small>اكتشف أسلوبنا في التعلم وابدأ الآن</small></div><span class="btn uni-btn sm">احجز الآن ‹</span></a>`}
+<a class="uni-next" href="#/schedule"><span class="uni-next-ic orange" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>حصصك القادمة</b><small>جدول حصصك ومواعيدك</small></div><span class="btn uni-btn sm">متابعة ‹</span></a>
+<a class="uni-next" href="#/trial"><span class="uni-next-ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><div><b>احجز حصة تجريبية مجانية</b><small>اكتشف أسلوبنا في التعلم وابدأ الآن</small></div><span class="btn uni-btn sm">احجز الآن ‹</span></a>`}
 
 else if(role==='teacher'){
 const lessons=Number(profile?.completedLessons??profile?.lessonsGiven??profile?.lessonsCount??0);
