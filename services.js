@@ -3,7 +3,7 @@
 import {
   collection, doc, getDoc, getDocs, query, where, limit
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { qrSvg } from './qr.js?v=20270102-bottombar-design1';
+import { qrSvg } from './qr.js?v=20270102-student-profile1';
 
 const ROLE_AR = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1517,7 +1517,7 @@ export async function renderProfile(ctx) {
   const checks = [
     ['الاسم', !!p.name], ['رقم واتساب', !!p.phone], ['الدولة', !!p.country],
     [role === 'teacher' ? 'المادة' : 'الصف / المستوى', !!(p.subject || p.grade)],
-    ['صورة البروفايل المعتمدة', !!p.photoUrl], ['النبذة التعريفية', !!p.bio],
+    ['صورة البروفايل المعتمدة', !!(p.photoUrl || p.photoFileId)], ['النبذة التعريفية', !!p.bio],
     ...(isTeacherLike ? [['فيديو التعريف', !!p.videoUrl], ['بطاقة الهوية (للإدارة)', !!(p.idFrontPrivate && p.idBackPrivate)]] : [])
   ];
   const percent = Math.round(checks.filter(c => c[1]).length / checks.length * 100);
@@ -1556,7 +1556,7 @@ export async function renderProfile(ctx) {
           : `<label>الصف / المستوى<input id="pf-grade" value="${esc(p.grade || '')}"></label>`}
       </div>
       <label>النبذة التعريفية (تظهر بعد موافقة الإدارة)<textarea id="pf-bio" rows="4"
-        placeholder="عرّف بنفسك وخبرتك وأسلوبك في التدريس...">${esc(p.pendingBio || p.bio || '')}</textarea></label>
+        placeholder="عرّف بنفسك باختصار...">${esc(p.pendingBio || p.bio || '')}</textarea></label>
       ${pendingNote(p.bioStatus, 'نبذتك الجديدة')}
       ${isTeacherLike ? `<label>رابط فيديو التعريف (يوتيوب أو غيره — يظهر بعد الاعتماد)
         <input id="pf-video" value="${esc(p.pendingVideoUrl || p.videoUrl || '')}" placeholder="https://"></label>
