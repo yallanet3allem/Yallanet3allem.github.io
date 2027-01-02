@@ -393,7 +393,7 @@ body{height:auto!important;min-height:100%;max-height:none!important;overflow-x:
 .sec,.yn-footer,img{content-visibility:visible!important;contain:none!important}
 .bottomnav,.pbottom,.comm5-bottom{pointer-events:auto;touch-action:manipulation}
 
-/* 20270102-postfix1: فك قفل التمرير واللمس نهائياً على الهاتف */
+/* 20270102-startup1: فك قفل التمرير واللمس نهائياً على الهاتف */
 html,body{height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:clip!important;position:static!important;pointer-events:auto!important;touch-action:auto!important;overscroll-behavior:auto!important}
 #app,main,.wrap,.uni,header.top,.bottomnav,.pbottom,.comm5-bottom{pointer-events:auto!important;touch-action:auto!important}
 #app,main,.wrap{height:auto!important;max-height:none!important;overflow:visible!important}
@@ -403,14 +403,14 @@ img{-webkit-user-drag:none;user-select:none}
 .bottomnav,.pbottom,.comm5-bottom{backdrop-filter:none!important}
 .toast{pointer-events:none!important}
 
-/* 20270102-postfix1: أيقونات بسيطة فوق أرقام بطاقات الإحصاء */
+/* 20270102-startup1: أيقونات بسيطة فوق أرقام بطاقات الإحصاء */
 .stat-ic{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 8px;border-radius:50%;font-size:27px;line-height:1;box-shadow:0 4px 12px rgba(124,45,18,.10)}
 .stat-ic.orange{background:#ffedd5}
 .stat-ic.green{background:#dcfce7}
 .stat-ic.blue{background:#dbeafe}
 @media(max-width:560px){.stat-ic{width:48px;height:48px;font-size:24px;margin-bottom:6px}}
 
-/* 20270102-postfix1: اختصارات أدواتي شبكة مدمجة */
+/* 20270102-startup1: اختصارات أدواتي شبكة مدمجة */
 .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 18px}
 .tool-tile{background:#fffdf7;border:1px solid #ffedd5;border-radius:22px;padding:16px 6px 14px;text-align:center;text-decoration:none;color:#431407;box-shadow:0 6px 18px #0000000a;display:flex;flex-direction:column;align-items:center;gap:9px}
 .tool-tile:active{transform:scale(.97)}
@@ -418,7 +418,7 @@ img{-webkit-user-drag:none;user-select:none}
 .tool-tile b{font-size:16px;line-height:1.3}
 @media(max-width:360px){.tool-ic{width:48px;height:48px;font-size:24px}.tool-tile b{font-size:14px}}
 
-/* 20270102-postfix1: شريط سفلي 5 عناصر كاملة بدون قص، أيقونات موحدة بسيطة */
+/* 20270102-startup1: شريط سفلي 5 عناصر كاملة بدون قص، أيقونات موحدة بسيطة */
 .bottomnav,.pbottom,.comm5-bottom{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;box-sizing:border-box;left:10px!important;right:10px!important;inset-inline:10px!important;width:auto;max-width:640px;padding:7px 4px calc(7px + env(safe-area-inset-bottom))!important;overflow:visible}
 .bottomnav a,.pbottom a,.comm5-bottom a{min-width:0!important;width:auto;flex:none;justify-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:4px 1px!important;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bottomnav a svg,.pbottom a svg,.comm5-bottom a svg{width:24px;height:24px;flex:0 0 auto;margin:0;color:#f97316}
@@ -426,7 +426,7 @@ img{-webkit-user-drag:none;user-select:none}
 .bottomnav a.on svg,.pbottom a.on svg,.comm5-bottom a.on svg{width:25px;height:25px;color:#fff}
 .uni-nav .uni-center{justify-self:stretch;width:auto;height:auto;margin-top:0}
 @media(max-width:360px){.bottomnav a,.pbottom a,.comm5-bottom a{font-size:10.5px}.bottomnav a.on,.pbottom a.on,.comm5-bottom a.on{width:54px;height:54px;margin-top:-22px;font-size:10px}.bottomnav a svg,.pbottom a svg,.comm5-bottom a svg{width:22px;height:22px}}
-/* 20270102-student-cards1: شريط سفلي برتقالي فاتح وكريمي — التصميم 1 */
+/* 20270102-startup1: شريط سفلي برتقالي فاتح وكريمي — التصميم 1 */
 .bottomnav,.pbottom,.comm5-bottom{position:fixed!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;left:12px!important;right:12px!important;inset-inline:12px!important;max-width:640px;margin-inline:auto;background:linear-gradient(#fffdf9,#fff8ee)!important;border:1px solid #ffe7cf!important;border-radius:30px!important;box-shadow:0 18px 38px rgba(234,88,12,.14),inset 0 1px 0 #fff!important;display:flex!important;justify-content:space-around!important;align-items:flex-end!important;padding:14px 8px 10px!important;z-index:60;overflow:visible!important;backdrop-filter:none!important}
 .bottomnav a,.pbottom a,.comm5-bottom a{flex:1 1 0!important;min-width:0!important;width:auto!important;height:56px;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#9c6b4a!important;font-size:12.5px;font-weight:700;padding:2px 1px!important;border-radius:999px;text-decoration:none;text-align:center;line-height:1.25;white-space:nowrap;background:none!important;box-shadow:none!important;position:relative}
 .bottomnav a svg,.pbottom a svg,.comm5-bottom a svg{width:28px;height:28px;margin:0;color:#9c6b4a;flex:0 0 auto}

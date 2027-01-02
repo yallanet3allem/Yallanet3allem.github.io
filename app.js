@@ -1,19 +1,27 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import{getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-student-cards1';
-const VERSION='20270102-postfix1';
+import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import{qrSvg}from'./qr.js?v=20270102-startup1';
+const VERSION='20270102-startup1';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
-const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb);let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fb)}
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
 const $=s=>document.querySelector(s),app=$('#app');
+let authReady=false,bootDone=false;
+function bootSkeleton(){app.innerHTML='<main class="yn-boot-skel" aria-busy="true" aria-label="جارٍ فتح الأكاديمية"><i></i></main>'}
+if(window.__ynBootHold){bootSkeleton();document.documentElement.classList.remove('yn-boot-hold')}
+const setHint=v=>{try{localStorage.setItem('yn-session-hint',v)}catch{}};
+const PROFILE_CACHE_FIELDS=['role','status','name','fullName','displayName','firstName','lastName','grade','subject','country','points','studentCode','referralCode','photoUrl','photoURL','bio','pendingBio','photoStatus','bioStatus','badges','certificatesCount','level','badge','experienceYears','lessonsCount','pricePerLesson','currency'];
+function cacheProfile(){try{if(user&&profile){const o={};for(const k of PROFILE_CACHE_FIELDS)if(profile[k]!==undefined)o[k]=profile[k];localStorage.setItem('yn-profile-cache',JSON.stringify({uid:user.uid,at:Date.now(),profile:o}))}}catch{}}
+function cachedProfile(uid){try{const c=JSON.parse(localStorage.getItem('yn-profile-cache')||'null');if(c&&c.uid===uid&&Date.now()-c.at<6048e5)return c.profile}catch{}return null}
+function clearProfileCache(){try{localStorage.removeItem('yn-profile-cache')}catch{}}
 let user=null,profile=null,roleSel='student',siteSet=null;
 const roles={student:['طالب','أتعلم وأطوّر مهاراتي','assets/student.jpg'],teacher:['معلم','أعلّم وألهم الطلاب','assets/teacher.jpg'],parent:['ولي أمر','أتابع تقدم أبنائي','assets/parent.jpg'],agent:['وكيل تعليمي','أساعد الطلاب على التعلم','assets/agent.jpg']};
 const feat=k=>siteSet?.features?.[k]!==false;
-async function loadSettings(){try{const c=JSON.parse(sessionStorage.getItem('yn-site-settings')||'null');if(c&&Date.now()-c.at<300000)siteSet=c.data}catch{}
+async function loadSettings(){try{const c=JSON.parse(localStorage.getItem('yn-site-settings')||sessionStorage.getItem('yn-site-settings')||'null');if(c&&Date.now()-c.at<864e5)siteSet=c.data}catch{}
 const apply=()=>{if(siteSet?.bannerText&&!document.querySelector('.sitebanner')){const b=document.createElement('div');b.className='sitebanner';b.style.cssText='background:#8a5a12;color:#fff;text-align:center;padding:10px;font-weight:700';b.textContent=siteSet.bannerText;document.body.prepend(b)}try{window.ynInitAnalytics&&window.ynInitAnalytics(siteSet||{})}catch(e){}if(!feat('installPopup'))document.querySelector('#installPopup')?.remove()};
 apply();
-try{const d=await Promise.race([getDoc(doc(db,'siteSettings','main')),new Promise((_,rej)=>setTimeout(()=>rej(new Error('settings-timeout')),2500))]);if(d.exists()){siteSet=d.data();try{sessionStorage.setItem('yn-site-settings',JSON.stringify({at:Date.now(),data:siteSet}))}catch{}apply()}}catch{}}
+try{const d=await Promise.race([getDoc(doc(db,'siteSettings','main')),new Promise((_,rej)=>setTimeout(()=>rej(new Error('settings-timeout')),2500))]);if(d.exists()){siteSet=d.data();try{localStorage.setItem('yn-site-settings',JSON.stringify({at:Date.now(),data:siteSet}))}catch{}apply()}}catch{}}
 async function api(path,body){let method=body?'POST':'GET',payload=body;
 if(body&&typeof body==='object'&&'method'in body&&Object.keys(body).every(k=>k==='method'||k==='body')){method=body.method||method;payload=body.body}
 const send=async force=>{const h={'Content-Type':'application/json'};if(user){try{h.Authorization='Bearer '+await user.getIdToken(!!force)}catch{}}return fetch(WORKER+path,{method,headers:h,body:payload?JSON.stringify(payload):undefined})};
@@ -34,7 +42,8 @@ window.toast=toast;if(!window.ynToast)window.ynToast=toast;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function profilePercent(p=profile){if(!p)return 0;const checks=[p.name,p.phone,p.country,(p.subject||p.grade),(p.photoUrl||p.photoURL||p.photoFileId),p.bio];if(['teacher','agent'].includes(p.role))checks.push(p.videoUrl,(p.idFrontPrivate&&p.idBackPrivate));return Math.round(checks.filter(Boolean).length/checks.length*100)}
 const inviteLink=()=>location.origin+location.pathname+'#/register?ref='+encodeURIComponent(profile?.referralCode||'');
-async function ensureReferral(){if(!user||!profile)return;const need=!profile.referralCode||(profile.role==='student'&&!profile.studentCode)||!(profile.name||profile.displayName||profile.fullName)||profile.points===100;if(!need)return;try{const d=await api('/auth/ensure-referral',{});profile={...profile,...(d.profilePatch||{}),...(d.referralCode?{referralCode:d.referralCode}:{})}}catch{}}
+let referralPromise=null;async function ensureReferral(){if(!user||!profile)return false;const need=!profile.referralCode||(profile.role==='student'&&!profile.studentCode)||!(profile.name||profile.displayName||profile.fullName)||profile.points===100;if(!need)return false;if(referralPromise)return referralPromise;referralPromise=(async()=>{try{const d=await api('/auth/ensure-referral',{});profile={...profile,...(d.profilePatch||{}),...(d.referralCode?{referralCode:d.referralCode}:{})};cacheProfile();return true}catch{return false}finally{referralPromise=null}})();return referralPromise}
+function referralInBackground(){ensureReferral().then(changed=>{if(changed&&authReady&&(location.hash||'#/').startsWith('#/dashboard'))route(true)}).catch(()=>{})}
 function header(){return `<header class="top"><a class="logo" href="#/"><img src="assets/logo.png" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async" width="256" height="335"><span class="logo-txt">أكاديمية <span>يلا نتعلم</span></span></a><nav aria-label="التنقل الرئيسي">${[['teachers','#/teachers','المعلمون'],['freeLessons','#/free-lessons','دروس مجانية'],['games','#/games','الألعاب'],['store','#/store','متجر الملازم'],['community','#/community','المجتمع'],['pricing','#/pricing','الباقات']].filter(x=>feat(x[0])).map(x=>`<a href="${x[1]}">${x[2]}</a>`).join('')}</nav><span style="flex:1"></span>${user?`<a class="btn" href="#/dashboard">حسابي</a>`:`<a class="btn ghost" href="#/login">تسجيل الدخول</a><a class="btn" href="#/register">إنشاء حساب</a>`}</header>`}
 function footer(){const fl=[['sa','🇸🇦','السعودية'],['ae','🇦🇪','الإمارات'],['kw','🇰🇼','الكويت'],['qa','🇶🇦','قطر'],['bh','🇧🇭','البحرين'],['om','🇴🇲','عُمان']];return `<footer class="yn-footer" role="contentinfo"><div class="yn-fwave"></div><div class="yn-fwrap"><div class="yn-fbrand"><img src="assets/footer-emblem.jpg" alt="شعار أكاديمية يلا نتعلم" loading="lazy" decoding="async"><div><small>أكاديمية</small><b><span>يلا</span> نتعلم</b><em>نتعلم بمتعة ونبني جيلاً واثقاً ومبدعاً</em></div></div><p class="yn-fdesc">منصة تعليمية عربية تدعم أبناءنا في الخليج بتعليم ممتع وتفاعلي من الصف الأول حتى الثانوي.</p><a class="yn-fwa" href="https://wa.me/201020423446" target="_blank" rel="noopener"><span class="yn-fwa-ic">✆</span><span><b>تواصل معنا عبر واتساب</b><small>رد سريع • من الأحد إلى الخميس</small></span><i>‹</i></a><div class="yn-fcols"><nav><h4>روابط سريعة</h4><a href="#/">⌂ الرئيسية</a><a href="#/about">من نحن</a><a href="#/teachers">دوراتنا التعليمية</a><a href="#/free-lessons">الدروس المجانية</a><a href="#/trial">حصة تجريبية</a></nav><nav><h4>خدماتنا</h4><a href="#/teachers">حصص تأسيسية</a><a href="#/parent-reports">متابعة مستمرة</a><a href="#/exams">اختبارات إلكترونية</a><a href="#/parent-reports">تقارير للأهل</a><a href="#/schedule">حصص فردية وجماعية</a></nav></div><div class="yn-fgulf"><span>نتواجد في دول الخليج</span><div>${fl.map(f=>`<a href="#/country/${f[0]}"><i>${f[1]}</i>${f[2]}</a>`).join('')}</div></div><p class="yn-fcontact">واتساب <a href="https://wa.me/201020423446" dir="ltr">+201020423446</a></p></div><div class="yn-fbottom"><p>© أكاديمية يلا نتعلم. جميع الحقوق محفوظة.</p><p><a href="#/privacy">سياسة الخصوصية</a> • <a href="#/login-policy">سياسة تسجيل الدخول</a> • <a href="#/terms">الشروط والأحكام</a> • <a href="#/delete-account">حذف الحساب</a> • <a href="https://wa.me/201020423446">اتصل بنا</a></p></div></footer>`}
 function landing(){
@@ -59,9 +68,9 @@ const validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim());
 function loginForm(){return `<div class="card" style="margin-top:14px"><label>الإيميل<input id="email" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل"></label><label>كلمة السر<input id="pass" type="password" autocomplete="current-password" placeholder="كلمة السر"></label><button class="btn" style="width:100%" onclick="doLogin()">دخول</button><p style="text-align:center">أو</p><button class="btn ghost google-btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px" onclick="doGoogle('login')"><span aria-hidden="true" style="font-weight:900;font-size:20px;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent">G</span>المتابعة بحساب جوجل</button><p><a href="#" onclick="forgot(event)">نسيت كلمة السر؟</a> • ليس لديك حساب؟ <a href="#/register">إنشاء حساب جديد</a></p><p>أو ادخل برقم واتساب: <a href="https://wa.me/201020423446">طلب تأكيد الهوية من الإدارة</a></p><p class="muted">بدخولك توافق على <a href="#/login-policy">سياسة تسجيل الدخول والأمان</a> و<a href="#/privacy">سياسة الخصوصية</a> و<a href="#/terms">الشروط والأحكام</a>.</p><p id="msg" class="muted"></p></div>`}
 function login(){app.innerHTML=header()+`<main class="wrap" style="max-width:760px"><h1>تسجيل الدخول</h1><p>مرحباً بعودتك! اختر نوع حسابك وسجل دخولك لمتابعة التعلم</p><h3 style="color:#b8860b">اختر نوع الحساب</h3><div class="roles">${Object.entries(roles).map(([k,v])=>`<div class="role ${roleSel===k?'sel':''}" onclick="pickRole('${k}')"><img src="${v[2]}" alt="صورة في أكاديمية يلا نتعلم" loading="lazy" decoding="async"><b>${v[0]} ${roleSel===k?'✓':''}</b><div class="muted">${v[1]}</div></div>`).join('')}</div>${loginForm()}</main>`}
 window.pickRole=k=>{roleSel=k;login()};
-async function loadProfile(u){profile=null;if(!u)return null;try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists())profile=s.data()}catch{}return profile}
+async function loadProfile(u){profile=null;if(!u)return null;const cached=cachedProfile(u.uid);const fresh=(async()=>{try{const s=await getDoc(doc(db,'users',u.uid));return s.exists()?s.data():null}catch{return undefined}})();if(cached){const r=await Promise.race([fresh,new Promise(res=>setTimeout(()=>res('slow'),900))]);if(r==='slow'){profile=cached;fresh.then(p=>{if(p!==undefined&&user?.uid===u.uid){const before=JSON.stringify(profile);profile=p;cacheProfile();if(authReady&&JSON.stringify(profile)!==before)route(true)}});return profile}profile=r}else{const r=await fresh;profile=r===undefined?null:r}if(profile)cacheProfile();return profile}
 async function afterAuth(u,expectedRole){
-  user=u;await loadProfile(u);
+  authReady=true;user=u;await loadProfile(u);
   if(!profile){location.hash='#/complete-profile';route();return}
   if(expectedRole&&profile.role!=='admin'&&profile.role!==expectedRole){
     const actual=roles[profile.role]?.[0]||profile.role;
@@ -69,8 +78,8 @@ async function afterAuth(u,expectedRole){
     login();authMsg(`هذا الحساب مسجل كـ«${actual}» وليس «${roles[expectedRole][0]}». اختر صفة حسابك الصحيحة وحاول مرة أخرى.`);
     return;
   }
-  await ensureReferral();
-  location.hash='#/dashboard';route();
+  setHint('in');cacheProfile();authReady=true;referralInBackground();
+  history.replaceState(null,'','#/dashboard');route(true);
 }
 window.doLogin=async()=>{
   const email=$('#email').value.trim(),pass=$('#pass').value;
@@ -96,7 +105,7 @@ function saveGoogleIntent(mode){try{sessionStorage.setItem('yn-google-intent',JS
 function readGoogleIntent(){try{return JSON.parse(sessionStorage.getItem('yn-google-intent')||'null')}catch{return null}}
 function clearGoogleIntent(){try{sessionStorage.removeItem('yn-google-intent')}catch{}}
 async function finishGoogle(cUser,intent){
-  user=cUser;
+  authReady=true;user=cUser;
   if(intent?.role&&roles[intent.role])roleSel=intent.role;
   if(intent?.regDraft)regDraft={...regDraft,...intent.regDraft};
   if(intent?.regRef)regRef=intent.regRef;
@@ -106,10 +115,10 @@ async function finishGoogle(cUser,intent){
     const name=String(regDraft.name||cUser.displayName||'').trim();
     if(name.length<2||!validPhone(regDraft.phone)){location.hash='#/complete-profile';route();authMsg('أكمل اسمك ورقم واتساب حتى ننشئ ملفك في الأكاديمية.');return}
     const d=await api('/auth/register-profile',{name,role:roleSel,country:regDraft.country||'السعودية',grade:roleSel==='teacher'?'':(regDraft.grade||''),subject:roleSel==='teacher'?(regDraft.grade||''):'',phone:String(regDraft.phone).trim(),referralCode:regRef,under16:regDraft.age==='under16'});
-    profile=d.profile;clearGoogleIntent();
+    profile=d.profile;clearGoogleIntent();setHint('in');cacheProfile();authReady=true;
     try{window.ynTrack&&window.ynTrack('register',{method:'google'})}catch(e){}
     try{sessionStorage.removeItem('yn-ref')}catch{}
-    location.hash='#/dashboard';route();return;
+    history.replaceState(null,'','#/dashboard');route(true);return;
   }
   location.hash='#/complete-profile';route();
 }
@@ -181,7 +190,7 @@ window.doRegister=async()=>{
   try{
     const c=await createUserWithEmailAndPassword(auth,email,pass);user=c.user;
     const d=await api('/auth/register-profile',{name:regDraft.name.trim(),role:roleSel,country:regDraft.country,grade:roleSel==='teacher'?'':regDraft.grade,subject:roleSel==='teacher'?regDraft.grade:'',phone:regDraft.phone.trim(),referralCode:regRef,under16:regDraft.age==='under16'});
-    profile=d.profile;try{window.ynTrack&&window.ynTrack('register',{method:'email'})}catch(e){} try{sessionStorage.removeItem('yn-ref')}catch{}
+    profile=d.profile;setHint('in');cacheProfile();authReady=true;try{window.ynTrack&&window.ynTrack('register',{method:'email'})}catch(e){} try{sessionStorage.removeItem('yn-ref')}catch{}
     location.hash='#/dashboard';route();
   }catch(e){authMsg(e.message&&/[؀-ۿ]/.test(e.message)?e.message:'تعذر إنشاء الحساب، تأكد من البيانات وحاول مرة أخرى.')}
   finally{authBusy=false}
@@ -199,7 +208,7 @@ window.doComplete=async()=>{
   authBusy=true;
   try{
     const d=await api('/auth/register-profile',{name,role:roleSel,country:$('#country').value,grade:roleSel==='teacher'?'':$('#grade').value,subject:roleSel==='teacher'?$('#grade').value:'',phone,referralCode:regRef,under16:$('#age').value==='under16'});
-    profile=d.profile;location.hash='#/dashboard';route();
+    profile=d.profile;setHint('in');cacheProfile();authReady=true;history.replaceState(null,'','#/dashboard');route(true);
   }catch(e){authMsg(e.message&&/[؀-ۿ]/.test(e.message)?e.message:'تعذر حفظ بياناتك الآن.')}
   finally{authBusy=false}
 };
@@ -213,7 +222,7 @@ function accountStatusScreen(){
   app.innerHTML=header()+`<main class="wrap" style="max-width:720px"><div class="card" style="text-align:center;padding:36px 20px"><h1>${titles[st]||'حالة الحساب'}</h1><p>${bodies[st]||''}</p><p class="muted">${esc(profile?.name||'')} • ${roles[profile?.role]?.[0]||''}</p>${st==='pending'?'<a class="btn" href="#/profile">استكمال الملف</a> ':''}<a class="btn green" href="https://wa.me/201020423446">تواصل واتساب</a> <button class="btn ghost" onclick="logout()">تسجيل الخروج</button></div></main>`+footer();
 }
 function dashHead(title){return `<div class="dhead"><img src="assets/logo.png" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async" width="256" height="335"><div><b>أكاديمية يلا نتعلم</b><div class="muted">منصة تعليمية</div></div><span style="flex:1"></span><a href="#/community">🔔</a><button class="btn ghost" onclick="logout()">خروج</button></div><h1>أهلاً ${esc(profile?.name||user?.displayName||'')} 👋</h1><p class="muted">${title}</p>`}
-window.logout=async()=>{await signOut(auth);location.hash='#/'};
+window.logout=async()=>{setHint('out');clearProfileCache();user=null;profile=null;authReady=true;try{await signOut(auth)}catch{}history.replaceState(null,'','#/');route(true)};
 const NAVIC={home:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M3 10.6 12 3l9 7.6'/><path d='M5.2 9.4V21h13.6V9.4'/></svg>",book:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M12 6.6C10.4 5.1 8.3 4.5 4 4.5v14c4.3 0 6.4.6 8 2.1 1.6-1.5 3.7-2.1 8-2.1v-14c-4.3 0-6.4.6-8 2.1z'/><path d='M12 6.6v14'/></svg>",users:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M16 19.5V18a3.6 3.6 0 0 0-3.6-3.6H7.6A3.6 3.6 0 0 0 4 18v1.5'/><circle cx='10' cy='8' r='3.6'/><path d='M20 19.5V18a3.6 3.6 0 0 0-2.6-3.5'/><path d='M15.4 4.6a3.6 3.6 0 0 1 0 6.9'/></svg>",chat:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M20.5 11.8a7.7 7.7 0 0 1-7.7 7.7H8.4L4 22.3v-3.9a7.7 7.7 0 0 1-1-3.9 7.7 7.7 0 0 1 7.7-7.7h2.1a7.7 7.7 0 0 1 7.7 7z'/></svg>",user:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><circle cx='12' cy='8' r='4'/><path d='M4.5 21a7.5 7.5 0 0 1 15 0'/></svg>",tasks:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M9 3.5h6v3H9z'/><path d='M15 5h2.2A1.8 1.8 0 0 1 19 6.8v12.4a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 19.2V6.8A1.8 1.8 0 0 1 6.8 5H9'/><path d='m9.2 14 2 2 3.8-3.8'/></svg>",calendar:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><rect x='3' y='5' width='18' height='16' rx='2.5'/><path d='M8 3v4M16 3v4M3 11h18'/></svg>",plus:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M12 5.5v13M5.5 12h13'/></svg>",game:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><rect x='2' y='7' width='20' height='10' rx='4'/><path d='M7 12h3M8.5 10.5v3'/><circle cx='16' cy='11.5' r='.9'/><circle cx='18' cy='13.5' r='.9'/></svg>",cap:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M3 9.5 12 5l9 4.5-9 4.5z'/><path d='M7 11.7V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.3'/></svg>",tools:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M14.5 6.2a3.6 3.6 0 0 1 4.9 4.9L9.6 20.9l-4.5-4.5z'/><path d='M4 5h5l1.5 1.5'/></svg>"};
 const NAVMAP={'🏠':'home','📚':'book','📖':'book','👥':'users','💬':'chat','👤':'user','📝':'tasks','📅':'calendar','＋':'plus','🎮':'game','🎓':'cap','🛠️':'tools'};
 function navLabel(raw){const s=String(raw);for(const e of Object.keys(NAVMAP)){if(s.startsWith(e))return NAVIC[NAVMAP[e]]+' '+s.slice(e.length).trim()}return s}
@@ -282,7 +291,7 @@ window.saveBio=async()=>{
     dashboard();
   }catch(e){console.error(e);ynToast('تعذر حفظ النبذة الآن ['+(e&&e.message||e)+'] — صوّر الرسالة دي وابعتها للإدارة')}
 };
-async function dashboard(){if(!user){location.hash='#/login';return}if(!profile)return completeProfile();if(profile.status&&profile.status!=='active'&&profile.role!=='admin')return accountStatusScreen();await ensureReferral();const role=profile.role;if(!['admin','student','teacher','parent','agent'].includes(role))return completeProfile();let body='';
+async function dashboard(){if(!user){location.hash='#/login';return}if(!profile)return completeProfile();if(profile.status&&profile.status!=='active'&&profile.role!=='admin')return accountStatusScreen();referralInBackground();const role=profile.role;if(!['admin','student','teacher','parent','agent'].includes(role))return completeProfile();let body='';
 if(role==='admin'){body=`<div class="uni-dhead"><a class="uni-brand" href="#/admin"><img src="assets/logo.png" alt="شعار أكاديمية يلا نتعلم" loading="eager" decoding="async"><span><small>أكاديمية</small><b>يلا نتعلم</b><em>نتعلم • نرتقي • نتميز</em></span></a><span style="flex:1"></span><a class="tcircle bell" href="#/notifications" aria-label="الإشعارات">🔔<i></i></a><button class="tlogout" onclick="logout()">خروج</button></div>
 <section class="uni-adminhero"><img src="assets/adm-hero.jpg" alt="لوحة تحكم أكاديمية يلا نتعلم" loading="lazy" decoding="async"><div><h1>لوحة التحكم</h1><p>أهلاً بعودتك 👋<br>إليك ملخص نشاط الأكاديمية اليوم</p><a class="btn ghost sm" href="#/admin">عرض التقرير ‹</a></div></section>
 <div class="uni-duo"><a class="uni-stat" href="#/admin"><img src="assets/adm-users.jpg" alt="أيقونة المستخدمين ثلاثية الأبعاد" loading="lazy" decoding="async"><div><small>المستخدمون والاعتمادات</small><b>جميع الصلاحيات</b></div></a><a class="uni-stat" href="#/admin"><img src="assets/adm-approvals.jpg" alt="أيقونة طلبات الموافقة ثلاثية الأبعاد" loading="lazy" decoding="async"><div><small>طلبات بانتظار الموافقة</small><b>تحتاج مراجعة</b></div></a><a class="uni-stat" href="#/admin"><img src="assets/adm-packages.jpg" alt="أيقونة الباقات ثلاثية الأبعاد" loading="lazy" decoding="async"><div><small>الباقات والعروض</small><b>أسعار وEasyKash</b></div></a><a class="uni-stat" href="#/community"><img src="assets/adm-community.jpg" alt="أيقونة المجتمع ثلاثية الأبعاد" loading="lazy" decoding="async"><div><small>أعضاء المجتمع</small><b>إشراف ونشر</b></div></a></div>
@@ -492,8 +501,8 @@ function roleGuard(allowed,title){if(!user){location.hash='#/login';return false
 async function myStudents(){if(!roleGuard(['teacher'],'طلابي'))return;let list=[];try{const s=await getDocs(query(collection(db,'enrollments'),where('teacherId','==',user.uid),limit(100)));list=s.docs.map(d=>({id:d.id,...d.data()}))}catch{}try{const s=await getDocs(query(collection(db,'users'),where('referredBy','==',user.uid),limit(100)));s.docs.forEach(d=>{const x={id:d.id,...d.data()};if(x.role==='student'&&!list.some(y=>y.uid===x.id||y.id===x.id))list.push(x)})}catch{}
 app.innerHTML=header()+`<main class="wrap"><h1>👥 طلابي</h1><p class="muted">الطلاب المشتركون معك والمنضمون برابط دعوتك في مادتك. بياناتهم التفصيلية خاصة ولا تظهر للعامة.</p>${list.length?`<div class="grid">${list.map(s=>`<div class="card"><b>${esc(s.name||s.studentName||'طالب')}</b><p class="muted">${esc(s.subject||s.targetTitle||profile?.subject||'')} ${s.grade?'• '+esc(s.grade):''} ${s.country?'• '+esc(s.country):''}</p><p>الحالة: <b>${esc(s.status||'نشط')}</b></p><p><a class="btn ghost" href="#/schedule">جدول الحصص</a> <a class="btn ghost" href="#/homework">الواجبات</a></p></div>`).join('')}</div>`:`<div class="card"><p>لا طلاب مرتبطون بحسابك بعد. شارك رابط دعوتك لينضم طلابك تحت حسابك في مادتك.</p><p class="muted">كودك: <b>${esc(profile?.referralCode||'—')}</b></p><button class="btn" onclick="copyInvite()">نسخ رابط الدعوة</button> <a class="btn ghost" href="#/community">المجتمع</a></div>`}</main>`+footer()}
 function loadFail(name){app.innerHTML=header()+`<main class="wrap"><section class="card" style="text-align:center;padding:36px 20px"><div style="font-size:44px">⚠️</div><h1>تعذّر تحميل ${name}</h1><p class="muted">تحقق من اتصالك بالإنترنت ثم حدّث الصفحة. لو تكرر الخطأ تواصل مع إدارة الأكاديمية واتساب.</p><p><button class="btn" onclick="location.reload()">تحديث الصفحة</button> <a class="btn ghost" href="https://wa.me/201020423446">واتساب الإدارة</a></p></section></main>`+footer()}
-function route(force=false){const h=location.hash||'#/';const p=h.split('?')[0];
-const sig=[h,user?.uid||'',profile?.role||'',profile?.status||'',JSON.stringify(siteSet?.features||{})].join('|');
+function route(force=false){if(!authReady){if(window.__ynBootHold&&!bootDone)bootSkeleton();return}let h=location.hash||'#/';let p=h.split('?')[0];if(user&&profile&&(p==='#/'||p==='#'||p.startsWith('#/login')&&!p.startsWith('#/login-policy')||p.startsWith('#/register')||p.startsWith('#/complete-profile'))){history.replaceState(null,'','#/dashboard');h='#/dashboard';p=h}else if(user&&!profile&&(p==='#/'||p==='#'||p.startsWith('#/login')&&!p.startsWith('#/login-policy')||p.startsWith('#/register'))){history.replaceState(null,'','#/complete-profile');h='#/complete-profile';p=h}bootDone=true;window.__ynBooted=true;document.documentElement.classList.remove('yn-boot-hold');
+const sig=[h,user?.uid||'',profile?.role||'',profile?.status||''].join('|');
 if(!force&&sig===lastRouteSig)return;lastRouteSig=sig;navSeq++;scrollMemory.set(currentHash,scrollY);currentHash=h;
 document.body.classList.add('yn-navigating');const hashChanged=window.__ynLastScrolledHash!==h;window.__ynLastScrolledHash=h;if(hashChanged)requestAnimationFrame(()=>{const y=restoreScroll?(scrollMemory.get(h)||0):0;restoreScroll=false;scrollTo({top:y,behavior:'instant'})});setTimeout(()=>document.body.classList.remove('yn-navigating'),180);
 if(user&&profile&&profile.role!=='admin'&&profile.status&&profile.status!=='active'&&!p.startsWith('#/profile')&&!p.startsWith('#/delete-account')&&!p.startsWith('#/terms')&&!p.startsWith('#/privacy')&&!p.startsWith('#/login-policy'))return accountStatusScreen();
@@ -537,10 +546,10 @@ app.innerHTML=header()+`<main class="wrap"><section class="card" style="text-ali
 addEventListener('popstate',()=>{restoreScroll=true});
 addEventListener('hashchange',()=>route(true));
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#/"]');if(a&&a.getAttribute('href')===(location.hash||'#/')){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}});
-loadSettings().then(async()=>{if(!(await handleGoogleRedirect()))route()});
+loadSettings().catch(()=>{});
 const idlePrefetch=()=>{if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;if(user){loadModule('services').catch(()=>{});loadModule('community').catch(()=>{});if(profile?.role==='admin')loadModule('admin').catch(()=>{});if(profile?.role==='parent')loadModule('parent').catch(()=>{})}};
 if('requestIdleCallback'in window)requestIdleCallback(idlePrefetch,{timeout:3500});else setTimeout(idlePrefetch,2500);
-onAuthStateChanged(auth,async u=>{if(authBusy)return;user=u;await loadProfile(u);if(u&&profile)await ensureReferral();route()});
+let authSeq=0;onAuthStateChanged(auth,async u=>{if(authBusy)return;const seq=++authSeq;user=u;if(readGoogleIntent()){try{if(await handleGoogleRedirect())return}catch{}}if(seq!==authSeq)return;await loadProfile(u);if(seq!==authSeq||authBusy)return;if(u){setHint('in');if(profile)cacheProfile()}else{setHint('out');clearProfileCache()}authReady=true;route(true);if(u&&profile)referralInBackground()});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true||localStorage.getItem('yn-installed')==='1';
 addEventListener('appinstalled',()=>{try{localStorage.setItem('yn-installed','1')}catch{};window.__deferredInstall=null;$('#installPopup')?.classList.add('hidden')});
 function hideInstall(){const p=$('#installPopup');if(p)p.classList.add('hidden');document.body.classList.remove('yn-install-open')}
