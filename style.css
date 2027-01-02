@@ -393,7 +393,7 @@ body{height:auto!important;min-height:100%;max-height:none!important;overflow-x:
 .sec,.yn-footer,img{content-visibility:visible!important;contain:none!important}
 .bottomnav,.pbottom,.comm5-bottom{pointer-events:auto;touch-action:manipulation}
 
-/* 20270102-stat-icons1: فك قفل التمرير واللمس نهائياً على الهاتف */
+/* 20270102-commlayout1: فك قفل التمرير واللمس نهائياً على الهاتف */
 html,body{height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:clip!important;position:static!important;pointer-events:auto!important;touch-action:auto!important;overscroll-behavior:auto!important}
 #app,main,.wrap,.uni,header.top,.bottomnav,.pbottom,.comm5-bottom{pointer-events:auto!important;touch-action:auto!important}
 #app,main,.wrap{height:auto!important;max-height:none!important;overflow:visible!important}
@@ -403,7 +403,7 @@ img{-webkit-user-drag:none;user-select:none}
 .bottomnav,.pbottom,.comm5-bottom{backdrop-filter:none!important}
 .toast{pointer-events:none!important}
 
-/* 20270102-stat-icons1: أيقونات بسيطة فوق أرقام بطاقات الإحصاء */
+/* 20270102-commlayout1: أيقونات بسيطة فوق أرقام بطاقات الإحصاء */
 .stat-ic{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 8px;border-radius:50%;font-size:27px;line-height:1;box-shadow:0 4px 12px rgba(124,45,18,.10)}
 .stat-ic.orange{background:#ffedd5}
 .stat-ic.green{background:#dcfce7}

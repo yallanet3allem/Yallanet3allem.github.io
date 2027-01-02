@@ -1,4 +1,4 @@
-// نسخة الموقع 20270102-stat-icons1
+// نسخة الموقع 20270102-commlayout1
 // مجتمع يلا نتعلم — تصميم «مجتمع 4» (برتقالي فاتح × كريمي، أيقونات 3D)
 // يُستدعى من app.js:  import { renderCommunity } from './community.js';
 //                     await renderCommunity({ app, header, footer, user, profile, db, auth, WORKER, esc, api });
@@ -237,6 +237,24 @@ const CSS = `
 .comm5-bottom a.on{background:linear-gradient(90deg,#ff9a3d,#ff6a00);color:#fff;box-shadow:0 12px 26px #ea580c40}
 .comm5-toast{background:#16265c}
 @media(max-width:640px){.comm5-hero4 .grid{flex-direction:column-reverse;text-align:center}.comm5-hero4 img.kids{width:100%}.comm5-stats{grid-template-columns:repeat(3,1fr);gap:8px}.comm5-stat{flex-direction:column;text-align:center;gap:2px;padding:10px 6px}.comm5-stat b{font-size:19px}.comm5-subjbtn{width:84px}.comm5-subjbtn .tile{height:80px}}
+
+/* ===== إصلاح تنسيق المجتمع: كبسولات مدمجة وأيقونات مركزة بلا قص ===== */
+.comm5 .comm5-stories .row{padding:8px 4px 10px;gap:12px}
+.comm5 .comm5-story{width:78px;padding:0;line-height:1.35}
+.comm5 .comm5-story .ring{display:block;width:68px;height:68px;box-sizing:border-box;margin:0 auto 6px}
+.comm5 .comm5-story .ring .comm5-ava{box-sizing:border-box}
+.comm5 .comm5-story .plus{display:flex;align-items:center;justify-content:center;line-height:1}
+.comm5 .comm5-subjects{gap:10px;padding:10px 2px 8px;align-items:flex-start}
+.comm5 .comm5-subjbtn{width:80px;padding:0;line-height:1.35}
+.comm5 .comm5-subjbtn .tile{width:74px;height:74px;min-height:0;padding:8px;margin:0 auto 7px;box-sizing:border-box}
+.comm5 .comm5-subjbtn .tile img{width:50px;height:50px;max-width:100%;object-fit:contain}
+.comm5 .comm5-crow .comm5-ava{flex:none}
+.comm5 .comm5-crow input{min-width:0}
+.comm5 .comm5-cactions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.comm5 .comm5-cactions .act3{min-width:0;padding:9px 4px;gap:6px;font-size:15px;white-space:nowrap}
+.comm5 .comm5-cactions .act3 img{width:30px;height:30px;flex:none;object-fit:contain}
+.comm5 .comm5-cactions .pub{grid-column:1/-1;justify-self:start;margin:0}
+@media(max-width:640px){.comm5 .comm5-subjbtn{width:76px;font-size:14px}.comm5 .comm5-subjbtn .tile{width:70px;height:70px}.comm5 .comm5-subjbtn .tile img{width:46px;height:46px}.comm5 .comm5-cactions{gap:8px}.comm5 .comm5-cactions .act3{font-size:14px}.comm5 .comm5-cactions .act3 img{width:27px;height:27px}}
 
 `;
 
