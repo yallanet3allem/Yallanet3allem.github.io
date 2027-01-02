@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-walletorange1';
-const VERSION='20270102-walletorange1';
+import{qrSvg}from'./qr.js?v=20270102-walletorange2';
+const VERSION='20270102-walletorange2';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb);let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fb)}
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
@@ -393,7 +393,16 @@ function placement(){app.innerHTML=header()+`<main class="wrap" style="max-width
 window.submitPlacement=async()=>{const rec=$('#pl').value==='مبتدئ'?'حصة تجريبية لتحديد نقطة البداية':$('#pl').value==='متوسط'?'خطة متابعة + حصة تجريبية':'محاكاة اختبارات + حصة تجريبية';try{await api('/public/placement-request',{subject:$('#ps').value,grade:$('#pg').value,level:$('#pl').value,goal:$('#pgoal').value,recommendation:rec});$('#pmsg').textContent='توصيتنا المبدئية: '+rec+' — وصل طلبك للإدارة ✓'}catch(e){$('#pmsg').textContent=e.message||'تعذر إرسال الطلب الآن'}};
 async function parentReport(){if(!user)return login();app.innerHTML=header()+`<main class="wrap"><h1>📈 تقرير ولي الأمر</h1><div class="grid">${['الحضور','الدرجات والواجبات','التقدم حسب المادة','آخر حصة'].map(x=>`<div class="card"><b>${x}</b><p class="muted">يظهر من بيانات أبنائك الحقيقية بعد ربطهم بكود الطالب.</p></div>`).join('')}</div><div class="card mt"><b>ربط ابن بكوده</b><input id="childCode" placeholder="كود الطالب"><button class="btn" onclick="linkChild()">ربط</button> <a class="btn green" href="https://wa.me/201020423446?text=${encodeURIComponent('أطلب تقرير تقدم ابني من أكاديمية يلا نتعلم')}">إرسال التقرير واتساب</a><p id="lmsg"></p></div></main>`+footer()}
 window.linkChild=async()=>{const code=$('#childCode').value.trim();if(!code){$('#lmsg').textContent='اكتب كود الطالب أولاً.';return}try{await api('/data/create',{collection:'parentLinkRequests',data:{studentCode:code}});$('#lmsg').textContent='أُرسل طلب الربط للإدارة للتأكيد ✓'}catch(e){$('#lmsg').textContent=e.message||'تعذر إرسال الطلب'}};
-const WAL_KINDS={instapay:['إنستاباي مصر','تحويل لحظي','◉','#5b3df0'],vodafone:['فودافون كاش','محفظة إلكترونية','◉','#e60000'],orange:['أورانج كاش','محفظة إلكترونية','◉','#ff7900'],etisalat:['اتصالات كاش','محفظة إلكترونية','◉','#00843d'],bank:['حساب بنكي','تحويل بنكي','🏦','#0b2a4a'],stcpay:['STC Pay','محفظة إلكترونية','◉','#4f008c'],other:['وسيلة أخرى','استلام مباشر','◉','#64748b']};
+const WAL_KINDS={instapay:['إنستاباي مصر','تحويل لحظي','◉','#5b3df0'],vodafone:['فودافون كاش','محفظة إلكترونية','◉','#e60000'],orange:['أورانج كاش','محفظة إلكترونية','◉','#ff7900'],etisalat:['اتصالات كاش','محفظة إلكترونية','◉','#00843d'],bank:['حساب بنكي','تحويل بنكي','🏦','#ea580c'],stcpay:['STC Pay','محفظة إلكترونية','◉','#4f008c'],other:['وسيلة أخرى','استلام مباشر','◉','#9a3412']};
+let walData=null;
+const walFmt=n=>Number(n||0).toLocaleString('ar-EG');
+function walMethodCard(m){const k=WAL_KINDS[m.kind]||WAL_KINDS.other;return `<div class="wal-method${m.isDefault?' def':''}">
+<div class="wal-mtop"><span class="wal-micon" style="color:${k[3]}">${k[2]}</span><b>${esc(m.label||k[0])}</b><span style="flex:1"></span>${m.isDefault?'':`<button class="wal-setdef" onclick="walMethodAction('default','${esc(m.id)}')">تعيين كافتراضية</button>`}</div>
+<div class="wal-chips">${m.isDefault?'<span class="wal-chip dark">الافتراضية</span>':''}<span class="wal-chip">🇪🇬 ${k[1]}</span></div>
+<div class="wal-mnum" dir="ltr">${esc(m.number)}</div>
+<div class="wal-mholder">${esc(m.holder||'')}</div>
+<button class="wal-del" onclick="walMethodAction('delete','${esc(m.id)}')">حذف</button></div>`}
+const WAL_KINDS={instapay:['إنستاباي مصر','تحويل لحظي','◉','#5b3df0'],vodafone:['فودافون كاش','محفظة إلكترونية','◉','#e60000'],orange:['أورانج كاش','محفظة إلكترونية','◉','#ff7900'],etisalat:['اتصالات كاش','محفظة إلكترونية','◉','#00843d'],bank:['حساب بنكي','تحويل بنكي','🏦','#ea580c'],stcpay:['STC Pay','محفظة إلكترونية','◉','#4f008c'],other:['وسيلة أخرى','استلام مباشر','◉','#9a3412']};
 let walData=null;
 const walFmt=n=>Number(n||0).toLocaleString('ar-EG');
 function walMethodCard(m){const k=WAL_KINDS[m.kind]||WAL_KINDS.other;return `<div class="wal-method${m.isDefault?' def':''}">
