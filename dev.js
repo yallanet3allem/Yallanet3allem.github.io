@@ -50,7 +50,7 @@ const REPORT_KINDS={weekly:'📈 التقرير الأسبوعي',after_lesson:'
 function reportText(r){return['📈 تقرير أكاديمية يلا نتعلم',`الطالب: ${r.childName||'ابني'}${r.grade?' — '+r.grade:''}`,REPORT_KINDS[r.kind]||'تقرير تقدم',r.attendanceRate!=null?`الحضور: ${r.attendanceRate}%`:'',r.averageScore!=null?`متوسط الدرجات المنشورة: ${r.averageScore}%`:'',r.lessonsCount!=null?`حصص مسجلة في الفترة: ${r.lessonsCount}`:'',r.homeworkSubmitted!=null?`واجبات مسلمة: ${r.homeworkSubmitted} (مصححة: ${r.homeworkGraded??0})`:'',r.lastLesson?`آخر حصة: ${r.lastLesson}`:'',...(r.levelDrops||[]).map(d=>`⚠️ انخفاض في ${d.subject}: من ${d.from}% إلى ${d.to}% — ${d.plan||''}`)].filter(Boolean).join('\n')}
 export async function renderParentReports(ctx){const{app,header,footer,user,esc,api}=ctx;if(!user){location.hash='#/login';return}
 let data={children:[],reports:[]},loadError='';
-try{data=await api('/parent/reports')}catch(e){loadError=e.message||'تعذر تحميل التقارير'}
+try{data=await api('/parent/reports',{})}catch(e){loadError=e.message||'تعذر تحميل التقارير'}
 const children=data.children||[],reports=data.reports||[];
 const byStudent=new Map();for(const r of reports){const rows=byStudent.get(r.studentId)||[];rows.push(r);byStudent.set(r.studentId,rows)}
 const when=v=>v?new Date(v).toLocaleString('ar-EG-u-nu-latn'):'';
