@@ -1,4 +1,4 @@
-// نسخة الموقع 20270102-commlayout1
+// نسخة الموقع 20270102-bottombar-design1
 // لوحة إدارة أكاديمية يلا نتعلم — وحدة مستقلة لا تعدّل app.js
 // الاستخدام: import { renderAdmin } from './admin.js';
 // renderAdmin({ app, header, footer, user, profile, db, WORKER, esc, api })
