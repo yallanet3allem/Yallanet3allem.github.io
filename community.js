@@ -1,4 +1,4 @@
-// نسخة الموقع 20270102-bottombar-design1
+// نسخة الموقع 20270102-commlayout1
 // مجتمع يلا نتعلم — تصميم «مجتمع 4» (برتقالي فاتح × كريمي، أيقونات 3D)
 // يُستدعى من app.js:  import { renderCommunity } from './community.js';
 //                     await renderCommunity({ app, header, footer, user, profile, db, auth, WORKER, esc, api });
@@ -254,6 +254,8 @@ const CSS = `
 .comm5 .comm5-cactions .act3{min-width:0;padding:9px 4px;gap:6px;font-size:15px;white-space:nowrap}
 .comm5 .comm5-cactions .act3 img{width:30px;height:30px;flex:none;object-fit:contain}
 .comm5 .comm5-cactions .pub{grid-column:1/-1;justify-self:start;margin:0}
+.comm5 #c5publish{background:linear-gradient(90deg,#ff9a3d,#ff6a00)!important;color:#fff!important;opacity:1!important;border:0;border-radius:999px;padding:14px 42px;font-weight:900;cursor:pointer;box-shadow:0 12px 26px #ea580c40}
+.comm5 #c5publish:disabled{opacity:.65!important;cursor:wait}
 @media(max-width:640px){.comm5 .comm5-subjbtn{width:76px;font-size:14px}.comm5 .comm5-subjbtn .tile{width:70px;height:70px}.comm5 .comm5-subjbtn .tile img{width:46px;height:46px}.comm5 .comm5-cactions{gap:8px}.comm5 .comm5-cactions .act3{font-size:14px}.comm5 .comm5-cactions .act3 img{width:27px;height:27px}}
 
 `;
@@ -763,8 +765,9 @@ export async function renderCommunity(ctx = {}) {
     } catch (err) {
       fail('تعذّر النشر حالياً (' + (err?.code || 'خطأ اتصال') + '). حاول تاني بعد لحظات، ولو استمرت المشكلة بلّغ الإدارة.');
     } finally {
-      btn.disabled = false;
-      btn.textContent = 'نشر';
+      const b2 = $('#c5publish') || btn;
+      b2.disabled = false;
+      b2.textContent = 'نشر';
     }
   }
 
