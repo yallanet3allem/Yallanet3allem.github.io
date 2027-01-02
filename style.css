@@ -313,7 +313,7 @@ body{background:linear-gradient(#fffaf3,#fff3e2);color:#431407}
 .yn-fbottom p{margin:3px}
 @media(max-width:480px){.yn-fbrand b{font-size:34px}.yn-fbrand img{width:76px;height:60px}.yn-fcols a{font-size:14px}.yn-fgulf i{width:42px;height:42px}}
 
-/* شريط سفلي تصميم 2: كريمي عائم والنشط دائرة برتقالية كبيرة 20270102-walletwithdraw1 */
+/* شريط سفلي تصميم 2: كريمي عائم والنشط دائرة برتقالية كبيرة 20270102-idguide1 */
 .bottomnav,.pbottom,.comm5-bottom{position:fixed!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;inset-inline:12px!important;left:12px!important;right:12px!important;max-width:640px;margin-inline:auto;background:linear-gradient(#fffdf8,#fff6ea)!important;border:1px solid #ffe3c2!important;border-radius:34px;box-shadow:0 16px 36px #ea580c2b,inset 0 1px 0 #fff;display:flex!important;justify-content:space-around;align-items:flex-end;padding:8px 6px!important;z-index:60;backdrop-filter:none}
 .bottomnav a,.pbottom a,.comm5-bottom a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;color:#172554!important;font-size:12.5px;font-weight:800;padding:4px 2px;border-radius:999px;text-decoration:none;text-align:center;line-height:1.25;min-width:0}
 .bottomnav a svg{width:25px;height:25px;margin:0;color:#f97316}
@@ -326,14 +326,14 @@ body{background:linear-gradient(#fffaf3,#fff3e2);color:#431407}
 .wrap,.uni{padding-bottom:128px}
 @media(max-width:420px){.bottomnav a,.pbottom a,.comm5-bottom a{font-size:11px}.bottomnav a.on,.pbottom a.on,.comm5-bottom a.on{width:68px;height:68px;flex-basis:68px;margin-top:-32px;font-size:11px}.uni-nav .uni-center{width:62px;height:62px;flex-basis:62px}}
 
-/* شريط الرئيسية: يوتيوب برتقالي في المنتصف بدون ظل، والظل للعنصر المختار فقط 20270102-walletwithdraw1 */
+/* شريط الرئيسية: يوتيوب برتقالي في المنتصف بدون ظل، والظل للعنصر المختار فقط 20270102-idguide1 */
 .uni-nav .uni-center{background:none!important;color:#172554!important;width:auto;height:auto;flex:1 1 0;border-radius:999px;margin-top:0;justify-content:flex-end;font-size:12.5px;box-shadow:none!important;filter:none!important}
 .uni-nav .uni-center .yt-ic{width:40px;height:28px;display:block;box-shadow:none!important;filter:none!important}
 .uni-nav .uni-center small{font-size:11px;line-height:1.25;font-weight:800;color:#172554}
 .uni-nav a.on{box-shadow:0 16px 30px #f9731673,0 0 0 6px #fff3e2!important}
 @media(max-width:420px){.uni-nav .uni-center{width:auto;height:auto;flex-basis:0}.uni-nav .uni-center .yt-ic{width:36px;height:25px}.uni-nav .uni-center small{font-size:10px}}
 
-/* إصلاح تداخل الهيدر على الموبايل 20270102-walletwithdraw1 */
+/* إصلاح تداخل الهيدر على الموبايل 20270102-idguide1 */
 header.top .logo{flex:0 0 auto}
 header.top .logo-txt{white-space:nowrap}
 @media(max-width:640px){
@@ -376,7 +376,7 @@ header.top .logo-txt{white-space:nowrap}
 @media(max-width:480px){.sp-banner{padding:16px 14px;gap:9px}.sp-banner b{font-size:19px}.sp-banner small{font-size:13px}.sp-banner em{padding:8px 12px;font-size:14px}.sp-banner-icon{font-size:34px}}
 @media(min-width:760px){.sp-grid{grid-template-columns:repeat(3,1fr)}}
 
-/* 20270102-walletwithdraw1: سلاسة التنقل والتحميل */
+/* 20270102-idguide1: سلاسة التنقل والتحميل */
 html{scroll-padding-top:92px}body{-webkit-tap-highlight-color:transparent}
 .btn,.card,.sp-card,.uni-subs a,.bottomnav a,.pbottom a{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
 .btn:active,.sp-card:active,.uni-subs a:active{transform:scale(.985)}
@@ -386,14 +386,14 @@ body.yn-navigating:before{pointer-events:none;content:"";position:fixed;top:0;in
 @keyframes ynNav{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.yn-skel,body.yn-navigating:before{animation:none}}
 
-/* 20270102-walletwithdraw1: إصلاح قفل تمرير الصفحة الرئيسية على الهاتف */
+/* 20270102-idguide1: إصلاح قفل تمرير الصفحة الرئيسية على الهاتف */
 html{height:auto!important;min-height:100%;overflow-x:clip!important;overflow-y:visible!important;scroll-behavior:auto}
 body{height:auto!important;min-height:100%;max-height:none!important;overflow-x:clip!important;overflow-y:visible!important;position:static!important;overscroll-behavior-y:auto!important;touch-action:pan-x pan-y pinch-zoom;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 #app,main,.wrap,.d8{height:auto!important;max-height:none!important;overflow:visible!important;touch-action:pan-x pan-y pinch-zoom}
 .sec,.yn-footer,img{content-visibility:visible!important;contain:none!important}
 .bottomnav,.pbottom,.comm5-bottom{pointer-events:auto;touch-action:manipulation}
 
-/* 20270102-walletwithdraw1: فك قفل التمرير واللمس نهائياً على الهاتف */
+/* 20270102-idguide1: فك قفل التمرير واللمس نهائياً على الهاتف */
 html,body{height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:clip!important;position:static!important;pointer-events:auto!important;touch-action:auto!important;overscroll-behavior:auto!important}
 #app,main,.wrap,.uni,header.top,.bottomnav,.pbottom,.comm5-bottom{pointer-events:auto!important;touch-action:auto!important}
 #app,main,.wrap{height:auto!important;max-height:none!important;overflow:visible!important}
@@ -403,14 +403,14 @@ img{-webkit-user-drag:none;user-select:none}
 .bottomnav,.pbottom,.comm5-bottom{backdrop-filter:none!important}
 .toast{pointer-events:none!important}
 
-/* 20270102-walletwithdraw1: أيقونات بسيطة فوق أرقام بطاقات الإحصاء */
+/* 20270102-idguide1: أيقونات بسيطة فوق أرقام بطاقات الإحصاء */
 .stat-ic{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 8px;border-radius:50%;font-size:27px;line-height:1;box-shadow:0 4px 12px rgba(124,45,18,.10)}
 .stat-ic.orange{background:#ffedd5}
 .stat-ic.green{background:#dcfce7}
 .stat-ic.blue{background:#dbeafe}
 @media(max-width:560px){.stat-ic{width:48px;height:48px;font-size:24px;margin-bottom:6px}}
 
-/* 20270102-walletwithdraw1: اختصارات أدواتي شبكة مدمجة */
+/* 20270102-idguide1: اختصارات أدواتي شبكة مدمجة */
 .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 18px}
 .tool-tile{background:#fffdf7;border:1px solid #ffedd5;border-radius:22px;padding:16px 6px 14px;text-align:center;text-decoration:none;color:#431407;box-shadow:0 6px 18px #0000000a;display:flex;flex-direction:column;align-items:center;gap:9px}
 .tool-tile:active{transform:scale(.97)}
@@ -418,7 +418,7 @@ img{-webkit-user-drag:none;user-select:none}
 .tool-tile b{font-size:16px;line-height:1.3}
 @media(max-width:360px){.tool-ic{width:48px;height:48px;font-size:24px}.tool-tile b{font-size:14px}}
 
-/* 20270102-walletwithdraw1: شريط سفلي 5 عناصر كاملة بدون قص، أيقونات موحدة بسيطة */
+/* 20270102-idguide1: شريط سفلي 5 عناصر كاملة بدون قص، أيقونات موحدة بسيطة */
 .bottomnav,.pbottom,.comm5-bottom{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;box-sizing:border-box;left:10px!important;right:10px!important;inset-inline:10px!important;width:auto;max-width:640px;padding:7px 4px calc(7px + env(safe-area-inset-bottom))!important;overflow:visible}
 .bottomnav a,.pbottom a,.comm5-bottom a{min-width:0!important;width:auto;flex:none;justify-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:4px 1px!important;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bottomnav a svg,.pbottom a svg,.comm5-bottom a svg{width:24px;height:24px;flex:0 0 auto;margin:0;color:#f97316}
@@ -426,7 +426,7 @@ img{-webkit-user-drag:none;user-select:none}
 .bottomnav a.on svg,.pbottom a.on svg,.comm5-bottom a.on svg{width:25px;height:25px;color:#fff}
 .uni-nav .uni-center{justify-self:stretch;width:auto;height:auto;margin-top:0}
 @media(max-width:360px){.bottomnav a,.pbottom a,.comm5-bottom a{font-size:10.5px}.bottomnav a.on,.pbottom a.on,.comm5-bottom a.on{width:54px;height:54px;margin-top:-22px;font-size:10px}.bottomnav a svg,.pbottom a svg,.comm5-bottom a svg{width:22px;height:22px}}
-/* 20270102-walletwithdraw1: شريط سفلي برتقالي فاتح وكريمي — التصميم 1 */
+/* 20270102-idguide1: شريط سفلي برتقالي فاتح وكريمي — التصميم 1 */
 .bottomnav,.pbottom,.comm5-bottom{position:fixed!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;left:12px!important;right:12px!important;inset-inline:12px!important;max-width:640px;margin-inline:auto;background:linear-gradient(#fffdf9,#fff8ee)!important;border:1px solid #ffe7cf!important;border-radius:30px!important;box-shadow:0 18px 38px rgba(234,88,12,.14),inset 0 1px 0 #fff!important;display:flex!important;justify-content:space-around!important;align-items:flex-end!important;padding:14px 8px 10px!important;z-index:60;overflow:visible!important;backdrop-filter:none!important}
 .bottomnav a,.pbottom a,.comm5-bottom a{flex:1 1 0!important;min-width:0!important;width:auto!important;height:56px;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#9c6b4a!important;font-size:12.5px;font-weight:700;padding:2px 1px!important;border-radius:999px;text-decoration:none;text-align:center;line-height:1.25;white-space:nowrap;background:none!important;box-shadow:none!important;position:relative}
 .bottomnav a svg,.pbottom a svg,.comm5-bottom a svg{width:28px;height:28px;margin:0;color:#9c6b4a;flex:0 0 auto}
@@ -439,13 +439,13 @@ img{-webkit-user-drag:none;user-select:none}
 .uni-nav .uni-center .yt-ic{width:40px;height:28px;display:block;box-shadow:none!important;filter:none!important;transform:none}
 .uni-nav .uni-center small{font-size:11px;line-height:1.25;font-weight:800;color:#9c6b4a}
 @media(max-width:420px){.bottomnav a,.pbottom a,.comm5-bottom a{font-size:11.5px}.bottomnav a svg,.pbottom a svg,.comm5-bottom a svg{width:26px;height:26px}.bottomnav a.on::before,.pbottom a.on::before,.comm5-bottom a.on::before{width:58px;height:58px;top:-40px}.bottomnav a.on svg,.pbottom a.on svg,.comm5-bottom a.on svg{width:28px;height:28px;transform:translateY(-25px)}.uni-nav .uni-center .yt-ic{width:36px;height:25px}.uni-nav .uni-center small{font-size:10px}}
-/* 20270102-walletwithdraw1: صورة الطالب بعلامة + ونبذته */
+/* 20270102-idguide1: صورة الطالب بعلامة + ونبذته */
 .uni-photo{position:relative;flex:none;line-height:0}
 .uni-photo .plus{position:absolute;bottom:-6px;inset-inline-end:-6px;width:36px;height:36px;border-radius:50%;background:#ff6a00;color:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px #0003;border:3px solid #fff;z-index:2}
 .uni-bio{margin:0 0 14px}
 .uni-bio textarea{width:100%;box-sizing:border-box;margin:8px 0}
 
-/* 20270102-walletwithdraw1: أيقونات 3D ناعمة لصفحة المعلم + إصلاح قص أيقونة الشريط المختارة */
+/* 20270102-idguide1: أيقونات 3D ناعمة لصفحة المعلم + إصلاح قص أيقونة الشريط المختارة */
 .tnum .tic.t3d{width:80px;height:80px;border-radius:24px;overflow:hidden;background:#fff8ee;padding:0;margin:0 auto 8px;box-shadow:0 8px 20px rgba(124,45,18,.12)}
 .tnum .tic.t3d img{width:100%;height:100%;object-fit:contain;display:block}
 .shortcuts a{color:#431407;text-decoration:none}
@@ -456,7 +456,7 @@ img{-webkit-user-drag:none;user-select:none}
 .bottomnav a.on::before,.pbottom a.on::before,.comm5-bottom a.on::before{z-index:0}
 .bottomnav a.on svg,.pbottom a.on svg,.comm5-bottom a.on svg{position:relative;z-index:1}
 
-/* 20270102-walletwithdraw1: تنسيق صفحة المستحقات + إصلاح قص الهيدر */
+/* 20270102-idguide1: تنسيق صفحة المستحقات + إصلاح قص الهيدر */
 header.top{overflow:visible;min-height:66px;align-items:center}
 header.top .logo{flex:0 1 auto;min-width:0;align-items:center}
 header.top .logo img{height:48px;width:auto;max-width:52px;object-fit:contain;flex:0 0 auto}
@@ -485,7 +485,7 @@ header.top .btn{flex:0 0 auto}
 
 
 
-/* 20270102-walletwithdraw1: صفحة محفظتي والأرباح بألوان وهوية يلا نتعلم */
+/* 20270102-idguide1: صفحة محفظتي والأرباح بألوان وهوية يلا نتعلم */
 .wal-wrap{max-width:640px;padding:22px 16px 26px;background:linear-gradient(180deg,#fffaf3,#fff3e2);border:1px solid #ffedd5;border-radius:28px;box-shadow:0 18px 44px rgba(234,88,12,.10)}
 .wal-title{margin:0;font-size:34px;line-height:1.25;color:#431407;font-weight:900}
 .wal-sub{margin:6px 0 14px;color:#9a3412;font-weight:700;line-height:1.8}
@@ -531,3 +531,12 @@ header.top .btn{flex:0 0 auto}
 .wal-row small{color:#9a6a4a;font-weight:700}
 .wal-status{background:#fff7e8;color:#b45309;border:1px solid #fed7aa;border-radius:999px;padding:6px 14px;font-weight:900;font-size:13px;white-space:nowrap}
 @media(max-width:420px){.wal-title{font-size:29px}.wal-navy b{font-size:32px}.wal-card>b{font-size:29px}.wal-wrap{padding-inline:12px}}
+
+/* 20270102-idguide1 illustrative ID front/back above upload fields */
+[hidden]{display:none!important}
+.id-upload{display:flex;flex-direction:column;gap:10px;min-width:0}
+.id-guide{margin:0;background:#fffaf3;border:1.5px solid #fed7aa;border-radius:18px;padding:8px;text-align:center}
+.id-guide img{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:12px;background:#fff8f0}
+.id-guide figcaption{font-weight:900;color:#9a3412;padding-top:8px}
+.svc-thumb{display:block;width:100%;max-height:220px;object-fit:contain;border:1.5px solid #fed7aa;border-radius:14px;background:#fffaf3}
+.svc-thumb[hidden]{display:none!important}
