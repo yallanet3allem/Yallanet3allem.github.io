@@ -1,8 +1,8 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,getDocs,query,where,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import{qrSvg}from'./qr.js?v=20270102-nosplashroot2';
-const VERSION='20270102-nosplashroot2';
+import{qrSvg}from'./qr.js?v=20270102-nosplashroot3';
+const VERSION='20270102-nosplashroot3';
 const firebaseConfig={"apiKey": "AIzaSyAJsTpMH66oeC2Yf2DkUkX3szYW2PFttCc", "authDomain": "yalla-net3allem-app.firebaseapp.com", "projectId": "yalla-net3allem-app", "storageBucket": "yalla-net3allem-app.firebasestorage.app", "messagingSenderId": "742810902275", "appId": "1:742810902275:android:8d9f6edc07a9ba6227d336"};
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb);let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fb)}
 const WORKER='https://yalla-netaalam-api.yalla-net3allem-app.workers.dev';
