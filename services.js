@@ -3,7 +3,7 @@
 import {
   collection, doc, getDoc, getDocs, query, where, limit
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { qrSvg } from './qr.js?v=20270102-nosplashroot3';
+import { qrSvg } from './qr.js?v=20270102-teachercards1';
 
 const ROLE_AR = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر', agent: 'وكيل تعليمي', admin: 'إدارة' };
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1568,10 +1568,10 @@ export async function renderProfile(ctx) {
     ${isTeacherLike ? `<section class="card svc-sec"><h2>🪪 بطاقة الهوية — للإدارة فقط</h2>
       <p class="svc-err"><b>خصوصية تامة:</b> وجه وظهر بطاقتك يُحفظان في ملفك الخاص وتراهما الإدارة فقط للتحقق من هويتك، ولا يُنشران أبداً ولا يراهما الطلاب أو أولياء الأمور.</p>
       <div class="svc-grid">
-        <div class="id-upload"><figure class="id-guide"><img src="assets/id-front-guide-v1.jpg?v=20270102-nosplashroot3" alt="صورة استرشادية لوجه البطاقة" loading="lazy" decoding="async"><figcaption>صورة استرشادية — وجه البطاقة</figcaption></figure>
+        <div class="id-upload"><figure class="id-guide"><img src="assets/id-front-guide-v1.jpg?v=20270102-teachercards1" alt="صورة استرشادية لوجه البطاقة" loading="lazy" decoding="async"><figcaption>صورة استرشادية — وجه البطاقة</figcaption></figure>
           <label>وجه البطاقة<input type="file" id="pf-id-front" accept="image/*"></label>
           <img class="svc-thumb" id="pf-id-front-preview" ${p.idFrontPrivate ? `src="${esc(p.idFrontPrivate)}"` : 'hidden'} alt="معاينة وجه بطاقتك المرفوعة" loading="lazy" decoding="async" onerror="this.hidden=true;this.removeAttribute('src')"></div>
-        <div class="id-upload"><figure class="id-guide"><img src="assets/id-back-guide-v1.jpg?v=20270102-nosplashroot3" alt="صورة استرشادية لظهر البطاقة" loading="lazy" decoding="async"><figcaption>صورة استرشادية — ظهر البطاقة</figcaption></figure>
+        <div class="id-upload"><figure class="id-guide"><img src="assets/id-back-guide-v1.jpg?v=20270102-teachercards1" alt="صورة استرشادية لظهر البطاقة" loading="lazy" decoding="async"><figcaption>صورة استرشادية — ظهر البطاقة</figcaption></figure>
           <label>ظهر البطاقة<input type="file" id="pf-id-back" accept="image/*"></label>
           <img class="svc-thumb" id="pf-id-back-preview" ${p.idBackPrivate ? `src="${esc(p.idBackPrivate)}"` : 'hidden'} alt="معاينة ظهر بطاقتك المرفوعة" loading="lazy" decoding="async" onerror="this.hidden=true;this.removeAttribute('src')"></div>
       </div>
