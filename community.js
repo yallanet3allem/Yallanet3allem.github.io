@@ -363,11 +363,11 @@ export async function renderCommunity(ctx = {}) {
     </main>
     <section class="comm5-suggest" id="c5suggest"></section>
     <nav class="comm5-bottom">
-      <a href="#/"><span class="bi">🏠</span>الرئيسية</a>
-      <a href="#/community" class="on"><span class="bi">👥</span>المجتمع</a>
-      <a href="#/free-lessons"><span class="bi">▶️</span>الدروس</a>
-      <a href="#/homework"><span class="bi">📋</span>الواجبات</a>
-      <a href="#/dashboard"><span class="bi">👤</span>حسابي</a>
+      <a href="#/"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M3 10.6 12 3l9 7.6'/><path d='M5.2 9.4V21h13.6V9.4'/></svg>الرئيسية</a>
+      <a href="#/community" class="on"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M16 19.5V18a3.6 3.6 0 0 0-3.6-3.6H7.6A3.6 3.6 0 0 0 4 18v1.5'/><circle cx='10' cy='8' r='3.6'/><path d='M20 19.5V18a3.6 3.6 0 0 0-2.6-3.5'/><path d='M15.4 4.6a3.6 3.6 0 0 1 0 6.9'/></svg>المجتمع</a>
+      <a href="#/free-lessons"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><circle cx='12' cy='12' r='9'/><path d='M10 8.5v7l6-3.5z'/></svg>الدروس</a>
+      <a href="#/homework"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M9 3.5h6v3H9z'/><path d='M15 5h2.2A1.8 1.8 0 0 1 19 6.8v12.4a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 19.2V6.8A1.8 1.8 0 0 1 6.8 5H9'/><path d='m9.2 14 2 2 3.8-3.8'/></svg>الواجبات</a>
+      <a href="#/dashboard"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><circle cx='12' cy='8' r='4'/><path d='M4.5 21a7.5 7.5 0 0 1 15 0'/></svg>حسابي</a>
     </nav>
   </div>`;
 

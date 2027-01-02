@@ -198,11 +198,11 @@ export async function renderParent(ctx){
   <p style="text-align:center;margin-top:18px"><button class="pbtn" style="background:#fff;border:1px solid #fed7aa" onclick="logout()">⇄ تبديل الحساب</button></p>
   </main>
   <nav class="pbottom">
-    <a class="on" href="#/dashboard"><span>🏠</span>الرئيسية</a>
-    <a href="javascript:void(0)" onclick="document.getElementById('children').scrollIntoView({behavior:'smooth'})"><span>👨‍👩‍👧</span>أبنائي</a>
-    <a href="#/schedule"><span>📅</span>جدول الحصص</a>
-    <a href="#/notifications"><span>💬</span>الرسائل</a>
-    <a href="#/profile"><span>👤</span>حسابي</a>
+    <a class="on" href="#/dashboard"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M3 10.6 12 3l9 7.6'/><path d='M5.2 9.4V21h13.6V9.4'/></svg>الرئيسية</a>
+    <a href="javascript:void(0)" onclick="document.getElementById('children').scrollIntoView({behavior:'smooth'})"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M16 19.5V18a3.6 3.6 0 0 0-3.6-3.6H7.6A3.6 3.6 0 0 0 4 18v1.5'/><circle cx='10' cy='8' r='3.6'/><path d='M20 19.5V18a3.6 3.6 0 0 0-2.6-3.5'/><path d='M15.4 4.6a3.6 3.6 0 0 1 0 6.9'/></svg>أبنائي</a>
+    <a href="#/schedule"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><rect x='3' y='5' width='18' height='16' rx='2.5'/><path d='M8 3v4M16 3v4M3 11h18'/></svg>جدول الحصص</a>
+    <a href="#/notifications"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M20.5 11.8a7.7 7.7 0 0 1-7.7 7.7H8.4L4 22.3v-3.9a7.7 7.7 0 0 1-1-3.9 7.7 7.7 0 0 1 7.7-7.7h2.1a7.7 7.7 0 0 1 7.7 7z'/></svg>الرسائل</a>
+    <a href="#/profile"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><circle cx='12' cy='8' r='4'/><path d='M4.5 21a7.5 7.5 0 0 1 15 0'/></svg>حسابي</a>
   </nav>`;
 
   window.linkChildParent=async()=>{
